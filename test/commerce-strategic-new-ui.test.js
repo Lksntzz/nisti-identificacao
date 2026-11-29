@@ -103,3 +103,10 @@ test('nova: variação de categoria/anúncio só com cobertura comprovada; senã
 test('nova: o CSS define as variáveis que os gráficos reaproveitados usam',()=>{
   for(const n of ['--nsv-cur','--nsv-prev','--nsv-ink','--nsv-soft'])assert.ok(css.includes(n+':'),n);
 });
+
+test('unidades não verificadas mostram "não verificado" no cartão da manchete (revisão final)',()=>{
+  const src=read('src/ga/commerce-strategic-new.jsx');
+  assert.match(src,/h\.current_verified/);
+  assert.match(src,/h\.previous_verified/);
+  assert.match(src,/não verificado/);
+});

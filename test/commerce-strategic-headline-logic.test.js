@@ -78,3 +78,11 @@ test('isNewLayout, brDate e pctText',()=>{
   assert.equal(brDate(null),'—');assert.equal(brDate('abc'),'—');
   assert.equal(pctText(7.7),'7,7');assert.equal(pctText(-7.7),'7,7');assert.equal(pctText(null),'—');
 });
+
+test('headline expõe se as unidades de cada período foram verificadas (revisão final)',()=>{
+  const h=headline({status:'OK',units:{current:0,previous:null,change_pct:null,verified:{current:false,previous:false}}});
+  assert.equal(h.current_verified,false);
+  assert.equal(h.previous_verified,false);
+  const ok=headline({status:'OK',units:{current:10,previous:20,change_pct:-50,verified:{current:true,previous:true}}});
+  assert.equal(ok.current_verified,true);
+});

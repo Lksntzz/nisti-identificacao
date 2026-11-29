@@ -17,7 +17,7 @@ const ESSENTIAL=new Set(['SEM_INFORMACAO','PERIODO_ATUAL_NAO_COMPROVADO','PERIOD
 
 export function headline(v){
   const u=v?.units||{};
-  const base={current:u.current??null,previous:u.previous??null,diff:null,change_pct:null};
+  const base={current:u.current??null,previous:u.previous??null,current_verified:u.verified?.current===true,previous_verified:u.verified?.previous===true,diff:null,change_pct:null};
   if(v?.status==='SEM_INFORMACAO')return {...base,state:'SEM_INFORMACAO',title:'Sem informação de vendas',detail:'Esta conta não tem vendas importadas.'};
   const p=u.change_pct;
   if(p==null||!Number.isFinite(Number(p))){

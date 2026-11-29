@@ -79,8 +79,8 @@ function AllTable({g,showPrev,query,part}){
   </>;
 }
 
-function Stat({label,value,testid,tone}){
-  return <div className={'nsn-stat'+(tone?' is-'+tone:'')}><span>{label}</span><strong data-testid={testid}>{value}</strong></div>;
+function Stat({label,value,testid,tone,sub}){
+  return <div className={'nsn-stat'+(tone?' is-'+tone:'')}><span>{label}</span><strong data-testid={testid}>{value}</strong>{sub&&<small className="nsn-stat-sub">{sub}</small>}</div>;
 }
 
 export default function CommerceStrategicNew(){
@@ -149,8 +149,8 @@ export default function CommerceStrategicNew(){
       <section className={'nsn-card nsn-headline is-'+h.state.toLowerCase()} data-testid="nsn-headline" data-state={h.state} aria-label="Resumo">
         <div className="nsn-head-text"><h2>{h.title}</h2><p>{h.detail}</p></div>
         {h.state!=='SEM_INFORMACAO'&&<div className="nsn-stats">
-          <Stat label="Unidades atuais" value={nf(h.current)} testid="nsn-units-current"/>
-          <Stat label="Unidades anteriores" value={nf(h.previous)} testid="nsn-units-previous"/>
+          <Stat label="Unidades atuais" value={nf(h.current)} testid="nsn-units-current" tone={h.current_verified?null:'warn'} sub={h.current_verified?null:'não verificado'}/>
+          <Stat label="Unidades anteriores" value={nf(h.previous)} testid="nsn-units-previous" tone={h.previous_verified?null:'warn'} sub={h.previous_verified?null:'não verificado'}/>
           <Stat label="Variação" value={arrow(h.change_pct)+signed(h.change_pct)} testid="nsn-change" tone={h.state==='QUEDA'?'down':h.state==='ALTA'?'up':null}/>
         </div>}
       </section>
