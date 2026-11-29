@@ -72,8 +72,8 @@ test('qualitySeal: verde só com cobertura comprovada, partes ok e nenhum aviso 
 });
 
 test('isNewLayout, brDate e pctText',()=>{
-  assert.equal(isNewLayout('?layout=novo'),true);
-  for(const s of ['','?layout=velho','?x=1','?layout=']) assert.equal(isNewLayout(s),false);
+  for(const s of ['','?layout=novo','?x=1','?layout=','?layout=velho']) assert.equal(isNewLayout(s),true);
+  assert.equal(isNewLayout('?layout=antigo'),false);
   assert.equal(brDate('2026-11-20'),'20/11/2026');
   assert.equal(brDate(null),'—');assert.equal(brDate('abc'),'—');
   assert.equal(pctText(7.7),'7,7');assert.equal(pctText(-7.7),'7,7');assert.equal(pctText(null),'—');
@@ -85,4 +85,12 @@ test('headline expõe se as unidades de cada período foram verificadas (revisã
   assert.equal(h.previous_verified,false);
   const ok=headline({status:'OK',units:{current:10,previous:20,change_pct:-50,verified:{current:true,previous:true}}});
   assert.equal(ok.current_verified,true);
+});
+
+test('movers: barra proporcional em unidades, relativa à maior diferença da lista; sem diferença = sem barra',()=>{
+  const m=movers({available:true,kind:'CONFIRMADO',total:3,items:[
+    {listing_id:'a',title:'A',units_previous:10,units:0},{listing_id:'b',title:'B',units_previous:10,units:5},{listing_id:'c',title:'C',units_previous:null,units:3}]});
+  assert.deepEqual(m.items.map(i=>i.bar),[100,50,null]);
+  const z=movers({available:true,kind:'CONFIRMADO',items:[{listing_id:'a',title:'A',units_previous:4,units:4}]});
+  assert.equal(z.items[0].bar,0);
 });

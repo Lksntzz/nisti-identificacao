@@ -84,13 +84,14 @@ test('(d) indisponível não vira lista vazia; lista vazia diz isso',async b=>{
   assert.match(await text(o.page,'nsn-movers-drops'),/Nenhum anúncio nesta lista\./);
   await o.context.close();
 });
-test('(d2) quedas e crescimentos lado a lado, sem barra proporcional; "Ver todos" abre a tabela com busca e tráfego',async b=>{
+test('(d2) quedas e crescimentos lado a lado, com barra proporcional; "Ver todos" abre a tabela com busca e tráfego',async b=>{
   const {page,context}=await open(b);await ready(page);
   const drops=await tid(page,'nsn-movers-drops').boundingBox(),growth=await tid(page,'nsn-movers-growth').boundingBox();
   assert.ok(Math.abs(drops.y-growth.y)<4&&drops.x!==growth.x,'listas lado a lado');
   assert.match(await text(page,'nsn-movers-drops'),/10 → 2/);assert.match(await text(page,'nsn-movers-drops'),/▼ −8 un\./);
   assert.match(await text(page,'nsn-movers-growth'),/▲ \+30 un\./);
-  assert.equal(await page.locator('.nsn-root progress,.nsn-root .nsn-bar').count(),0);
+  assert.ok(await tid(page,'nsn-movers-drops').locator('.nsn-bar').count()>0,'barras nas quedas');
+  const w=await tid(page,'nsn-movers-drops').locator('.nsn-bar i').first().evaluate(e=>e.style.width);assert.match(w,/^\d+(\.\d+)?%$/);
   assert.equal(await tid(page,'nsn-all-table').count(),0);
   await tid(page,'nsn-movers-growth').getByRole('button',{name:'Ver todos'}).click();
   await tid(page,'nsn-all-table').waitFor();

@@ -34,7 +34,7 @@ test('nova: variação mostra "—" quando não calculada; datas em dd/mm/aaaa',
 test('nova: CSS sem position fixed/sticky (barra e avisos ficam no fluxo)',()=>{
   assert.doesNotMatch(css,/position\s*:\s*(fixed|sticky)/);
 });
-test('app: ?layout=novo escolhe a tela nova; a antiga continua padrão',()=>{
+test('app: a tela nova é a padrão; ?layout=antigo mantém a antiga',()=>{
   assert.ok(app.includes("import CommerceStrategicNew from './commerce-strategic-new.jsx'"));
   assert.ok(app.includes('isNewLayout(window.location.search)'));
   assert.ok(app.includes("activeView === 'strategic' && (isNewLayout(window.location.search) ? <CommerceStrategicNew /> : <CommerceStrategicView />)"));
@@ -69,11 +69,11 @@ test('nova: indisponível não é lista vazia; limites e ordem do servidor apare
   assert.ok(code.includes('g.limit_note')&&code.includes('ordering_note')&&code.includes('Candidatos pelos dados importados'));
   assert.ok(code.includes('movers(mv.drops')&&code.includes('movers(mv.growth'));
 });
-test('nova: quatro botões de situação, "Nunca venderam" e sem barra proporcional nas quedas',()=>{
+test('nova: quatro botões de situação, "Nunca venderam" e barra proporcional nas listas',()=>{
   for(const id of ['nsn-situation','nsn-all-table'])assert.ok(code.includes('data-testid="'+id+'"'),id);
   for(const id of ['nsn-movers-drops','nsn-movers-growth'])assert.ok(code.includes(' testid="'+id+'"')&&code.includes('data-testid={testid}'),id);
   for(const r of ['Crescimento','Queda','Parados','Nunca venderam (histórico importado)'])assert.ok(code.includes(r),r);
-  assert.doesNotMatch(code,/<progress|nsn-bar|width:\s*\$\{|width:\s*['"`]?\{?\s*[a-z]*[Pp]ct/);
+  assert.ok(code.includes('nsn-bar')&&code.includes('r.bar'));
   assert.ok(code.includes('maiores ganhos exibidos')&&code.includes('não confirmado'));
 });
 test('nova: "Ver todos" mantém busca, tráfego com datas do relatório e sinais nas diferenças',()=>{

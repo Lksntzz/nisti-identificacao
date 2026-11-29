@@ -2,7 +2,8 @@
 // nunca calcula variação, nunca decide cobertura (isso é do servidor / coverageProven).
 export const STABLE_PCT=1;
 
-export const isNewLayout=search=>new URLSearchParams(search||'').get('layout')==='novo';
+// A tela nova é a padrão; ?layout=antigo mostra a tela antiga.
+export const isNewLayout=search=>new URLSearchParams(search||'').get('layout')!=='antigo';
 
 export function brDate(iso){
   const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso??''));
@@ -41,6 +42,9 @@ export function movers(group,limit=5){
     return {key:String(r.listing_id??r.external_id??r.title),title:r.title||r.external_id||'Anúncio',external_id:r.external_id??null,
       from,to,diff:from!=null&&to!=null?to-from:null};
   });
+  // Barra em unidades, relativa à maior diferença exibida na própria lista (a ordem continua a do servidor).
+  const max=Math.max(0,...items.map(i=>i.diff==null?0:Math.abs(i.diff)));
+  for(const i of items)i.bar=i.diff==null?null:max>0?Math.round(Math.abs(i.diff)/max*100):0;
   return {available:true,candidate:group.kind==='CANDIDATO',total:group.total??null,items,note:group.ordering_note??null};
 }
 

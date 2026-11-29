@@ -25,7 +25,7 @@ A tela antiga da Visão estratégica é difícil de entender ("muito bagunçada,
 Só apresentação; só unidades; dado não comprovado = "—"/"não calculado" com motivo; só planos gratuitos; repositório público; fluxo do `CLAUDE.md`; `GA_STRATEGIC_PARALLEL=2`; PRs #937 e #941 em rascunho.
 
 ## Abordagem escolhida (pelo dono)
-Tela nova atrás de `?layout=novo`, antiga como padrão até a comparação com dados reais; depois PR própria troca o padrão. Alternativas descartadas: trocar de uma vez (risco de descobrir problema só em produção) e só ajustar a tela antiga (não entrega o desenho pedido).
+Tela nova (Lucas pediu, em 28/11, que ela já seja a padrão; a antiga abre com `?layout=antigo`). Alternativas descartadas: trocar de uma vez (risco de descobrir problema só em produção) e só ajustar a tela antiga (não entrega o desenho pedido).
 
 ## Desenho
 Barra → faixa de avisos → manchete (QUEDA / ALTA / ESTÁVEL / NÃO CALCULADA / SEM INFORMAÇÃO) → situação dos anúncios (4 botões) → maiores quedas e maiores crescimentos → evolução → categorias, coleções e anúncios mais vendidos → qualidade recolhida com selo.

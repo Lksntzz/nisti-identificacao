@@ -7,7 +7,7 @@ import {LineChart,BarChart} from './commerce-strategic-chart.jsx';
 import './commerce-strategic-view.css'; // regras dos gráficos reaproveitados (nsv-chart…); sai daqui quando os gráficos ganharem CSS próprio
 import './commerce-strategic-new.css';
 
-// GA-016 — Visão estratégica, novo layout (?layout=novo). Só apresentação: mesma resposta da tela antiga, mesmas regras.
+// GA-016 — Visão estratégica, novo layout (padrão; ?layout=antigo mostra a antiga). Só apresentação: mesma resposta da tela antiga, mesmas regras.
 // Só unidades. Dado não comprovado aparece como "—" ou "não calculado", com o motivo; nunca como zero.
 // GA-012: a resposta fica guardada com a chave conta|período e é descartada se conta OU dias não forem os escolhidos agora.
 const nf=v=>v==null?'—':Number(v).toLocaleString('pt-BR');
@@ -53,7 +53,8 @@ function MoverList({title,g,m,testid,part,onAll}){
     {!m.available?<Unavailable part={part}/>
       :m.items.length===0?<p className="nsn-empty">Nenhum anúncio nesta lista.</p>
       :<ul className="nsn-mlist">{m.items.map(r=><li key={r.key}><div><b>{r.title}</b>{r.external_id&&<small>{r.external_id}</small>}</div>
-        <span className="nsn-ft">{nf(r.from)} → {nf(r.to)}</span><strong className={'nsn-diff'+(r.diff<0?' is-down':r.diff>0?' is-up':'')}>{diffText(r.diff)}</strong></li>)}</ul>}
+        <span className="nsn-ft">{nf(r.from)} → {nf(r.to)}</span>
+          <span className={'nsn-bar'+(r.diff<0?' is-down':r.diff>0?' is-up':'')} aria-hidden="true"><i style={{width:(r.bar??0)+'%'}}/></span><strong className={'nsn-diff'+(r.diff<0?' is-down':r.diff>0?' is-up':'')}>{diffText(r.diff)}</strong></li>)}</ul>}
     {m.available&&m.note&&<p className="nsn-note">{m.note}</p>}
     {m.available&&g.limit_note&&<p className="nsn-note">{g.limit_note}</p>}
     {m.available&&m.candidate&&<p className="nsn-note">Candidatos pelos dados importados: a cobertura de vendas não comprova o período, então ainda não é uma classificação confirmada.</p>}
@@ -146,7 +147,9 @@ export default function CommerceStrategicNew(){
         {bad.length>0&&<p className="nsn-warn" role="status" data-testid="parts-down">Partes indisponíveis ou descartadas: {bad.map(([k,s])=>(PART_PT[k]||k)+(s==='RESPOSTA_INVALIDA'?' (resposta inválida)':'')).join(', ')}. O restante da tela continua válido.</p>}
         <button type="button" className="nsn-link" onClick={()=>{setQOpen(true);document.getElementById('nsn-quality')?.scrollIntoView({behavior:'smooth',block:'start'});}}>Ver detalhes de qualidade</button>
       </div>}
+      <div className="nsn-top">
       <section className={'nsn-card nsn-headline is-'+h.state.toLowerCase()} data-testid="nsn-headline" data-state={h.state} aria-label="Resumo">
+        <span className={'nsn-ico is-'+h.state.toLowerCase()} aria-hidden="true">{h.state==='QUEDA'?'↘':h.state==='ALTA'?'↗':h.state==='ESTAVEL'?'→':'?'}</span>
         <div className="nsn-head-text"><h2>{h.title}</h2><p>{h.detail}</p></div>
         {h.state!=='SEM_INFORMACAO'&&<div className="nsn-stats">
           <Stat label="Unidades atuais" value={nf(h.current)} testid="nsn-units-current" tone={h.current_verified?null:'warn'} sub={h.current_verified?null:'não verificado'}/>
@@ -160,12 +163,15 @@ export default function CommerceStrategicNew(){
           <div className="nsn-chips" role="tablist" aria-label="Grupo de anúncios">
             {GROUPS.map(gr=>{const g=mv[gr.id];const cand=g.kind==='CANDIDATO';
               return <button key={gr.id} type="button" role="tab" aria-selected={open&&group===gr.id} data-group={gr.id}
-                className={'nsn-chip'+(open&&group===gr.id?' is-active':'')+(cand?' is-cand':'')} onClick={()=>showAll(gr.id)}>
+                className={'nsn-chip is-g-'+gr.id+(open&&group===gr.id?' is-active':'')+(cand?' is-cand':'')} onClick={()=>showAll(gr.id)}>
                 <span>{gr.short[cand?1:0]}</span>
                 <strong>{g.available?nf(g.total??g.shown):'—'}{g.available&&g.total==null&&g.shown>=g.limit?'+':''}</strong>
                 <small>{!g.available?'indisponível':g.total==null?'maiores ganhos exibidos':cand?'não confirmado':'total'}</small></button>;})}
           </div>
         </section>
+      </>}
+      </div>
+      {v.status!=='SEM_INFORMACAO'&&mv&&<>
         <div className="nsn-two">
           <MoverList title={movers(mv.drops).candidate?'Possíveis quedas':'Maiores quedas'} g={mv.drops} m={movers(mv.drops)} testid="nsn-movers-drops" part="dashboard" onAll={()=>showAll('drops')}/>
           <MoverList title={movers(mv.growth).candidate?'Possíveis crescimentos':'Maiores crescimentos'} g={mv.growth} m={movers(mv.growth)} testid="nsn-movers-growth" part="overview" onAll={()=>showAll('growth')}/>
@@ -181,6 +187,7 @@ export default function CommerceStrategicNew(){
           </div>
           <AllTable g={ag} showPrev={active.prev} query={query} part={active.part} key={active.id+key}/>
         </section>}
+        <div className="nsn-two nsn-two-top">
         <section className="nsn-card" data-testid="nsn-evolution" aria-label="Evolução das vendas">
           <header className="nsn-allhead"><h3>Evolução das vendas (unidades)</h3>
             <div className="nsn-tabs" role="tablist" aria-label="Visão do gráfico">{[['daily','Diária'],['monthly','Mensal']].map(([id,label])=><button key={id} type="button" role="tab" aria-selected={evo===id} className={evo===id?'is-active':''} onClick={()=>setEvo(id)}>{label}</button>)}</div></header>
@@ -228,6 +235,7 @@ export default function CommerceStrategicNew(){
                 <td className="num">{nf(c.units)}</td><td className="num">{nf(c.base)}</td><td className="num">{catVerified?pct(varPct(c.units,c.base)):'—'}</td></tr>)}</tbody></table></div>}
           </>}
         </section>
+        </div>
       </>}
       <section className="nsn-card nsn-quality" id="nsn-quality" aria-label="Qualidade e conciliação">
         <details open={qOpen} onToggle={e=>setQOpen(e.currentTarget.open)}>
