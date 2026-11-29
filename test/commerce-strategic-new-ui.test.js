@@ -81,3 +81,25 @@ test('nova: "Ver todos" mantém busca, tráfego com datas do relatório e sinais
   assert.ok(code.includes('Mostrar todos os ')&&code.includes('Ver todos'));
   assert.ok(code.includes('▲')&&code.includes('▼'));
 });
+
+// ---- Task 4: evolução, categorias e qualidade ----
+test('nova: selo de qualidade vem de qualitySeal; nenhum texto de "cobertura comprovada" fixo',()=>{
+  assert.ok(code.includes('qualitySeal(v)')&&code.includes('data-testid="nsn-seal"')&&code.includes('data-tone={seal.tone}'));
+  assert.doesNotMatch(code,/Cobertura comprovada|cobertura comprovada nos/);
+  assert.ok(code.includes('id="nsn-quality"')&&code.includes('open={qOpen}'));
+});
+test('nova: notas, tabelas e conferências da tela antiga foram preservadas',()=>{
+  for(const id of ['daily-note','months-note','cat-note','limitations','sources','quality-body','evo-table-daily','evo-table-monthly'])assert.ok(code.includes('data-testid="'+id+'"'),id);
+  for(const t of ['Cobertura do período atual não comprovada: dias marcados (círculo vazado) não provam ausência de vendas.',
+    'Soma dos dias importados: meses hachurados têm dias sem informação ou sem verificação',
+    'Valores não verificados (cobertura não comprovada): variação não calculada.','Ver tabela dos valores','Evolução indisponível no momento.',
+    'Conferência de origem limitada:','Os números não fecham entre si: conferir antes de usar.'])assert.ok(code.includes(t),t);
+  assert.ok(code.includes('<LineChart')&&code.includes('<BarChart')&&code.includes("from './commerce-strategic-chart.jsx'"));
+});
+test('nova: variação de categoria/anúncio só com cobertura comprovada; senão "—"',()=>{
+  assert.ok(code.includes('v.categories?.verified.current&&v.categories?.verified.base')||code.includes('v?.categories?.verified.current&&v?.categories?.verified.base'));
+  assert.ok(code.includes('catVerified?pct(varPct(c.units,c.base)):\'—\'')&&code.includes('bothProven?pct(varPct(r.units,r.units_previous)):\'—\''));
+});
+test('nova: o CSS define as variáveis que os gráficos reaproveitados usam',()=>{
+  for(const n of ['--nsv-cur','--nsv-prev','--nsv-ink','--nsv-soft'])assert.ok(css.includes(n+':'),n);
+});

@@ -1,8 +1,9 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 import {STRATEGIC_PLATFORMS,STRATEGIC_DAYS} from './commerce-strategic-logic.js';
 import {scopeKey,isCurrentScope,matchesPlatform} from './commerce-platform-scope-logic.js';
-import {headline,movers,brDate} from './commerce-strategic-headline-logic.js';
+import {headline,movers,qualitySeal,brDate} from './commerce-strategic-headline-logic.js';
+import {LineChart,BarChart} from './commerce-strategic-chart.jsx';
 import './commerce-strategic-new.css';
 
 // GA-016 — Visão estratégica, novo layout (?layout=novo). Só apresentação: mesma resposta da tela antiga, mesmas regras.
@@ -23,6 +24,12 @@ const GROUPS=[
   {id:'stopped',short:['Parados','Possíveis parados'],prev:false,part:'overview'},
   {id:'never',short:['Nunca venderam (histórico importado)','Nunca venderam (histórico importado)'],prev:false,part:'overview'}
 ];
+const BASIS={ANUNCIOS_VINCULADOS:'vendas dos anúncios vinculados',POR_ANUNCIO:'vendas por anúncio',TOTAL_POR_SKU:'total por SKU (inclui SKU sem vínculo)'};
+const COV_TEXT={OK:'comprovada',COMPROVADA:'comprovada',SEM_INFORMACAO:'sem informação',COM_LACUNA:'com dias sem informação',NAO_VERIFICADO:'não verificada',NAO_VERIFICADA:'não verificada'};
+const COV_REASON={NAO_COMPROVADA:'cobertura incompleta',INDISPONIVEL:'consulta indisponível',SEM_INFORMACAO:'sem informação de vendas'};
+const pct=v=>v==null?'—':(v>0?'+':v<0?'−':'')+String(Math.abs(v)).replace('.',',')+'%';
+const varPct=(cur,prev)=>cur==null||prev==null||!(prev>0)?null:Math.round((cur-prev)/prev*1000)/10;
+const monthBr=m=>m?String(m).slice(5)+'/'+String(m).slice(0,4):'—';
 const signed=p=>p==null?'—':(p>0?'+':p<0?'−':'')+String(Math.abs(p)).replace('.',',')+'%';
 const arrow=p=>p==null||p===0?'':p>0?'▲ ':'▼ ';
 
@@ -86,6 +93,8 @@ export default function CommerceStrategicNew(){
   const [group,setGroup]=useState('drops');
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState('');
+  const [evo,setEvo]=useState('daily');
+  const [perf,setPerf]=useState('categories');
   const key=scopeKey({platform,days});
   useEffect(()=>{
     setEntry(null);setError('');setLoading(true);setQuery('');
@@ -104,6 +113,13 @@ export default function CommerceStrategicNew(){
   const essential=v?v.notices.filter(n=>ESSENTIAL.has(n.kind)):[];
   const h=v?headline(v):null;
   const mv=v?.movements;
+  const bothProven=Boolean(v&&v.coverage.current.proven&&v.coverage.previous.proven);
+  const catVerified=v?.categories?.verified.current&&v?.categories?.verified.base;
+  const seal=v?qualitySeal(v):null;
+  const dailyPoints=useMemo(()=>v?v.evolution.daily.map(d=>({label:d.day.slice(5).split('-').reverse().join('/'),full:d.day,units:d.units,previous:d.units_previous,state:d.state,previous_state:d.previous_state,previous_day:d.previous_day})):[],[v]);
+  const monthPoints=useMemo(()=>v?v.evolution.months.map(m=>({label:m.month.slice(5)+'/'+m.month.slice(2,4)+(m.incomplete?'*':''),full:m.month,units:m.units,previous:m.previous.units,previousInfo:m.previous,state:m.coverage,
+    incomplete:m.incomplete,incomplete_until:m.incomplete_until,incomplete_from:m.incomplete_from})):[],[v]);
+  const collections=useMemo(()=>v?.categories?v.categories.items.flatMap(c=>c.collections.map(x=>({...x,category:c.name}))):[],[v]);
   const active=GROUPS.find(x=>x.id===group)||GROUPS[1];
   const ag=mv?mv[active.id]:null;
   const showAll=id=>{setGroup(id);setOpen(true);setTimeout(()=>document.getElementById('nsn-all')?.scrollIntoView({behavior:'smooth',block:'start'}),0);};
@@ -164,7 +180,79 @@ export default function CommerceStrategicNew(){
           </div>
           <AllTable g={ag} showPrev={active.prev} query={query} part={active.part} key={active.id+key}/>
         </section>}
+        <section className="nsn-card" data-testid="nsn-evolution" aria-label="Evolução das vendas">
+          <header className="nsn-allhead"><h3>Evolução das vendas (unidades)</h3>
+            <div className="nsn-tabs" role="tablist" aria-label="Visão do gráfico">{[['daily','Diária'],['monthly','Mensal']].map(([id,label])=><button key={id} type="button" role="tab" aria-selected={evo===id} className={evo===id?'is-active':''} onClick={()=>setEvo(id)}>{label}</button>)}</div></header>
+          <p className="nsn-note">Unidades · {BASIS[v.evolution.basis]}</p>
+          {!v.evolution.available.months&&!v.evolution.available.daily?<p className="nsn-error" role="status">Evolução indisponível no momento.</p>
+            :evo==='daily'?(v.evolution.daily.length===0?<p className="nsn-empty">Sem dados diários.</p>:<>
+              {!v.evolution.verified.daily&&<p className="nsn-note" data-testid="daily-note">Cobertura do período atual não comprovada: dias marcados (círculo vazado) não provam ausência de vendas.</p>}
+              {!v.evolution.verified.daily_previous&&<p className="nsn-note">Valores do período anterior não verificados.</p>}
+              <LineChart points={dailyPoints} currentLabel="Período atual" previousLabel="Período anterior"/></>)
+            :(v.evolution.months.length===0?<p className="nsn-empty">Sem dados mensais.</p>:<>
+              {!v.evolution.verified.months&&<p className="nsn-note" data-testid="months-note">Soma dos dias importados: meses hachurados têm dias sem informação ou sem verificação; um valor baixo ali não prova ausência de vendas.</p>}
+              <p className="nsn-note">Cada mês é comparado com o mês de calendário imediatamente anterior; mês ausente da série aparece como "ausente", nunca como zero. * = mês incompleto (em andamento ou com dados só a partir de uma data).</p>
+              <BarChart points={monthPoints} currentLabel="Mês" previousLabel="Mês anterior"/></>)}
+          <details className="nsn-details"><summary>Ver tabela dos valores</summary>
+            <div className="nsn-scroll">{evo==='daily'
+              ?<table className="nsn-table" data-testid="evo-table-daily"><thead><tr><th>Dia</th><th className="num">Un.</th><th>Cobertura</th><th>Dia correspondente anterior</th><th className="num">Un. anterior</th><th>Cobertura do anterior</th></tr></thead>
+                <tbody>{dailyPoints.map(p=><tr key={p.full}><td>{brDate(p.full)}</td><td className="num">{p.units!=null?nf(p.units):p.state==='SEM_INFORMACAO'?'sem informação':'—'}</td><td>{COV_TEXT[p.state]}</td>
+                  <td>{p.previous_day?brDate(p.previous_day):'—'}</td><td className="num">{p.previous!=null?nf(p.previous):p.previous_state==='SEM_INFORMACAO'?'sem informação':'—'}</td><td>{COV_TEXT[p.previous_state]}</td></tr>)}</tbody></table>
+              :<table className="nsn-table" data-testid="evo-table-monthly"><thead><tr><th>Mês</th><th className="num">Un.</th><th>Situação do mês</th><th>Mês anterior</th><th className="num">Un. anterior</th><th>Situação do anterior</th></tr></thead>
+                <tbody>{monthPoints.map(p=><tr key={p.full}><td>{monthBr(p.full)}</td><td className="num">{nf(p.units)}</td>
+                  <td>{p.incomplete?'incompleto'+(p.incomplete_until?' (até '+brDate(p.incomplete_until)+')':'')+(p.incomplete_from?' (desde '+brDate(p.incomplete_from)+')':'')+' · ':''}{COV_TEXT[p.state]}</td>
+                  <td>{monthBr(p.previousInfo.month)}</td><td className="num">{p.previousInfo.absent?'ausente da série':nf(p.previous)}</td>
+                  <td>{p.previousInfo.absent?'—':(p.previousInfo.incomplete?'incompleto · ':'')+COV_TEXT[p.previousInfo.coverage]}</td></tr>)}</tbody></table>}</div>
+          </details>
+        </section>
+        <section className="nsn-card" data-testid="nsn-categories" aria-label="Categorias, coleções e anúncios mais vendidos">
+          <header className="nsn-allhead"><h3>Categorias, coleções e anúncios mais vendidos</h3>
+            <div className="nsn-tabs" role="tablist" aria-label="Tabela">{[['categories','Categorias'],['collections','Coleções'],['listings','Anúncios']].map(([id,label])=><button key={id} type="button" role="tab" aria-selected={perf===id} className={perf===id?'is-active':''} onClick={()=>setPerf(id)}>{label}</button>)}</div></header>
+          {perf==='listings'?<>
+            <p className="nsn-note">{v.champions_limit?'Até '+v.champions_limit+' anúncios, por unidades vendidas no período atual.':''} {v.champions_note}</p>
+            {!v.champions_available?<p className="nsn-error" role="status">Consulta indisponível no momento.</p>:v.champions.length===0?<p className="nsn-empty">Sem dados.</p>
+              :<div className="nsn-scroll"><table className="nsn-table"><thead><tr><th>Anúncio</th><th className="num">Un.</th><th className="num">Anterior</th><th className="num">Variação</th><th>Tráfego</th></tr></thead>
+                <tbody>{v.champions.map(r=><tr key={r.listing_id||r.external_id}><td><b>{r.title||r.external_id}</b>{r.external_id&&<small>{r.external_id}</small>}</td>
+                  <td className="num">{nf(r.units)}</td><td className="num">{nf(r.units_previous)}</td>
+                  <td className="num">{bothProven?pct(varPct(r.units,r.units_previous)):'—'}</td><td><Traffic t={r.traffic}/></td></tr>)}</tbody></table></div>}
+            {!v.traffic_available&&<p className="nsn-note">Visitas, impressões e conversão: sem relatório importado desta conta.</p>}</>
+          :!v.categories?<p className={v.parts.categories==='SEM_DADOS'?'nsn-empty':'nsn-error'} role="status">{v.parts.categories==='SEM_DADOS'?'Sem dados.':'Categorias indisponíveis no momento.'}</p>
+          :<>
+            <p className="nsn-note" data-testid="cat-note">Unidades · {BASIS[v.categories.basis]}. Comparação anual: {brDate(v.categories.period.current.start)} a {brDate(v.categories.period.current.end)} contra o mesmo período do ano anterior ({brDate(v.categories.period.base.start)} a {brDate(v.categories.period.base.end)}).
+              {!v.categories.aligned&&' Este período não é o mesmo das demais seções.'}{!catVerified&&' Valores não verificados (cobertura não comprovada): variação não calculada.'}
+              {perf==='collections'&&' Até 8 coleções por categoria.'}</p>
+            {(perf==='categories'?v.categories.items:collections).length===0?<p className="nsn-empty">Sem dados.</p>
+            :<div className="nsn-scroll"><table className="nsn-table"><thead><tr><th>{perf==='categories'?'Categoria':'Coleção'}</th>{perf==='collections'&&<th>Categoria</th>}<th className="num">Un.</th><th className="num">Ano anterior</th><th className="num">Variação</th></tr></thead>
+              <tbody>{(perf==='categories'?v.categories.items:collections).map((c,i)=><tr key={c.name+i}><td><b>{c.name}</b></td>{perf==='collections'&&<td>{c.category}</td>}
+                <td className="num">{nf(c.units)}</td><td className="num">{nf(c.base)}</td><td className="num">{catVerified?pct(varPct(c.units,c.base)):'—'}</td></tr>)}</tbody></table></div>}
+          </>}
+        </section>
       </>}
+      <section className="nsn-card nsn-quality" id="nsn-quality" aria-label="Qualidade e conciliação">
+        <details open={qOpen} onToggle={e=>setQOpen(e.currentTarget.open)}>
+          <summary><span className={'nsn-seal is-'+seal.tone} data-testid="nsn-seal" data-tone={seal.tone}>{seal.tone==='ok'?'✔':seal.tone==='warn'?'!':'✖'}</span><h3>Qualidade e conciliação</h3><em>{seal.text}</em></summary>
+          <div className="nsn-qbody" data-testid="quality-body">
+            <h4>Cobertura de vendas (GA-018)</h4>
+            <dl className="nsn-dl">{[['Período atual','current'],['Período anterior','previous'],['Histórico importado','history']].map(([l,k])=>
+              <div key={k}><dt>{l}{v.periods&&' ('+brDate(v.periods[k].start)+' a '+brDate(v.periods[k].end)+')'}</dt><dd>{v.coverage[k].proven?'comprovada':'não comprovada'+(COV_REASON[v.coverage[k].reason]?' · '+COV_REASON[v.coverage[k].reason]:'')}</dd></div>)}</dl>
+            <h4>Avisos</h4>
+            <ul className="nsn-ul">{v.notices.length===0?<li>Nenhum aviso.</li>:v.notices.map(n=><li key={n.kind} data-notice={n.kind}>{n.text}</li>)}</ul>
+            {v.sales_split&&<><h4>Vendas sem vínculo e resíduo</h4>
+              {v.sales_split.kind==='SHOPEE'
+                ?(v.sales_split.total==null?<p className={v.sales_split.status==='INDISPONIVEL'||v.sales_split.status==='RESPOSTA_INVALIDA'?'nsn-error':'nsn-empty'} role="status">{v.sales_split.status==='SEM_INFORMACAO'?'Sem informação para este período.':'Consulta indisponível no momento.'}</p>
+                  :<dl className="nsn-dl"><div><dt>Total por SKU</dt><dd>{nf(v.sales_split.total)}</dd></div><div><dt>Com vínculo a anúncio</dt><dd>{nf(v.sales_split.linked)}</dd></div>
+                    <div><dt>Sem vínculo</dt><dd>{nf(v.sales_split.unlinked)}</dd></div><div><dt>Outras causas explicadas</dt><dd>{nf(v.sales_split.other_explained)}</dd></div>
+                    <div><dt>Resíduo não explicado</dt><dd>{nf(v.sales_split.residual)}</dd></div></dl>)
+                :<p>{nf(v.sales_split.unlinked_listings)} anúncio(s) vendendo sem SKU vinculado.</p>}
+              {v.sales_split.status==='INCONSISTENTE'&&<p className="nsn-warn">Os números não fecham entre si: conferir antes de usar.</p>}</>}
+            <h4>Conferência das respostas</h4>
+            <ul className="nsn-ul">{Object.entries(v.parts).map(([k,st])=><li key={k}>{PART_PT[k]||k}: {st==='OK'?'ok'+(v.validation.levels[k]==='NAO_CONFIRMAVEL'?' (sem conferência independente)':''):st.toLowerCase().replace(/_/g,' ')}</li>)}</ul>
+            {v.validation.limitations.length>0&&<p className="nsn-note" data-testid="limitations">Conferência de origem limitada: {v.validation.limitations.join(' ')}</p>}
+            <h4>Origem dos dados</h4>
+            <p className="nsn-note" data-testid="sources">{v.sources.note}{v.sources.elapsed_ms!=null&&' Montada em '+nf(v.sources.elapsed_ms)+' ms.'}</p>
+          </div>
+        </details>
+      </section>
     </>}
   </section>;
 }
