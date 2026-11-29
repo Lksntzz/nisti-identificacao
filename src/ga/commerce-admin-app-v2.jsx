@@ -9,6 +9,8 @@ import CommerceDashboard from './commerce-dashboard.jsx';
 import CommerceImportHistory from './commerce-import-history.jsx';
 import CommerceDataQuality from './commerce-data-quality.jsx';
 import CommerceStrategicView from './commerce-strategic-view.jsx';
+import CommerceStrategicNew from './commerce-strategic-new.jsx';
+import {isNewLayout} from './commerce-strategic-headline-logic.js';
 import CommerceDecisionCenter from './commerce-decision-center.jsx';
 import CommerceAbcEvolution from './commerce-abc-evolution.jsx';
 import CommerceProblems from './commerce-problems.jsx';
@@ -357,7 +359,7 @@ export default function CommerceAdminAppV2() {
             {activeView === 'planning' && <CommerceProductsView />}
             {activeView === 'dashboard' && <CommerceDashboard onOpenQuality={() => setActiveView('quality')} onOpenTab={openPerformance} onOpenProblems={(f) => { setProblemsFilter({ ...(f || {}), nonce: Date.now() }); setActiveView('why'); }} onOpenCategories={() => { setCommercialView('categories'); setActiveView('catalog'); }} />}
             {activeView === 'imports' && <CommerceImportHistory />}
-            {activeView === 'strategic' && <CommerceStrategicView />}
+            {activeView === 'strategic' && (isNewLayout(window.location.search) ? <CommerceStrategicNew /> : <CommerceStrategicView />)}
             {activeView === 'decisions' && <CommerceDecisionCenter />}
             {activeView === 'abcEvolution' && <CommerceAbcEvolution />}
             {activeView === 'quality' && <CommerceDataQuality />}

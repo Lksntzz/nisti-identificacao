@@ -20,7 +20,7 @@ test('tela: indisponível não é lista vazia, limites e candidatos aparecem',()
   assert.ok(ui.includes('g.limit_note')&&ui.includes('g.ordering_note')&&ui.includes('Candidatos pelos dados importados'));
 });
 test('menu: Visão estratégica fica depois do Dashboard',()=>{
-  assert.ok(app.indexOf("id: 'strategic'")>app.indexOf("id: 'dashboard'")&&app.includes("activeView === 'strategic' && <CommerceStrategicView />"));
+  assert.ok(app.indexOf("id: 'strategic'")>app.indexOf("id: 'dashboard'")&&app.includes("activeView === 'strategic' && (isNewLayout(window.location.search) ? <CommerceStrategicNew /> : <CommerceStrategicView />)"));
 });
 
 // Preservação do Dashboard: (a) nunca importa nem é importado pela visão nova (sempre roda); (b) os arquivos não mudam em relação à main.
