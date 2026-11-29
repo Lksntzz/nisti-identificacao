@@ -48,7 +48,8 @@ test('preservação: Dashboard, Visão estratégica, GA-018/019/021 idênticos �
   try{inside=execFileSync('git',['rev-parse','--is-inside-work-tree'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()==='true';}catch{/* sem git */}
   const base=inside?baseRef():null;
   if(!base){assert.ok(!process.env.CI,'CI sem origin/main.');t.skip('origin/main indisponível fora do CI');return;}
-  const files=[...PRESERVED,...execFileSync('git',['ls-tree','-r','--name-only',base,'--','src/ga','test'],{encoding:'utf8'}).split('\n').filter(f=>/data-quality|quality|shopee-sales-link|sales-link-split/.test(f)&&!/decision/.test(f))];
+  const files=[...PRESERVED,...execFileSync('git',['ls-tree','-r','--name-only',base,'--','src/ga','test'],{encoding:'utf8'}).split('\n').filter(f=>/data-quality|quality|shopee-sales-link|sales-link-split/.test(f)&&!/decision/.test(f)&&!/^test\/db\/(commerce-data-quality|commerce-quality-coverage-light)\.db\.test\.js$/.test(f))]; // os dois testes de banco passaram a usar a data de São Paulo (correção de 28/11): mudança intencional
+
   const diff=execFileSync('git',['diff','--name-only',base,'--',...files],{encoding:'utf8'}).trim();
   assert.equal(diff,'','Arquivos preservados alterados: '+diff);
 });
