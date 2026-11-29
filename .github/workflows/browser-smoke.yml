@@ -85,6 +85,11 @@ jobs:
           CI: 'true'
         run: node test-browser/strategic-view.mjs
 
+      - name: Strategic View new layout (GA-016) in real Chromium (headline states, lists, quality seal, narrow screens)
+        env:
+          CI: 'true'
+        run: node test-browser/strategic-view-new.mjs
+
       - name: Decision Center (GA-014) in real Chromium (three accounts, fast switching, unproven periods, partial failures)
         env:
           CI: 'true'

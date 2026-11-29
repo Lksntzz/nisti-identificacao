@@ -104,3 +104,9 @@ Medição 2 (27/11/2026, Shopee 30 d, concorrência 2): `max_parallel` 2, 12047 
 Diagnóstico por janela de cobertura no Worker (`metrics.quality_windows`, `failed_windows`, motivo via `coverageUnprovenCause`; métricas antigas preservadas; sem dados comerciais nos logs) e função leve de cobertura candidata só em teste local (`commerce_data_quality_coverage_v1`: mesma cobertura, sem conciliação GA-011; idêntica em 62 combinações; local 157 ms x 8 ms em 1099 dias, GA-011 simulada). Nada aplicado em produção; conciliação GA-011 inalterada; Worker não usa a função leve. Ver MAPA-GA.
 
 Medições 3 e 4 (27/11/2026, Shopee 30 d, conc. 2): sem falhas; cobertura NAO_COMPROVADA por conteúdo (24/11 parcial: arquivo gerado no mesmo dia; 5 dias 26–30/09 e histórico de 2025 só com registros, sem cobertura diária — a GA-019 cobre desde 01/10/2026). Recuperação = importar arquivo gerado depois pelo fluxo GA-019 (detalhes no MAPA-GA); nada executado.
+
+## GA-016 — Visão estratégica, novo layout (fase 1, PR rascunho)
+- Tela nova atrás de `?layout=novo`; a antiga segue como padrão e intocada. Só apresentação: mesma rota e regras, sem SQL/migração/Worker.
+- Manchete só afirma queda/alta/estável com `units.change_pct` (dois períodos comprovados); senão "Variação não calculada" + motivo. Selo de qualidade verde só com cobertura comprovada.
+- Regras puras em `commerce-strategic-headline-logic.js`; tela em `commerce-strategic-new.jsx/.css` (`nsn-`). Testes: `test/commerce-strategic-headline-logic|new-ui.test.js` e `test-browser/strategic-view-new.mjs`.
+- Pendente: trocar o padrão (fase 2) depois de comparar com dados reais; ordenar quedas por unidades depende do Atlas. Detalhes em `docs/MAPA-GA.md` (seção GA-016).

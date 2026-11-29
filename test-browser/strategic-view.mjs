@@ -3,14 +3,15 @@
 // NUNCA executar contra workers.dev, Supabase ou endpoints externos de produção.
 import assert from 'node:assert/strict';
 import {mkdirSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 import {buildStrategicView,strategicPeriods} from '../src/ga/commerce-strategic-logic.js';
 
 const BASE=process.env.NISTI_HARNESS_BASE||'http://127.0.0.1:4173';
 const URL_VIEW=BASE+'/test-browser/harness/strategic-view.html';
 const SHOTS=process.env.NISTI_SHOTS_DIR||'';
-const UNITS={SHOPEE:111,ML_ANTIGO:222,ML_NOVO:333}; // fictícios e distintos por conta
-const NAME={SHOPEE:'Shopee',ML_ANTIGO:'ML Antigo',ML_NOVO:'ML Novo'};
+export const UNITS={SHOPEE:111,ML_ANTIGO:222,ML_NOVO:333}; // fictícios e distintos por conta
+export const NAME={SHOPEE:'Shopee',ML_ANTIGO:'ML Antigo',ML_NOVO:'ML Novo'};
 const tests=[];const test=(name,fn)=>tests.push({name,fn});
 
 const mkDash=(platform,days,over={})=>({platform,days,first_day:'2025-01-01',last_day:'2026-11-23',current_start:days===7?'2026-11-17':'2026-10-25',
@@ -46,7 +47,7 @@ export function payload(platform,days,{proven=true,failed=[],over={},prevOk=prov
       :{shopee:{reports:[],items:{}},ml:{reports:[{account:platform==='ML_NOVO'?'NOVO':'ANTIGO',start:'2026-11-01',end:'2026-11-14'}],items:{A1:{account:platform==='ML_NOVO'?'NOVO':'ANTIGO',visits:300,conversion_pct:2.1}}}},...over.parts});
 }
 
-function createSimulator(){
+export function createSimulator(){
   const calls=[];const holds=new Map();const opts={mode:{},fail:{}};
   const key=(p,d)=>p+'|'+d;
   const hold=(p,d=7)=>{let release;const gate=new Promise(r=>{release=r;});holds.set(key(p,d),{gate,release});};
@@ -317,6 +318,8 @@ test('celular: sem rolagem horizontal',async b=>{
   await context.close();
 });
 
+// GA-016: o runner só roda quando este arquivo é executado direto; strategic-view-new.mjs importa payload/createSimulator sem disparar os testes antigos.
+if(import.meta.url===pathToFileURL(process.argv[1]).href){
 const launchOpts=process.env.NISTI_CHROMIUM?{executablePath:process.env.NISTI_CHROMIUM,args:['--no-sandbox','--disable-gpu']}:{};
 const browser=await chromium.launch(launchOpts);
 let failed=0;
@@ -327,3 +330,4 @@ for(const t of tests){
 await browser.close();
 if(failed){console.log(failed+' falha(s)');process.exit(1);}
 console.log('Todos os '+tests.length+' testes de navegador passaram.');
+}

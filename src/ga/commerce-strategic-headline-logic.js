@@ -48,7 +48,7 @@ export function qualitySeal(v){
   const down=Object.values(v?.parts||{}).some(s=>s==='INDISPONIVEL'||s==='RESPOSTA_INVALIDA');
   if(down)return {tone:'bad',text:'Há partes indisponíveis: o restante da tela continua válido.'};
   const proven=Boolean(v?.coverage?.current?.proven&&v?.coverage?.previous?.proven);
-  if(!proven)return {tone:'warn',text:'Qualidade e conciliação: cobertura não comprovada em algum período.'};
-  if((v?.notices||[]).some(n=>ESSENTIAL.has(n.kind)))return {tone:'warn',text:'Qualidade e conciliação: há avisos a conferir.'};
-  return {tone:'ok',text:'Qualidade e conciliação: cobertura comprovada nos dois períodos.'};
+  if(!proven)return {tone:'warn',text:'Há período com cobertura não comprovada.'};
+  if((v?.notices||[]).some(n=>ESSENTIAL.has(n.kind)))return {tone:'warn',text:'Há avisos a conferir.'};
+  return {tone:'ok',text:'Cobertura comprovada nos dois períodos.'};
 }

@@ -4,6 +4,7 @@ import {STRATEGIC_PLATFORMS,STRATEGIC_DAYS} from './commerce-strategic-logic.js'
 import {scopeKey,isCurrentScope,matchesPlatform} from './commerce-platform-scope-logic.js';
 import {headline,movers,qualitySeal,brDate} from './commerce-strategic-headline-logic.js';
 import {LineChart,BarChart} from './commerce-strategic-chart.jsx';
+import './commerce-strategic-view.css'; // regras dos gráficos reaproveitados (nsv-chart…); sai daqui quando os gráficos ganharem CSS próprio
 import './commerce-strategic-new.css';
 
 // GA-016 — Visão estratégica, novo layout (?layout=novo). Só apresentação: mesma resposta da tela antiga, mesmas regras.
