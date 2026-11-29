@@ -13,7 +13,8 @@ const MIGRATION = path.join(here, '../../supabase/migrations/20261124140000_comm
 before(async () => { await startServer(); });
 after(async () => { await stopServer(); });
 
-const iso = (offset) => { const d = new Date(); d.setUTCDate(d.getUTCDate() + offset); return d.toISOString().slice(0, 10); };
+// Data de hoje em São Paulo (como a função SQL), e não em UTC: entre 21h e 24h de Brasília a data UTC já é a do dia seguinte.
+const iso = (offset) => new Date(Date.now() + offset * 86400000).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 const T = (d) => `${d}T12:00:00-03:00`;
 const day = (sku, units, rev, orders) => ({ sku, units, rev, orders });
 
