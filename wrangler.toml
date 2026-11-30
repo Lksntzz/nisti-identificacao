@@ -55,6 +55,8 @@ APP_ENV = "production"
 COMMERCE_DATA_SCOPE = "live"
 # Somente o SHA-256 do token aleatorio de 256 bits; jamais adicionar o token ao repositorio.
 DISPATCH_SENDER_TOKEN_SHA256 = "943d6e3f2c36d7e37c8f6aa9cbad1ba9cc17f9309945bb535f6f169b278fdf04"
+# Painel de envio aberto (sem link privado) SOMENTE em envio.sistemanistiid.online. Apagar ou "0" = volta a exigir o link.
+DISPATCH_SENDER_OPEN = "1"
 COMMERCE_COMMIT_ENABLED = "1"
 SUPABASE_URL = "https://yioetdcbgorunwgwuawg.supabase.co"
 SUPABASE_READS_ENABLED = "1"

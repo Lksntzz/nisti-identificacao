@@ -38,6 +38,14 @@ export function senderHostGate(request){
   });
 }
 
+// Painel aberto (decisão do dono em 30/11/2026): no endereço próprio do painel, e só nele,
+// qualquer visitante pode enviar, sem link privado. Liga com DISPATCH_SENDER_OPEN="1" no
+// wrangler.toml; apagar a variável (ou trocar por "0") e publicar volta a exigir o link.
+// Nunca vale em outro host (workers.dev, admin, mural) e não abre nada fora da lista exaustiva abaixo.
+function panelOpen(request,env){
+  return String(env?.DISPATCH_SENDER_OPEN||'').trim()==='1'&&new URL(request.url).hostname===SENDER_HOST;
+}
+
 function json(data,status=200,headers={}){
   return new Response(JSON.stringify(data),{status,headers:{
     'content-type':'application/json; charset=utf-8',
@@ -120,10 +128,14 @@ export async function handleDispatchSenderRequest(request,env){
     return json({ok:true},200,{'set-cookie':cookie('',0)});
 
   const cookieToken=tokenFromCookie(request);
-  const valid=await validToken(cookieToken,env);
+  const tokenValid=await validToken(cookieToken,env);
+  const open=panelOpen(request,env);
+  const valid=open||tokenValid;
   // Cada abertura do painel renova o prazo do cookie (inclusive os antigos de 30 dias).
+  // Com o painel aberto não há cookie para renovar; `open` avisa a tela para esconder "Encerrar acesso".
   if(path===API+'/session'&&request.method==='GET')
-    return json({authorized:valid},200,valid?{'set-cookie':cookie(cookieToken,COOKIE_AGE)}:{});
+    return json(open?{authorized:true,open:true}:{authorized:valid},200,
+      tokenValid?{'set-cookie':cookie(cookieToken,COOKIE_AGE)}:{});
 
   if(!valid)return json({error:'Acesso restrito. Utilize o link privado da expedição.'},401);
 

@@ -8,6 +8,7 @@ import './expedition-dispatch-standalone.css';
 export default function ExpeditionDispatchStandalone(){
   const [access,setAccess]=useState('loading');
   const [error,setError]=useState('');
+  const [open,setOpen]=useState(false);
   useEffect(()=>{
     let canceled=false;
     const init=async()=>{
@@ -26,7 +27,7 @@ export default function ExpeditionDispatchStandalone(){
         }
         const response=await fetch('/api/expedition-panel/session',{cache:'no-store',credentials:'same-origin'});
         const body=await response.json().catch(()=>({}));
-        if(!canceled)setAccess(response.ok&&body.authorized===true?'allowed':'denied');
+        if(!canceled){setOpen(body.open===true);setAccess(response.ok&&body.authorized===true?'allowed':'denied')}
       }catch(e){
         if(!canceled){setError(e.message);setAccess('denied')}
       }
@@ -44,7 +45,7 @@ export default function ExpeditionDispatchStandalone(){
         <span className="nid-expedition-brandmark" aria-hidden="true">N</span>
         <div><strong>NISTI PRINT</strong><small>CENTRAL DE NOTIFICAÇÕES DA EXPEDIÇÃO</small></div>
       </div>
-      {access==='allowed'&&<button type="button" className="nid-expedition-signout" onClick={logout}>Encerrar acesso</button>}
+      {access==='allowed'&&!open&&<button type="button" className="nid-expedition-signout" onClick={logout}>Encerrar acesso</button>}
     </header>
     <main className="nid-expedition-main">
       {access==='loading'&&<div className="nid-expedition-access">Preparando a central da expedição…</div>}
