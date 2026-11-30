@@ -110,3 +110,6 @@ Medições 3 e 4 (27/11/2026, Shopee 30 d, conc. 2): sem falhas; cobertura NAO_C
 - Manchete só afirma queda/alta/estável com `units.change_pct` (dois períodos comprovados); senão "Variação não calculada" + motivo. Selo de qualidade verde só com cobertura comprovada.
 - Regras puras em `commerce-strategic-headline-logic.js`; tela em `commerce-strategic-new.jsx/.css` (`nsn-`). Testes: `test/commerce-strategic-headline-logic|new-ui.test.js` e `test-browser/strategic-view-new.mjs`.
 - Barras das listas são em unidades, mas a ordem do servidor é por reais. Pendente: ordenar quedas por unidades (Atlas) e remover a tela antiga (fase 3). Detalhes em `docs/MAPA-GA.md` (seção GA-016).
+
+## GA-017 — Nomes e ícones do menu
+- Menu renomeado (só texto; ids e rotas iguais): Resumo de vendas, Vendas: subiu ou caiu?, O que fazer agora, Curva ABC dos anúncios, Lista de anúncios (antes Painel Comercial), Vendas por categoria; cada item tem ícone próprio. Tabela antes→depois em `docs/MAPA-GA.md` (GA-017). Teste: `test/commerce-menu-names.test.js`.

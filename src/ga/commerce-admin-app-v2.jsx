@@ -26,29 +26,29 @@ const LOGOUT_ACTION = IS_GA ? '/ga-logout' : '/admin-logout';
 if (IS_GA && typeof document !== 'undefined') document.title = 'GA - Gestor de Anúncio';
 
 const NAV_ITEMS = Object.freeze([
-  { id: 'dashboard', label: 'Dashboard', icon: 'chart' },
-  { id: 'strategic', label: 'Visão estratégica', icon: 'chart' },
-  { id: 'decisions', label: 'Central de decisões', icon: 'list' },
-  { id: 'abcEvolution', label: 'Evolução ABC', icon: 'chart' },
-  { id: 'catalog', label: 'Painel Comercial', icon: 'grid' },
+  { id: 'dashboard', label: 'Resumo de vendas', icon: 'chart' },
+  { id: 'strategic', label: 'Vendas: subiu ou caiu?', icon: 'trend' },
+  { id: 'decisions', label: 'O que fazer agora', icon: 'checklist' },
+  { id: 'abcEvolution', label: 'Curva ABC dos anúncios', icon: 'bars' },
+  { id: 'catalog', label: 'Lista de anúncios', icon: 'grid' },
   { id: 'planning', label: 'Planejamento de Produtos', icon: 'package' },
-  { id: 'imports', label: 'Histórico de importações', icon: 'list' },
-  { id: 'quality', label: 'Qualidade dos dados', icon: 'list' }
+  { id: 'imports', label: 'Histórico de importações', icon: 'upload' },
+  { id: 'quality', label: 'Qualidade dos dados', icon: 'shield' }
 ]);
 
 const COMMERCIAL_SUBITEMS = Object.freeze([
-  { id: 'categories', label: 'Categorias' },
-  { id: 'why', label: 'Anúncios com problema', view: 'why' }
+  { id: 'categories', label: 'Vendas por categoria', icon: 'tag' },
+  { id: 'why', label: 'Anúncios com problema', icon: 'alert', view: 'why' }
 ]);
 
 const VIEW_TITLES = Object.freeze({
-  dashboard: 'Dashboard',
-  strategic: 'Visão estratégica',
-  decisions: 'Central de decisões',
-  abcEvolution: 'Evolução ABC',
-  catalog: 'Painel Comercial',
+  dashboard: 'Resumo de vendas',
+  strategic: 'Vendas: subiu ou caiu?',
+  decisions: 'O que fazer agora',
+  abcEvolution: 'Curva ABC dos anúncios',
+  catalog: 'Lista de anúncios',
   planning: 'Planejamento de Produtos NISTI',
-  sales: 'Painel Comercial',
+  sales: 'Lista de anúncios',
   imports: 'Histórico de importações',
   quality: 'Qualidade dos dados',
   why: 'Anúncios com problema'
@@ -94,6 +94,62 @@ function SidebarIcon({ name }) {
         <path d="M5 21h14" />
         <path d="M5 17v4" />
         <path d="M19 17v4" />
+      </svg>
+    );
+  }
+
+  if (name === 'trend') {
+    return (
+      <svg {...props}>
+        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+        <polyline points="16 7 22 7 22 13" />
+      </svg>
+    );
+  }
+
+  if (name === 'checklist') {
+    return (
+      <svg {...props}>
+        <polyline points="9 11 12 14 22 4" />
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+      </svg>
+    );
+  }
+
+  if (name === 'bars') {
+    return (
+      <svg {...props}>
+        <line x1="18" x2="18" y1="20" y2="10" />
+        <line x1="12" x2="12" y1="20" y2="4" />
+        <line x1="6" x2="6" y1="20" y2="14" />
+      </svg>
+    );
+  }
+
+  if (name === 'shield') {
+    return (
+      <svg {...props}>
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        <polyline points="9 12 11 14 15 10" />
+      </svg>
+    );
+  }
+
+  if (name === 'tag') {
+    return (
+      <svg {...props}>
+        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+        <line x1="7" x2="7.01" y1="7" y2="7" />
+      </svg>
+    );
+  }
+
+  if (name === 'alert') {
+    return (
+      <svg {...props}>
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+        <line x1="12" x2="12" y1="9" y2="13" />
+        <line x1="12" x2="12.01" y1="17" y2="17" />
       </svg>
     );
   }
@@ -164,7 +220,7 @@ function CommerceSidebar({ activeView, onViewChange, sidebarOpen, onCloseSidebar
                     <span className="sidebar-item-label">{item.label}</span>
                   </button>
                   {item.id === 'catalog' && (
-                    <ul className="sidebar-sublist" aria-label="Painel Comercial">
+                    <ul className="sidebar-sublist" aria-label="Lista de anúncios">
                       {COMMERCIAL_SUBITEMS.map(sub => (
                         <li key={sub.id}>
                           <button
@@ -177,6 +233,7 @@ function CommerceSidebar({ activeView, onViewChange, sidebarOpen, onCloseSidebar
                               onCloseSidebar();
                             }}
                           >
+                            <SidebarIcon name={sub.icon} />
                             <span className="sidebar-item-label">{sub.label}</span>
                           </button>
                         </li>
@@ -299,7 +356,7 @@ export default function CommerceAdminAppV2() {
                 <line x1="3" y1="18" x2="21" y2="18" />
               </svg>
             </button>
-            <h1 className="admin-page-title">{IS_GA ? (activeView === 'catalog' && commercialView === 'categories' ? 'Categorias' : activeView === 'why' ? VIEW_TITLES.why : (VIEW_TITLES[activeItem.id] || activeItem.label)) : 'Catálogo Comercial'}</h1>
+            <h1 className="admin-page-title">{IS_GA ? (activeView === 'catalog' && commercialView === 'categories' ? 'Vendas por categoria' : activeView === 'why' ? VIEW_TITLES.why : (VIEW_TITLES[activeItem.id] || activeItem.label)) : 'Catálogo Comercial'}</h1>
           </div>
 
           <div className="topbar-right">

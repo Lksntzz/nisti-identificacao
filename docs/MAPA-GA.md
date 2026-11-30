@@ -39,8 +39,8 @@ Menu em `commerce-admin-app-v2.jsx`:
 
 | Tela no menu | Arquivo principal | Para quê | Funções do banco principais |
 |---|---|---|---|
-| Dashboard | `commerce-dashboard.jsx` (+ `.css`) | Resultado: faturamento por mês e plataforma, quedas, parou de vender, sem vendas, ABC, Ads, visitas e conversão | `dashboard_v1`, `dashboard_overview_v1`, `dashboard_series_v1`, `dashboard_segment_series_v1`, `dashboard_monthly_v1`, `ml_performance_latest_v1`, `shopee_performance_latest_v1` |
-| Painel Comercial | `commerce-ad-manager.jsx` (+ vários `.css`) | Lista de anúncios (Gestor de Anúncios): filtros, vínculo por SKU, vendas sem vínculo, conciliação, botão **Importar arquivo** | `listing_manager_v1`, `listing_manager_*`, `sales_abc_*`, `shopee_unlinked_sales_v1`, `listing_price_signal_v1`, `listing_traffic_window_v1`, `listing_performance_diagnosis_v1` |
+| Resumo de vendas (antes Dashboard) | `commerce-dashboard.jsx` (+ `.css`) | Resultado: faturamento por mês e plataforma, quedas, parou de vender, sem vendas, ABC, Ads, visitas e conversão | `dashboard_v1`, `dashboard_overview_v1`, `dashboard_series_v1`, `dashboard_segment_series_v1`, `dashboard_monthly_v1`, `ml_performance_latest_v1`, `shopee_performance_latest_v1` |
+| Lista de anúncios (antes Painel Comercial) | `commerce-ad-manager.jsx` (+ vários `.css`) | Lista de anúncios (Gestor de Anúncios): filtros, vínculo por SKU, vendas sem vínculo, conciliação, botão **Importar arquivo** | `listing_manager_v1`, `listing_manager_*`, `sales_abc_*`, `shopee_unlinked_sales_v1`, `listing_price_signal_v1`, `listing_traffic_window_v1`, `listing_performance_diagnosis_v1` |
 | Planejamento de Produtos | `commerce-products-view.jsx` | Controle de produtos: ativo, rascunho, desativado (histórico mantido) | `list_products_planning_cards_v1`, `set_product_state_v1`, `set_listing_state_v1` |
 | Histórico de importações | `commerce-import-history.jsx` | Conferir e excluir importações | `list_import_batches_v1`, `list_sales_imports_v1`, `sales_import_history_v1`, `delete_import_batch_v1` |
 | Qualidade dos dados (GA-018) | `commerce-data-quality.jsx` (+ `.css`, lógica pura em `commerce-data-quality-logic.js`) | Por plataforma e período: atualização, cobertura e conciliação **separadas** por fonte, com ação recomendada. Somente leitura, sem nota geral. **GA-018A (refino visual):** linha de resumo no topo (conciliação interna, última venda, períodos divergentes, fontes sem informação, pendências críticas), 4 seções (Vendas e consistência, Fontes complementares, Cadastro comercial, Operação), no máximo 3 cartões por linha, cartão enxuto com "Ver detalhes" e ação recomendada curta com "Ver motivo", importações abertas em tabela; "Mostrar detalhes" abre tudo; privacidade preservada. Só interface: SQL, rota e indicadores iguais | `data_quality_v1` (chama GA-011 e GA-019) |
@@ -549,3 +549,23 @@ Só dados técnicos (sem dados comerciais). **Medição 3 (parcial, captura trun
 - **Testes:** `test/commerce-strategic-headline-logic.test.js`, `test/commerce-strategic-new-ui.test.js`, Chromium `test-browser/strategic-view-new.mjs` (10 cenários, API simulada, dados fictícios; reaproveita `payload`/`createSimulator` de `strategic-view.mjs`, cujo runner agora só roda quando o arquivo é executado direto) e novo passo em `browser-smoke.yml`. O cenário "sem `?layout=novo` não monta a tela nova" é coberto pelo teste de código do app e por `isNewLayout`, não pelo Chromium (o harness monta só o componente).
 - **Fases seguintes:** a troca do padrão (antes fase 2) entrou nesta PR por pedido do Lucas; resta remover a tela antiga e dar CSS próprio aos gráficos (fase 3). Ordenação das quedas por unidades: pedido ao Atlas.
 - **Limites conhecidos:** com os períodos não comprovados (caso comum na Shopee em 30 dias enquanto os dias antigos não forem recuperados) a manchete mostra "Variação não calculada"; categorias contra o ano anterior mostram "—" sem cobertura de 2025.
+
+## GA-017 — Nomes e ícones do menu (30/11/2026; só apresentação)
+
+Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`, `decisions`, `abcEvolution`, `catalog`, `categories`, `why`...) e as rotas continuam iguais. Notas e seções mais antigas deste mapa usam os nomes antigos; use esta tabela para traduzir.
+
+| Antes | Agora | Ícone |
+|---|---|---|
+| Dashboard | Resumo de vendas | `chart` |
+| Visão estratégica | Vendas: subiu ou caiu? | `trend` |
+| Central de decisões | O que fazer agora | `checklist` |
+| Evolução ABC | Curva ABC dos anúncios | `bars` |
+| Painel Comercial | Lista de anúncios | `grid` |
+| Categorias (subitem) | Vendas por categoria | `tag` |
+| Anúncios com problema (subitem) | mantido | `alert` |
+| Planejamento de Produtos | mantido | `package` |
+| Histórico de importações | mantido | `upload` |
+| Qualidade dos dados | mantido | `shield` |
+
+- Cada item e subitem tem um ícone próprio (`SidebarIcon` em `commerce-admin-app-v2.jsx`); o teste `test/commerce-menu-names.test.js` exige nomes, ícones distintos e títulos de tela iguais aos do menu.
+- Os títulos das telas (`VIEW_TITLES`) e o título "Vendas por categoria" acompanham o menu. Textos internos das telas que citam "Painel Comercial" não foram alterados.
