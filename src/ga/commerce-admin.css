@@ -120,6 +120,8 @@
   .commerce-admin-root .admin-sidebar:has(:focus-visible) .sidebar-brand-text,
   .commerce-admin-root .admin-sidebar:has(:focus-visible) .sidebar-item-label{opacity:1}
   .commerce-admin-root .admin-sidebar .sidebar-nav-item:hover{transform:none}
+  /* GA-017b: subitens (Categorias, Anúncios com problema) sem marcador de lista e sem recuo; o ícone fica na mesma coluna dos outros */
+  .commerce-admin-root .admin-sidebar .sidebar-sublist{list-style:none;margin:0;padding:0}
   .commerce-admin-root .admin-sidebar .sidebar-logout-btn{white-space:nowrap}
 }
 @media (min-width:861px){

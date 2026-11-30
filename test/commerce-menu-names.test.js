@@ -49,3 +49,8 @@ test('menu: títulos das telas usam os mesmos nomes do menu', () => {
   }
   assert.ok(titles.includes("sales: 'Lista de anúncios'"));
 });
+
+test('menu recolhido: subitens sem marcador e sem recuo, para o ícone ficar na mesma coluna dos outros', () => {
+  const css = readFileSync(new URL('../src/ga/commerce-admin.css', import.meta.url), 'utf8');
+  assert.match(css, /\.admin-sidebar \.sidebar-sublist\{[^}]*list-style:none[^}]*margin:0[^}]*padding:0/);
+});

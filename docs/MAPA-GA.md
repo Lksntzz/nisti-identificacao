@@ -575,3 +575,5 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - `slowPeriodNote(platform, days)` (`commerce-strategic-headline-logic.js`): na tela nova, Shopee com 30, 60 ou 90 dias mostra, abaixo da barra de conta/período, o aviso "podem demorar (até cerca de 20 s) e vir incompletos". Motivo (medido em 26/11/2026): 16 a 19 s e partes cortadas pelo limite de 8 s do banco; correção real depende das migrações de cobertura em rascunho (GA-P02A/D).
 - **Remover o aviso** quando essas migrações forem aplicadas e a medição mostrar que o período rápido. Não muda dado, rota nem regra.
 - Proposta separada (precisa do Atlas): resposta da Visão estratégica em duas etapas; ver documento `ga-p03-visao-estrategica-duas-etapas-proposta` no Project.
+
+- **GA-017b (30/11/2026):** no menu recolhido os ícones dos subitens (Vendas por categoria, Anúncios com problema) ficavam fora da faixa de 68 px por causa do recuo padrão da lista; `.sidebar-sublist` agora não tem marcador nem recuo (`commerce-admin.css`). Medido: ícones de 65–83 px → 25–43 px, mesma coluna dos demais.
