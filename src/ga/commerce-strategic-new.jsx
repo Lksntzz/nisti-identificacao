@@ -2,7 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 import {STRATEGIC_PLATFORMS,STRATEGIC_DAYS} from './commerce-strategic-logic.js';
 import {scopeKey,isCurrentScope,matchesPlatform} from './commerce-platform-scope-logic.js';
-import {headline,movers,qualitySeal,brDate} from './commerce-strategic-headline-logic.js';
+import {slowPeriodNote,headline,movers,qualitySeal,brDate} from './commerce-strategic-headline-logic.js';
 import {LineChart,BarChart} from './commerce-strategic-chart.jsx';
 import './commerce-strategic-view.css'; // regras dos gráficos reaproveitados (nsv-chart…); sai daqui quando os gráficos ganharem CSS próprio
 import './commerce-strategic-new.css';
@@ -138,6 +138,7 @@ export default function CommerceStrategicNew(){
       <button type="button" className="nsn-refresh" onClick={()=>setTick(t=>t+1)}>Atualizar</button>
       {v?.periods&&<span className="nsn-periods" data-testid="nsn-periods">Atual: {brDate(v.periods.current.start)} a {brDate(v.periods.current.end)} · anterior: {brDate(v.periods.previous.start)} a {brDate(v.periods.previous.end)}</span>}
     </div>
+    {slowPeriodNote(platform,days)&&<p className="nsn-note nsn-slow-note" data-testid="nsn-slow-note" role="note">{slowPeriodNote(platform,days)}</p>}
     {error&&<p className="nsn-error" role="alert">{error}</p>}
     {wrong&&<p className="nsn-error" role="alert">A resposta recebida não corresponde à conta ou ao período escolhidos e foi descartada.</p>}
     {loading&&<p className="nsn-note" role="status">Carregando…</p>}

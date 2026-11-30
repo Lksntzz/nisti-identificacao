@@ -56,3 +56,9 @@ export function qualitySeal(v){
   if((v?.notices||[]).some(n=>ESSENTIAL.has(n.kind)))return {tone:'warn',text:'Há avisos a conferir.'};
   return {tone:'ok',text:'Cobertura comprovada nos dois períodos.'};
 }
+
+// Aviso honesto (GA-P03): medido em 26/11/2026, a Shopee com 30 dias ou mais leva de 16 a 19 s e o banco corta partes por tempo (limite de 8 s).
+// Remover quando as migrações de cobertura (PRs de rascunho da GA-P02A/D) forem aplicadas e a medição mostrar que não é mais verdade.
+export const slowPeriodNote=(platform,days)=>platform==='SHOPEE'&&Number(days)>=30
+  ?'Na Shopee, períodos de 30 dias ou mais podem demorar (até cerca de 20 s) e vir incompletos; as partes que não chegarem aparecem como indisponíveis.'
+  :null;

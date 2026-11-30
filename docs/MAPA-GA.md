@@ -569,3 +569,9 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 
 - Cada item e subitem tem um ícone próprio (`SidebarIcon` em `commerce-admin-app-v2.jsx`); o teste `test/commerce-menu-names.test.js` exige nomes, ícones distintos e títulos de tela iguais aos do menu.
 - Os títulos das telas (`VIEW_TITLES`) e o título "Vendas por categoria" acompanham o menu. Textos internos das telas que citam "Painel Comercial" não foram alterados.
+
+## GA-P03 — Aviso de período lento na Visão estratégica (30/11/2026; só apresentação)
+
+- `slowPeriodNote(platform, days)` (`commerce-strategic-headline-logic.js`): na tela nova, Shopee com 30, 60 ou 90 dias mostra, abaixo da barra de conta/período, o aviso "podem demorar (até cerca de 20 s) e vir incompletos". Motivo (medido em 26/11/2026): 16 a 19 s e partes cortadas pelo limite de 8 s do banco; correção real depende das migrações de cobertura em rascunho (GA-P02A/D).
+- **Remover o aviso** quando essas migrações forem aplicadas e a medição mostrar que o período rápido. Não muda dado, rota nem regra.
+- Proposta separada (precisa do Atlas): resposta da Visão estratégica em duas etapas; ver documento `ga-p03-visao-estrategica-duas-etapas-proposta` no Project.

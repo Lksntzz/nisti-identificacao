@@ -110,3 +110,9 @@ test('unidades não verificadas mostram "não verificado" no cartão da manchete
   assert.match(src,/h\.previous_verified/);
   assert.match(src,/não verificado/);
 });
+
+test('aviso de período lento aparece na barra, ligado a slowPeriodNote (GA-P03)',()=>{
+  const src=read('src/ga/commerce-strategic-new.jsx');
+  assert.match(src,/slowPeriodNote\(platform,days\)/);
+  assert.ok(src.includes('data-testid="nsn-slow-note"'));
+});
