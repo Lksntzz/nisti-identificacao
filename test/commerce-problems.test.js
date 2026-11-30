@@ -100,7 +100,7 @@ test('painel: motivo só na Shopee, detalhe recolhido e diagnóstico por anúnci
   assert.match(panel,/sem relatório de desempenho do ML/);
 });
 test('menu: abaixo de Categorias, "Anúncios com problema" e painel novo renderizado',()=>{
-  assert.match(app,/\{ id: 'categories', label: 'Categorias' \},\s*\{ id: 'why', label: 'Anúncios com problema', view: 'why' \}/);
+  assert.match(app,/\{ id: 'categories', label: 'Vendas por categoria', icon: 'tag' \},\s*\{ id: 'why', label: 'Anúncios com problema', icon: 'alert', view: 'why' \}/);
   assert.match(app,/why: 'Anúncios com problema'/);
   assert.match(app,/activeView === 'why' && <CommerceProblems key=/);
 });
