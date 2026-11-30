@@ -1,7 +1,7 @@
 // GA-016 — regras puras de apresentação da Visão estratégica nova (manchete, listas, selo de qualidade). Dados fictícios.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STABLE_PCT,isNewLayout,brDate,pctText,headline,movers,qualitySeal} from '../src/ga/commerce-strategic-headline-logic.js';
+import {STABLE_PCT,isNewLayout,brDate,pctText,headline,movers,qualitySeal,slowPeriodNote} from '../src/ga/commerce-strategic-headline-logic.js';
 
 const mk=(over={})=>({status:'OK',units:{current:1500,previous:2000,change_pct:-25,verified:{current:true,previous:true}},
   coverage:{current:{proven:true},previous:{proven:true}},parts:{dashboard:'OK',overview:'OK'},notices:[],...over});
@@ -93,4 +93,10 @@ test('movers: barra proporcional em unidades, relativa à maior diferença da li
   assert.deepEqual(m.items.map(i=>i.bar),[100,50,null]);
   const z=movers({available:true,kind:'CONFIRMADO',items:[{listing_id:'a',title:'A',units_previous:4,units:4}]});
   assert.equal(z.items[0].bar,0);
+});
+
+test('slowPeriodNote: só Shopee com 30 dias ou mais avisa que pode demorar e vir incompleto',()=>{
+  assert.equal(slowPeriodNote('SHOPEE',7),null);
+  for(const d of [30,60,90]) assert.match(slowPeriodNote('SHOPEE',d),/podem demorar/);
+  for(const p of ['ML_ANTIGO','ML_NOVO']) for(const d of [7,30,60,90]) assert.equal(slowPeriodNote(p,d),null);
 });

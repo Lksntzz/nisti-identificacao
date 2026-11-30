@@ -113,3 +113,6 @@ Medições 3 e 4 (27/11/2026, Shopee 30 d, conc. 2): sem falhas; cobertura NAO_C
 
 ## GA-017 — Nomes e ícones do menu
 - Menu renomeado (só texto; ids e rotas iguais): Resumo de vendas, Vendas: subiu ou caiu?, O que fazer agora, Curva ABC dos anúncios, Lista de anúncios (antes Painel Comercial), Vendas por categoria; cada item tem ícone próprio. Tabela antes→depois em `docs/MAPA-GA.md` (GA-017). Teste: `test/commerce-menu-names.test.js`.
+
+## GA-P03 — Aviso de período lento (Visão estratégica)
+- Shopee 30/60/90 d mostra aviso "pode demorar/incompleto" (`slowPeriodNote`). Remover quando as migrações de cobertura (GA-P02A/D) forem aplicadas e o tempo cair. Proposta de resposta em duas etapas aguarda o Atlas (MAPA-GA, seção GA-P03).
