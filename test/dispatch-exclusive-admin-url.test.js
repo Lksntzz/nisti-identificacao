@@ -256,3 +256,51 @@ test('envio host never exposes scanner, admin, monitor or general APIs',async()=
   const asset=await envioQuery('/assets/app.js',{method:'POST',headers:{origin:envio}});
   assert.equal(asset.status,404,'assets so por leitura');
 });
+
+// ---- Painel aberto (DISPATCH_SENDER_OPEN="1"): só no endereço próprio do painel ----
+const openEnv={...env,DISPATCH_SENDER_OPEN:'1'};
+function envioOpen(path,init={}){return edgeRouter.fetch(new Request(envio+path,init),openEnv,{})}
+
+test('painel aberto: envio.sistemanistiid.online funciona sem link privado',async()=>{
+  const session=await envioOpen('/api/expedition-panel/session');
+  assert.deepEqual(await session.json(),{authorized:true,open:true});
+  assert.equal(session.headers.get('set-cookie'),null,'sem cookie para renovar');
+  // Passa da autorização: o erro vem da validação do envio (400), não de acesso (401/403).
+  const batch=await envioOpen('/api/expedition-panel/batch',{method:'POST',headers:{origin:envio,'content-type':'application/json'},body:'{}'});
+  assert.equal(batch.status,400);
+  const options=await envioOpen('/api/expedition-panel/bad-action',{method:'POST',headers:{origin:envio}});
+  assert.equal(options.status,403,'ação fora da lista continua negada');
+});
+
+test('painel aberto não abre admin, monitor, chaves nem outros hosts',async()=>{
+  for(const path of ['/admin','/api/admin/dispatch','/api/dispatch/view','/monitor-notificacoes']){
+    assert.equal((await envioOpen(path)).status,404,path);
+  }
+  for(const path of ['/api/expedition-panel/monitor-key','/api/expedition-panel/pair/approve','/api/expedition-panel/pair/pending']){
+    const r=await envioOpen(path,{method:'POST',headers:{origin:envio}});
+    assert.equal(r.status,403,path);
+  }
+  // Mesmo com a variável ligada, qualquer outro host continua exigindo o link privado.
+  const other=await edgeRouter.fetch(new Request(origin+'/api/expedition-panel/session'),openEnv,{});
+  assert.deepEqual(await other.json(),{authorized:false});
+  const otherBatch=await edgeRouter.fetch(new Request(origin+'/api/expedition-panel/batch',{method:'POST',headers:{origin},body:'{}'}),openEnv,{});
+  assert.equal(otherBatch.status,401);
+  const adminHost=await edgeRouter.fetch(new Request('https://admin.sistemanistiid.online/api/expedition-panel/session'),openEnv,{});
+  assert.deepEqual(await adminHost.json(),{authorized:false});
+});
+
+test('painel aberto: variável ausente ou diferente de "1" volta a exigir o link',async()=>{
+  for(const value of [undefined,'0','true','']){
+    const e={...env,DISPATCH_SENDER_OPEN:value};
+    const r=await edgeRouter.fetch(new Request(envio+'/api/expedition-panel/session'),e,{});
+    assert.deepEqual(await r.json(),{authorized:false},String(value));
+  }
+  const closedBatch=await envioQuery('/api/expedition-panel/batch',{method:'POST',headers:{origin:envio},body:'{}'});
+  assert.equal(closedBatch.status,401);
+});
+
+test('painel aberto: a tela esconde "Encerrar acesso"',()=>{
+  const ui=fs.readFileSync('src/expedicao/expedition-dispatch-standalone.jsx','utf8');
+  assert.match(ui,/body\.open===true/);
+  assert.match(ui,/access==='allowed'&&!open&&/);
+});
