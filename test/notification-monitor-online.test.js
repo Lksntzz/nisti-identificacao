@@ -137,7 +137,7 @@ test('kiosk screen reloads automatically after render failures with bounded retr
   assert.match(entry,/componentWillUnmount/);
   assert.match(entry,/Math\.min\(5000\*\(2\*\*\(count-1\)\),60000\)/);
   const sw=fs.readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');
-  assert.match(sw,/nisti-id-v41/);
+  assert.match(sw,/nisti-id-v42/);
   const monitor=fs.readFileSync(new URL('../src/expedicao/notification-monitor.jsx',import.meta.url),'utf8');
   assert.match(monitor,/normalizeMonitorFeed\(result\)/);
 });

@@ -5,7 +5,7 @@ import test from 'node:test';
 const sw=fs.readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');
 
 test('service worker activates without interrupting scans or unsaved forms',()=>{
-  assert.match(sw,/nisti-id-v41/);
+  assert.match(sw,/nisti-id-v42/);
   assert.match(sw,/self\.clients\.claim\(\)/);
   assert.doesNotMatch(sw,/client\.navigate\(/);
 });
@@ -38,4 +38,10 @@ test('operator PWA exposes direct scanner and mural launch shortcuts',()=>{
   assert.equal(manifest.display,'standalone');
   const app=fs.readFileSync(new URL('../src/public-main.jsx',import.meta.url),'utf8');
   assert.match(app,/handleHash\(\); \/\/ Honor PWA shortcut/);
+});
+
+test('service worker não guarda HTML no cache de arquivos /assets/', () => {
+  const sw = fs.readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
+  assert.match(sw, /text\/html/);
+  assert.match(sw, /!type\.includes\('text\/html'\)/);
 });
