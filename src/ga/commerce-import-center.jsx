@@ -43,7 +43,7 @@ const SALES_PLATFORMS = [
   ['SHOPEE', 'Shopee'],
   ['ML_NOVO', 'Mercado Livre Novo'],
   ['ML_ANTIGO', 'Mercado Livre Antigo'],
-  ['AMAZON', 'Amazon (pedidos do Bling)']
+  ['AMAZON', 'Amazon (relatório de pedidos)']
 ];
 
 const PENDING_SALES_PLATFORMS = [
@@ -1099,10 +1099,10 @@ export default function CommerceImportCenter({ embedded = false, initialMode = n
                     </select>
                   </label>
                 </div>
-                <p className="import-center-sales-limits">Vendas: Shopee, Mercado Livre (Antigo/Novo) e Amazon (pedidos exportados do Bling, em .csv) possuem leitores ativos. TikTok exige um exemplo do relatório para configurar o extrator sem atribuir dados incorretos.</p>
+                <p className="import-center-sales-limits">Vendas: Shopee, Mercado Livre (Antigo/Novo) e Amazon (relatório "Todos os pedidos", em .txt) possuem leitores ativos. TikTok exige um exemplo do relatório para configurar o extrator sem atribuir dados incorretos.</p>
               </Step>
 
-              {salesPlatform==='AMAZON'?<Step number="2" title="Envie os arquivos do Bling" complete={false}>
+              {salesPlatform==='AMAZON'?<Step number="2" title="Envie os relatórios da Amazon" complete={false}>
                 <AmazonSalesImport onDone={onSalesChanged}/>
               </Step>:<>
               <Step number="2" title="Selecione o relatório" complete={Boolean(salesFile)}>

@@ -16,7 +16,7 @@ export default function AmazonSalesImport({onDone}){
   async function pick(e){
     const list=[...(e.target.files||[])];setMsg(null);
     const out=[];
-    for(const f of list){const r=parseAmazonOrders(await f.text());out.push({name:f.name,...r});}
+    for(const f of list){const r=parseAmazonOrders(await f.text());out.push({name:f.name,size:f.size,...r});}
     setFiles(out);
   }
   const ready=files.length>0&&files.every(f=>f.errors.length===0&&f.lines.length>0);
@@ -40,17 +40,42 @@ export default function AmazonSalesImport({onDone}){
     }catch(err){setMsg({kind:'bad',text:(err?.message||'Falha ao importar.')+' Nada fica pela metade: pode enviar o mesmo arquivo de novo.'});}
     finally{setBusy(false);}
   }
-  return <div className="amz-root amz-import is-embedded">
-    <div className="amz-import-body">
-      <p>Envie o relatório <b>"Todos os pedidos"</b> da Amazon (Seller Central), em texto (.txt), de até cerca de 30 dias por arquivo; pode enviar vários de uma vez. <b>Pedidos cancelados não entram</b>; pedidos ainda não enviados entram (se forem cancelados depois, reenvie o período e eles saem). A data usada é a do pedido no horário de Brasília. O arquivo é lido no seu computador; só data, SKU, quantidade, valor do produto (sem frete) e número do pedido sobem. CPF, endereço e CEP ficam aí. Pode repetir dias e arquivos: o mesmo pedido não é contado duas vezes.</p>
-      <input ref={input} type="file" accept=".txt,.tsv,.csv,text/plain,text/tab-separated-values" multiple onChange={pick} disabled={busy}/>
-      {files.map(f=><div key={f.name} className={'amz-file '+(f.errors.length?'is-bad':'is-ok')}>
-        <b>{f.name}</b>
+  const sizeText=f=>f.size/1024/1024>=1?(f.size/1024/1024).toFixed(1)+' MB':Math.max(1,Math.ceil(f.size/1024))+' KB';
+  const good=files.filter(f=>f.errors.length===0&&f.summary);
+  const tot=good.reduce((a,f)=>({u:a.u+f.summary.units,o:a.o+f.summary.orders,c:a.c+f.summary.cancelled}),{u:0,o:0,c:0});
+  const firsts=good.map(f=>f.summary.first).filter(Boolean).sort(),lasts=good.map(f=>f.summary.last).filter(Boolean).sort();
+  return <div className="amz-root amz-up is-embedded">
+    <ul className="amz-up-rules">
+      <li>Relatório <b>"Todos os pedidos"</b> da Amazon (Seller Central), em texto <b>.txt</b>; até ~30 dias por arquivo, pode escolher vários.</li>
+      <li><b>Cancelados não entram.</b> Pedidos ainda não enviados entram; se forem cancelados depois, reenvie o período.</li>
+      <li>O dia vale no horário de Brasília e o valor é o dos itens, sem frete. CPF, endereço e CEP não saem do seu computador.</li>
+    </ul>
+    <label className={'import-center-file amz-up-drop'+(busy?' disabled':'')}>
+      <input ref={input} type="file" accept=".txt,.tsv,.csv,text/plain,text/tab-separated-values" multiple onChange={pick} disabled={busy} aria-label="Selecionar relatórios da Amazon"/>
+      <span className="import-center-file-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg></span>
+      <strong className="import-center-filename">{files.length?'Trocar ou adicionar arquivos':'Selecionar relatórios .txt'}</strong>
+      <small>{files.length?`${files.length} arquivo${files.length>1?'s':''} lido${files.length>1?'s':''}. Clique para escolher de novo.`:'Aceita vários arquivos de uma vez'}</small>
+    </label>
+    {files.length>0&&<div className="amz-up-list">
+      {files.map(f=><div key={f.name} className={'amz-up-file '+(f.errors.length?'is-bad':'is-ok')}>
+        <div className="amz-up-name"><b title={f.name}>{f.name}</b><small>{sizeText(f)}</small></div>
         {f.errors.length>0?<ul>{f.errors.map((e,i)=><li key={i}>{e}</li>)}</ul>
-          :<span>{nf(f.summary.lines)} linhas · {nf(f.summary.units)} un. · {nf(f.summary.orders)} pedidos · {fmtDate(f.summary.first)} a {fmtDate(f.summary.last)}{f.summary.cancelled>0&&` · ${nf(f.summary.cancelled)} cancelados (fora)`}{f.summary.withoutSku>0&&` · ${nf(f.summary.withoutSku)} un. sem SKU`}</span>}
+          :<div className="amz-up-chips">
+            <span>{fmtDate(f.summary.first)} a {fmtDate(f.summary.last)}</span>
+            <span><b>{nf(f.summary.units)}</b> un.</span>
+            <span>{nf(f.summary.orders)} pedidos</span>
+            {f.summary.cancelled>0&&<span className="is-muted">{nf(f.summary.cancelled)} cancelados (fora)</span>}
+            {f.summary.withoutSku>0&&<span className="is-warn">{nf(f.summary.withoutSku)} un. sem SKU</span>}
+          </div>}
       </div>)}
-      <button type="button" className="amz-btn" disabled={!ready||busy} onClick={send}>{busy?'Enviando…':'Enviar ao GA'}</button>
-      {msg&&<p className={'amz-msg is-'+msg.kind} role="status">{msg.text}</p>}
+    </div>}
+    {good.length>0&&<div className="amz-up-total" data-testid="amazon-total">
+      <span><b>{nf(tot.u)}</b> unidades</span><span>{nf(tot.o)} pedidos</span><span>{fmtDate(firsts[0])} a {fmtDate(lasts[lasts.length-1])}</span><span className="is-muted">{nf(tot.c)} cancelados fora</span>
+    </div>}
+    <div className="import-center-action-line">
+      <button type="button" className="import-center-primary" disabled={!ready||busy} onClick={send}>{busy?'Enviando…':files.length>1?`Enviar ${files.length} arquivos ao GA`:'Enviar ao GA'}</button>
+      {files.length>0&&!busy&&<button type="button" className="amz-up-clear" onClick={()=>{setFiles([]);setMsg(null);if(input.current)input.current.value='';}}>Limpar</button>}
     </div>
+    {msg&&<p className={'amz-up-msg is-'+msg.kind} role="status">{msg.text}</p>}
   </div>;
 }
