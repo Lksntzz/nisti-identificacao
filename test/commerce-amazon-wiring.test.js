@@ -51,3 +51,8 @@ test('importador da Amazon carrega as cores da própria classe (botão não pode
   assert.match(read('src/ga/commerce-amazon-import.jsx'),/className="amz-root amz-up is-embedded"/);
   assert.match(read('src/ga/commerce-amazon.css'),/\.amz-root\{--bg:#fff[^}]*--bar2:#4f7be8/);
 });
+
+test('versão dos dados inclui as importações da Amazon (senão o cache do banco mostra o Dashboard vazio)',()=>{
+  const m=read('supabase/migrations/20261201260000_commerce_data_version_amazon_v1.sql');
+  assert.match(m,/commerce_amazon_sales_imports_v1/);assert.match(m,/finished_at is not null/);assert.match(m,/trecho esperado 1x/);
+});
