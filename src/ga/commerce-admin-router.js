@@ -741,7 +741,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
       const platform=String(query(url,'platform')||'TODAS').toUpperCase();
       const start=String(query(url,'start')||''),end=String(query(url,'end')||'');
       const dateOk=v=>!v||/^\d{4}-\d{2}-\d{2}$/.test(v);
-      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)||!dateOk(start)||!dateOk(end))
+      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform)||!dateOk(start)||!dateOk(end))
         return json({error:'Filtro da Curva ABC inválido.'},400);
       return json(await commerceDashboardAbcV2(env,{platform,start,end}));
     }
@@ -774,7 +774,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
       const platform=String(query(url,'platform')||'').toUpperCase();
       const mode=String(query(url,'mode')||'7d');
       const month=query(url,'month')||null;
-      if(!['SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)||!['7d','30d','mensal','anual'].includes(mode)||(month!=null&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)))
+      if(!['SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform)||!['7d','30d','mensal','anual'].includes(mode)||(month!=null&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)))
         return json({error:'Filtro da Evolução ABC inválido.'},400);
       return abcJsonResponse(await commerceAbcEvolutionV1(env,{platform,mode,month}),'indicators');
     }

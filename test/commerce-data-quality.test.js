@@ -29,7 +29,7 @@ test('SQL: somente leitura, sem tabela nova, só service_role, limites do dono e
 });
 test('rota valida plataforma/datas, não usa cache; store chama a função direto',()=>{
   assert.ok(router.includes("BASE_PATH+'/data-quality'"));
-  assert.ok(router.includes("['SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)")&&!/data-quality[\s\S]{0,400}'TODAS'/.test(router));
+  assert.ok(router.includes("['SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform)")&&!/data-quality[\s\S]{0,400}'TODAS'/.test(router));
   assert.ok(router.includes('1100'));
   const fn=store.slice(store.indexOf('export async function commerceDataQuality'),store.indexOf('export async function commerceSalesImportHistory'));
   assert.match(fn,/commerce_data_quality_v1/); assert.doesNotMatch(fn,/cached_read/);
