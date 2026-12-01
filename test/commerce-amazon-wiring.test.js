@@ -33,7 +33,7 @@ test('tela lê o arquivo no navegador e envia só campos sem dado pessoal',()=>{
 
 test('importação da Amazon fica na Central de Importações (Vendas), sem tela própria no menu',()=>{
   const c=read('src/ga/commerce-import-center.jsx'),a=read('src/ga/commerce-admin-app-v2.jsx');
-  assert.match(c,/\['AMAZON', 'Amazon \(pedidos do Bling\)'\]/);
+  assert.match(c,/\['AMAZON', 'Amazon \(relatório de pedidos\)'\]/);
   assert.match(c,/salesPlatform==='AMAZON'\?<Step/);
   assert.match(c,/<AmazonSalesImport onDone=\{onSalesChanged\}\/>/);
   assert.ok(!/id: 'amazon'|CommerceAmazon\b/.test(a),'menu/tela "Vendas da Amazon" removidos');
@@ -48,6 +48,6 @@ test('fonte da Amazon: relatório de pedidos da Amazon, cancelado remove linha (
 });
 
 test('importador da Amazon carrega as cores da própria classe (botão não pode ficar branco sobre branco)',()=>{
-  assert.match(read('src/ga/commerce-amazon-import.jsx'),/className="amz-root amz-import is-embedded"/);
+  assert.match(read('src/ga/commerce-amazon-import.jsx'),/className="amz-root amz-up is-embedded"/);
   assert.match(read('src/ga/commerce-amazon.css'),/\.amz-root\{--bg:#fff[^}]*--bar2:#4f7be8/);
 });

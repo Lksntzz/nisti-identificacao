@@ -48,3 +48,28 @@ html.ga-dark .amz-root{--bg:#1a1a1a;--bg2:#202020;--bd:#2a323f;--tx:#d6deec;--mu
 @media (max-width:760px){.amz-cards{grid-template-columns:1fr}.amz-tools input[type=search]{min-width:0;width:100%}}
 
 .amz-import.is-embedded .amz-import-body{padding-top:16px}
+
+/* Importador da Amazon dentro da Central de Importações */
+.amz-up{display:flex;flex-direction:column;gap:12px;min-width:0}
+.amz-up-rules{margin:0;padding:10px 14px 10px 30px;border-radius:10px;background:rgba(100,116,139,.08);color:var(--mu);font-size:12px;line-height:1.55;display:flex;flex-direction:column;gap:3px}
+.amz-up-rules b{color:var(--tx)}
+.amz-up-list{display:flex;flex-direction:column;gap:8px}
+.amz-up-file{border:1px solid var(--bd);border-radius:10px;padding:9px 12px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.amz-up-file.is-bad{background:#fef2f2;border-color:#fecaca;color:#b91c1c}.amz-up-file.is-bad ul{margin:0;padding-left:18px;font-size:12px}
+.amz-up-name{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.amz-up-name b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.amz-up-name small{color:var(--mu);font-size:11px;flex:none}
+.amz-up-chips,.amz-up-total{display:flex;flex-wrap:wrap;gap:6px 8px;font-size:12px}
+.amz-up-chips span,.amz-up-total span{padding:2px 9px;border-radius:999px;background:rgba(79,123,232,.1);color:var(--tx)}
+.amz-up-chips .is-muted,.amz-up-total .is-muted{background:rgba(100,116,139,.12);color:var(--mu)}
+.amz-up-chips .is-warn{background:#fef3c7;color:#92400e}
+.amz-up-total{padding:10px 12px;border-radius:10px;border:1px solid var(--bd);font-size:12.5px}
+.amz-up-clear{border:0;background:none;color:var(--mu);font-size:12px;font-weight:700;cursor:pointer;text-decoration:underline}
+.amz-up-msg{margin:0;padding:10px 12px;border-radius:10px;font-size:12.5px;background:rgba(100,116,139,.1)}
+.amz-up-msg.is-ok{background:#ecfdf5;color:#047857}.amz-up-msg.is-bad{background:#fef2f2;color:#b91c1c}
+html.ga-dark .amz-up-file.is-bad,html.ga-dark .amz-up-msg.is-bad{background:#2a1214;color:#f87171;border-color:#5b1d22}
+html.ga-dark .amz-up-msg.is-ok{background:#0f2a1d;color:#4ade80}
+
+.amz-up .amz-up-drop{min-height:0;padding:14px 12px}
+.amz-up .import-center-action-line{display:flex;align-items:center;gap:16px}
+.amz-up .import-center-action-line .import-center-primary{flex:1}
