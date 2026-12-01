@@ -41,6 +41,7 @@ A tela **Comparação anual** foi removida em 05/11/2026 (PR #839) e o back-end 
 - Mudar a curva ABC exige comparar resultado antigo x novo em vários casos (já divergiu antes).
 - Amazon na Curva ABC (01/12/2026): ABC do Dashboard e Evolução ABC aceitam `AMAZON` (migração `20261201230000`); a tela "Curva ABC dos anúncios" (`commerce_sales_abc_*`, snapshots) ainda não — é a Etapa B.
 - Leituras do dashboard têm cache de 5 min (`src/ga/commerce-read-cache.js`); gravações zeram; `?fresh=1` ignora.
+- Cache do banco (`cachedRpc`) é chaveado por `commerce_data_version_v1()`: ela inclui lotes de vendas confirmados, o dia, o nº de aliases de SKU e (desde 01/12/2026, migração `20261201260000`) as importações da Amazon. Fonte nova de dados que não entrar nessa versão aparece vazia na tela até o cache vencer.
 - As leituras do GA saem em fila (máx. 3 ao mesmo tempo) em `src/ga/commerce-manager-fetch.js`; sem isso, logo após importar, o Dashboard estourava o limite de 8 s do banco.
 - Função SQL nova: `_v1`, revogar de `public, anon, authenticated`, conceder a `service_role`. Função existente: ler a definição atual antes e mudar só o necessário.
 - Apagar dados: mostrar contagem, pedir aprovação explícita e fazer backup antes. Backups `bak_*` só saem a pedido do Lucas.
