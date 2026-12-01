@@ -57,6 +57,17 @@ test('Visão estratégica da Amazon: cobertura própria, aba só na tela nova, c
   assert.match(st,/platform==='AMAZON'\?Promise\.resolve\(null\):part\('categories'/);
   const l=read('src/ga/commerce-strategic-logic.js');
   assert.match(l,/STRATEGIC_PLATFORMS_ALL/);
-  assert.ok(!/AMAZON/.test(read('src/ga/commerce-decision-logic.js')),'Decisões ainda não tem Amazon');
   assert.match(read('src/ga/commerce-strategic-new.jsx'),/STRATEGIC_PLATFORMS_ALL\.map/);
+});
+
+test('Central de decisões da Amazon: só unidades, sem relatório de desempenho; ID SEM-ANUNCIO não vira anúncio',()=>{
+  const m=sql('20261201210000_commerce_amazon_central_decisoes_v1.sql');
+  assert.match(m,/commerce_decision_units_v1/);assert.match(m,/commerce_sales_daily_source_v2/);
+  assert.match(m,/''ML_NOVO'', ''AMAZON''\)/);assert.match(m,/m\.code = ''AMAZON''/);assert.match(m,/''SEM-ANUNCIO''/);
+  assert.match(m,/p_platform not in \(''SHOPEE'', ''AMAZON''\) and b\.platform_code = p_platform/);
+  assert.match(m,/commerce_amazon_daily_v1 a/);
+  assert.match(m,/trecho % esperado 1x/);
+  assert.match(read('src/ga/commerce-decision-logic.js'),/DECISION_PLATFORMS=STRATEGIC_PLATFORMS_ALL/);
+  assert.match(read('src/ga/commerce-supabase-store.js'),/if\(!isStrategicViewPlatform\(platform\)\|\|!isDecisionDays\(days\)\)/);
+  assert.match(read('src/ga/commerce-admin-router.js'),/'ML_NOVO','AMAZON'\]\.includes\(platform\)\|\|!\[7,30\]\.includes\(days\)/);
 });

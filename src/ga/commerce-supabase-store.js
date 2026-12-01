@@ -2,7 +2,7 @@ import { commerceRpc as supabaseRpc } from './commerce-rpc.js';
 import { supabaseRpc as directSupabaseRpc } from '../core/supabase-read-store.js';
 import { makeLimiter, MAX_PARALLEL_DB } from './commerce-concurrency.js';
 import { coverageProven, coverageUnprovenCause } from './commerce-platform-scope-logic.js';
-import { isStrategicPlatform, isStrategicViewPlatform, STRATEGIC_DAYS, strategicPeriods, buildStrategicView } from './commerce-strategic-logic.js';
+import { isStrategicViewPlatform, STRATEGIC_DAYS, strategicPeriods, buildStrategicView } from './commerce-strategic-logic.js';
 import { isDecisionDays, buildDecisionCenter, analysisWindow, sumDailySource, PROBE_MAX_DAYS } from './commerce-decision-logic.js';
 
 function cleanText(value) {
@@ -1609,7 +1609,7 @@ export async function commerceDataVersion(env) {
 }
 
 export async function commerceDecisionCenterV1(env,{platform,days}={},deps=null) {
-  if(!isStrategicPlatform(platform)||!isDecisionDays(days))throw new Error('Filtro da Central de decisões inválido.');
+  if(!isStrategicViewPlatform(platform)||!isDecisionDays(days))throw new Error('Filtro da Central de decisões inválido.');
   const d=deps||{units:commerceDecisionUnits,quality:commerceDataQuality,split:commerceShopeeSalesLinkSplit,source:commerceSalesDailySource,today:saoPauloToday};
   const t0=Date.now();
   const n=Number(days),failed=[];
