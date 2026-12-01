@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nisti-id-v41';
+const CACHE_NAME = 'nisti-id-v42';
 const SHELL_KEY = '/__nisti_shell__';
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -18,7 +18,11 @@ async function cacheFirst(request) {
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok) await cache.put(request, response.clone());
+  // Nunca guardar HTML no lugar de um arquivo (script/css/imagem): durante um deploy o
+  // servidor pode devolver a página inicial com 200 para um arquivo que ainda não existe,
+  // e esse HTML ficaria preso no cache, travando a tela em "Carregando NISTI...".
+  const type = response.headers.get('content-type') || '';
+  if (response.ok && !type.includes('text/html')) await cache.put(request, response.clone());
   return response;
 }
 

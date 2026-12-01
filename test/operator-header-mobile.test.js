@@ -14,7 +14,7 @@ test('mobile public header allocates separate brand and action columns in all vi
 });
 
 test('mobile header uses updated PWA cache without forcing open pages to reload',()=>{
-  assert.match(sw,/CACHE_NAME = 'nisti-id-v41'/);
+  assert.match(sw,/CACHE_NAME = 'nisti-id-v42'/);
   assert.equal(sw.includes('client.navigate('),false);
 });
 

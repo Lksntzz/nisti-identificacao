@@ -68,3 +68,8 @@ Tudo isto fica em `src/expedicao/` (pasta criada na reorganização do PR #874);
 - `src/expedicao/notification-platform-sounds.js`, `notification-platform-logos.js`: som e logo por plataforma.
 - `src/expedicao/NotificationDispatchView.jsx`, `src/expedicao/expedition-dispatch-standalone.jsx`: telas de envio.
 - `scripts/abrir-monitor-nisti.cmd`, `instalar-monitor-nisti.cmd`, `remover-inicializacao-monitor-nisti.cmd`: inicializador do notebook.
+
+## Tela presa em "Carregando NISTI..." depois de deploy (01/12/2026)
+- Causa: o `sw.js` guardava no cache (`cacheFirst` em `/assets/`) a página HTML que o servidor devolveu com 200 para um script novo ainda não disponível no momento do deploy. O app do monitor (perfil da conta Expedicao) ficou com HTML no lugar de `index-*.js` (erro "MIME type text/html" no log) e o vigia reiniciava em loop.
+- Correção: `sw.js` v42 não cacheia resposta `text/html` em `/assets/`; o app do monitor v1.0.3 limpa service worker e cache ao iniciar e ao travar.
+- Diagnóstico: app v1.0.2+ grava `console[...]`, `recurso falhou/HTTP` e `estado da pagina` no `monitor.log`.
