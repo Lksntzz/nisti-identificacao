@@ -1,0 +1,48 @@
+/* Vendas da Amazon. Cores por variável: o modo escuro troca só as variáveis. */
+.amz-root{--bg:#fff;--bg2:#f6f8fc;--bd:#e6eaf2;--tx:#0f172a;--mu:#64748b;--up:#15803d;--down:#b91c1c;--bar:#c7d6f7;--bar2:#4f7be8;display:flex;flex-direction:column;gap:16px;color:var(--tx)}
+html.ga-dark .amz-root{--bg:#1a1a1a;--bg2:#202020;--bd:#2a323f;--tx:#d6deec;--mu:#8b9ab0;--up:#4ade80;--down:#f87171;--bar:#26365c;--bar2:#5b86f0}
+.amz-root *{overflow-wrap:anywhere}
+.amz-note,.amz-meta,.amz-loading,.amz-foot{margin:0;font-size:12px;color:var(--mu)}
+.amz-error{margin:0;padding:10px 14px;border-radius:10px;background:#fef2f2;color:#b91c1c;font-size:13px}
+.amz-empty{margin:0;padding:18px;border:1px dashed var(--bd);border-radius:12px;color:var(--mu);font-size:13px}
+.amz-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.amz-card{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--bd)}
+.amz-card.is-down{border-left-color:#ef4444}.amz-card.is-up{border-left-color:#22c55e}
+.amz-card .lbl{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mu)}
+.amz-card strong{font-size:24px;line-height:1.1}
+.amz-card .cmp{font-size:15px;font-weight:800}
+.amz-card.is-down .cmp{color:var(--down)}.amz-card.is-up .cmp{color:var(--up)}
+.amz-card small{font-size:11px;font-weight:400;color:var(--mu)}
+.amz-block{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:14px;background:var(--bg);border:1px solid var(--bd)}
+.amz-block h3{margin:0;font-size:13px;font-weight:800;color:var(--tx)}
+.amz-scroll{overflow-x:auto}
+.amz-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.amz-table th{text-align:left;font-size:11px;font-weight:800;color:var(--mu);padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.amz-table td{padding:7px 8px;border-bottom:1px solid var(--bd);vertical-align:middle}
+.amz-table .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amz-table td small{display:block;font-size:11px;color:var(--mu)}
+.amz-table .is-down{color:var(--down);font-weight:700}.amz-table .is-up{color:var(--up);font-weight:700}
+.amz-na{color:var(--mu)}
+.amz-bar{position:relative;display:block;min-width:120px;height:20px;border-radius:6px;background:var(--bg2);overflow:hidden}
+.amz-bar i{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:6px}
+.amz-bar em{position:relative;font-style:normal;font-weight:700;font-size:12px;padding-left:6px;line-height:20px}
+.amz-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.amz-chips{display:flex;gap:6px;flex-wrap:wrap}
+.amz-chips button,.amz-btn{min-height:34px;padding:0 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:12px;font-weight:700;cursor:pointer}
+.amz-chips button.on{background:var(--bar2);border-color:var(--bar2);color:#fff}
+.amz-btn{background:var(--bar2);border-color:var(--bar2);color:#fff;align-self:flex-start}
+.amz-btn.ghost{background:var(--bg);color:var(--tx);border-color:var(--bd)}
+.amz-btn:disabled{opacity:.5;cursor:not-allowed}
+.amz-tools input[type=search]{min-height:34px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg2);color:var(--tx);font-size:13px;min-width:220px}
+.amz-pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:var(--bg2);color:var(--mu);white-space:nowrap}
+.amz-pill.st-parou,.amz-pill.st-caiu_muito{background:#fee2e2;color:#991b1b}.amz-pill.st-caiu{background:#fef3c7;color:#92400e}
+.amz-pill.st-subiu,.amz-pill.st-novo{background:#dcfce7;color:#166534}
+.amz-import{border:1px solid var(--bd);border-radius:14px;background:var(--bg)}
+.amz-import summary{cursor:pointer;padding:12px 16px;font-size:13px;font-weight:800}
+.amz-import-body{display:flex;flex-direction:column;gap:10px;padding:0 16px 16px;font-size:12.5px}
+.amz-import-body p{margin:0;color:var(--mu);line-height:1.5}
+.amz-file{padding:8px 10px;border-radius:10px;font-size:12px;border:1px solid var(--bd)}
+.amz-file.is-bad{background:#fef2f2;color:#b91c1c;border-color:#fecaca}.amz-file.is-bad ul{margin:4px 0 0;padding-left:18px}
+.amz-file.is-ok span{display:block;color:var(--mu)}
+.amz-msg.is-ok{color:var(--up)!important;font-weight:700}.amz-msg.is-bad{color:var(--down)!important;font-weight:700}
+@media (max-width:760px){.amz-cards{grid-template-columns:1fr}.amz-tools input[type=search]{min-width:0;width:100%}}

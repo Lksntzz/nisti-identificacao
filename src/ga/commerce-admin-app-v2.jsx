@@ -8,6 +8,7 @@ import CommerceProductsView from './commerce-products-view.jsx';
 import CommerceDashboard from './commerce-dashboard.jsx';
 import CommerceImportHistory from './commerce-import-history.jsx';
 import CommerceDataQuality from './commerce-data-quality.jsx';
+import CommerceAmazon from './commerce-amazon.jsx';
 import CommerceStrategicView from './commerce-strategic-view.jsx';
 import CommerceStrategicNew from './commerce-strategic-new.jsx';
 import {isNewLayout} from './commerce-strategic-headline-logic.js';
@@ -32,6 +33,7 @@ const NAV_ITEMS = Object.freeze([
   { id: 'abcEvolution', label: 'Curva ABC dos anúncios', icon: 'bars' },
   { id: 'catalog', label: 'Lista de anúncios', icon: 'grid' },
   { id: 'planning', label: 'Planejamento de Produtos', icon: 'package' },
+  { id: 'amazon', label: 'Vendas da Amazon', icon: 'cart' },
   { id: 'imports', label: 'Histórico de importações', icon: 'upload' },
   { id: 'quality', label: 'Qualidade dos dados', icon: 'shield' }
 ]);
@@ -49,6 +51,7 @@ const VIEW_TITLES = Object.freeze({
   catalog: 'Lista de anúncios',
   planning: 'Planejamento de Produtos NISTI',
   sales: 'Lista de anúncios',
+  amazon: 'Vendas da Amazon',
   imports: 'Histórico de importações',
   quality: 'Qualidade dos dados',
   why: 'Anúncios com problema'
@@ -140,6 +143,16 @@ function SidebarIcon({ name }) {
       <svg {...props}>
         <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
         <line x1="7" x2="7.01" y1="7" y2="7" />
+      </svg>
+    );
+  }
+
+  if (name === 'cart') {
+    return (
+      <svg {...props}>
+        <circle cx="9" cy="20" r="1.5" />
+        <circle cx="18" cy="20" r="1.5" />
+        <path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 2-1.5L21.5 8H6" />
       </svg>
     );
   }
@@ -420,6 +433,7 @@ export default function CommerceAdminAppV2() {
             {activeView === 'decisions' && <CommerceDecisionCenter />}
             {activeView === 'abcEvolution' && <CommerceAbcEvolution />}
             {activeView === 'quality' && <CommerceDataQuality />}
+            {activeView === 'amazon' && <CommerceAmazon />}
             {activeView === 'why' && <CommerceProblems key={problemsFilter?.nonce || 'menu'} initialFilter={problemsFilter} />}
           </div>
         </main>
