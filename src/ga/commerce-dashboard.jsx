@@ -576,7 +576,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
   const allItems=(abcData?.items||[]).filter(hit);
   useEffect(()=>{
     setAbcE(null);
-    if(!abcFrom||!abcTo||isAz)return undefined;
+    if(!abcFrom||!abcTo)return undefined;
     const controller=new AbortController();
     fetchCommercialManager('/api/admin/commerce/sales-dashboard/abc?platform='+abcP+'&start='+abcFrom+'&end='+abcTo,{signal:controller.signal})
       .then(d=>{if(!controller.signal.aborted&&matchesPlatform(d,abcP))setAbcE(makeEntry(abcKey,d));}).catch(()=>{if(!controller.signal.aborted)setAbcE(null);});
@@ -640,7 +640,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
     ['nosales','Sem vendas',overview?(doneDays!=null&&!nsAll&&nsf==='all'?(ov.no_sales||[]).filter(inBand).length:(ov.no_sales_total??lst.active_without_sales)):null],
     ['abc','Curva ABC',null],
     ['cohorts','Cadastros por mês',null]
-  ].filter(t=>!isAz||!['abc','cohorts'].includes(t[0]));
+  ].filter(t=>!isAz||t[0]!=='cohorts');
   const SITUATION_TABS=['best','drops','nosales'];
   const TAB_BAR=TABS.filter(t=>!SITUATION_TABS.includes(t[0]));
   const countOf=k=>{const c=TABS.find(t=>t[0]===k)?.[2];return c!=null?' ('+num(c)+')':'';};

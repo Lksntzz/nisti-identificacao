@@ -5,7 +5,7 @@ import './commerce-abc-evolution.css';
 
 // GA-015 — Evolução da Curva ABC por produto/SKU (SOMENTE LEITURA, só unidades). Não substitui nem altera a Curva ABC do Dashboard.
 // A resposta é guardada com a chave conta|comparação|mês e descartada se conta, comparação ou mês não forem os escolhidos agora (GA-012).
-const PLATFORMS=[{id:'SHOPEE',label:'Shopee'},{id:'ML_ANTIGO',label:'ML Antigo'},{id:'ML_NOVO',label:'ML Novo'}];
+const PLATFORMS=[{id:'SHOPEE',label:'Shopee'},{id:'ML_ANTIGO',label:'ML Antigo'},{id:'ML_NOVO',label:'ML Novo'},{id:'AMAZON',label:'Amazon'}];
 const MODES=[{id:'7d',label:'7 dias'},{id:'30d',label:'30 dias'},{id:'mensal',label:'Mensal'},{id:'anual',label:'Anual'}];
 const nf=v=>v==null?'—':Number(v).toLocaleString('pt-BR');
 const sg=v=>v==null?'—':(v>0?'+':'')+nf(v);

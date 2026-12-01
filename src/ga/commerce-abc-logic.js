@@ -1,7 +1,7 @@
 // GA-015 — Evolução da Curva ABC por produto/SKU: regras puras (sem rede, sem React, sem banco). SOMENTE UNIDADES.
 // Não calcula valor em dinheiro, não altera a Curva ABC do Dashboard, não mexe na Central de decisões nem na Visão estratégica.
 // A classificação é feita sobre a POPULAÇÃO COMPLETA do período (todos os SKUs com venda positiva); só depois as listas são limitadas.
-export const ABC_PLATFORMS=Object.freeze(['SHOPEE','ML_ANTIGO','ML_NOVO']);
+export const ABC_PLATFORMS=Object.freeze(['SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON']);
 export const ABC_MODES=Object.freeze(['7d','30d','mensal','anual']);
 // Cortes pelo acumulado ANTERIOR ao grupo de empatados: A enquanto o acumulado antes do grupo for < 80% do total, B < 95%, senão C.
 export const ABC_CUTS=Object.freeze({A:80,B:95});

@@ -20,14 +20,14 @@ test('Consolidado continua sem Amazon nas funções ainda não ligadas',()=>{
 });
 
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-test('Dashboard da Amazon: só 4 rotas aceitam AMAZON; ABC, cohorts, qualidade e relatório não',()=>{
+test('Dashboard da Amazon: rotas que aceitam AMAZON; cohorts, relatório e mês a mês não',()=>{
   const r=read('src/ga/commerce-admin-router.js');
-  for(const p of ["/sales-dashboard/series'","/sales-dashboard/overview'","/sales-dashboard/monthly'","/sales-dashboard')"]){
+  for(const p of ["/sales-dashboard/series'","/sales-dashboard/overview'","/sales-dashboard/monthly'","/sales-dashboard')","/sales-dashboard/abc'"]){
     const k=r.indexOf('pathname===BASE_PATH+'+"'"+p.replace(/^\//,'/'));
     assert.ok(k>0,p);
     assert.match(r.slice(k,k+500),/'ML_NOVO','AMAZON'\]/,p);
   }
-  for(const p of ["/sales-dashboard/abc'","/sales-dashboard/cohorts'","/sales-dashboard/report-no-sales'","/sales-dashboard/month-series'"]){
+  for(const p of ["/sales-dashboard/cohorts'","/sales-dashboard/report-no-sales'","/sales-dashboard/month-series'"]){
     const k=r.indexOf('pathname===BASE_PATH+'+"'"+p);
     assert.ok(k>0,p);
     assert.doesNotMatch(r.slice(k,k+500),/AMAZON/,p);
@@ -44,7 +44,8 @@ test('tela: Consolidado esconde a Amazon e a Amazon não chama consultas sem sup
   assert.match(c,/platform==='TODAS'\?code!=='AMAZON'/);
   assert.match(d,/const isAz=platform==='AMAZON'/);
   assert.match(d,/!showCreated\|\|isAz/);
-  assert.match(d,/!abcFrom\|\|!abcTo\|\|isAz/);
+  assert.match(d,/!abcFrom\|\|!abcTo\)return undefined/);
+  assert.match(d,/t\[0\]!=='cohorts'/);
   assert.match(d,/usePlatformQuality\(\{platform,period:qPeriod,ready:Boolean\(data\)\}\)/);
 });
 
@@ -70,4 +71,16 @@ test('Central de decisões da Amazon: só unidades, sem relatório de desempenho
   assert.match(read('src/ga/commerce-decision-logic.js'),/DECISION_PLATFORMS=STRATEGIC_PLATFORMS_ALL/);
   assert.match(read('src/ga/commerce-supabase-store.js'),/if\(!isStrategicViewPlatform\(platform\)\|\|!isDecisionDays\(days\)\)/);
   assert.match(read('src/ga/commerce-admin-router.js'),/'ML_NOVO','AMAZON'\]\.includes\(platform\)\|\|!\[7,30\]\.includes\(days\)/);
+});
+
+test('Curva ABC da Amazon: Consolidado segue sem Amazon, aceita AMAZON nas 3 funções e nas rotas',()=>{
+  const m=sql('20261201230000_commerce_amazon_curva_abc_v1.sql');
+  for(const f of ['commerce_dashboard_abc_v2','commerce_abc_units_monthly_v1','commerce_abc_names_v1'])assert.match(m,new RegExp(f));
+  assert.match(m,/prm\.plat=''TODAS'' and v\.platform_code<>''AMAZON''/);
+  assert.match(m,/trecho % esperado 1x/);
+  const r=read('src/ga/commerce-admin-router.js');
+  assert.match(r,/'ML_NOVO','AMAZON'\]\.includes\(platform\)\|\|!dateOk\(start\)/);
+  assert.match(r,/'ML_NOVO','AMAZON'\]\.includes\(platform\)\|\|!\['7d','30d','mensal','anual'\]/);
+  assert.match(read('src/ga/commerce-abc-logic.js'),/ABC_PLATFORMS=Object\.freeze\(\['SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'\]\)/);
+  assert.match(read('src/ga/commerce-abc-evolution.jsx'),/id:'AMAZON',label:'Amazon'/);
 });
