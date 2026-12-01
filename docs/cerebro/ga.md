@@ -32,7 +32,7 @@ A tela **Comparação anual** foi removida em 05/11/2026 (PR #839) e o back-end 
 - **Comparação por anúncio (histórico, tela removida):** a unidade era o número do anúncio (`external_listing_id`), nunca o SKU; "novo" = sem venda no ano-base inteiro; mês em andamento comparava o ano-base cortado na mesma data; ausência de dado não é zero (Mercado Livre 2025 nunca foi importado). Se a tela voltar, retomar essas regras.
 - **Importação Shopee:** confirmado = status válido E pagamento. Cancelados (ML e Shopee) ficam fora. Full = "Pedido FBS" = Yes ou "Opção de envio" = Full.
 
-- Amazon (01/12/2026): 197 anúncios ativos cadastrados (111 vinculados a produto, 86 sem vínculo), mas sem importação de vendas. As funções `commerce_dashboard_overview_v1` e `commerce_sales_report_no_sales_v1` excluem `AMAZON` (`m.code<>'AMAZON'`) para não contar tudo como "sem vendas". Tirar o filtro quando existir importação de vendas da Amazon.
+- Amazon (01/12/2026): 197 anúncios ativos cadastrados (todos vinculados: 111 a produto existente, 22 por SKU extra de produto existente e 64 com produto novo, sem categoria ainda), mas sem importação de vendas. As funções `commerce_dashboard_overview_v1` e `commerce_sales_report_no_sales_v1` excluem `AMAZON` (`m.code<>'AMAZON'`) para não contar tudo como "sem vendas". Tirar o filtro quando existir importação de vendas da Amazon.
 
 ## Cuidados ao mexer
 
