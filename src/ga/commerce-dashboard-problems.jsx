@@ -30,7 +30,7 @@ export function AttentionByPlatform({plats:allPlats,platform='TODAS',counts,wind
 export function PlatformSummary({daily,platform='TODAS',all}){
   const d=daily||[];
   if(!d.length)return <p className="ndb-empty">Sem dados no período.</p>;
-  const blocks=PLATS.filter(p=>platform==='TODAS'||platform===p[0]).map(p=>{
+  const blocks=PLATS.filter(p=>platform==='TODAS'?p[0]!=='AMAZON':platform===p[0]).map(p=>{
     const rev=d.reduce((a,x)=>a+Number(x[p[2]]||0),0),un=d.reduce((a,x)=>a+Number(x[p[3]]||0),0);
     const prev=d.reduce((a,x)=>a+Number(x[p[4]]||0),0);
     const days=d.filter(x=>Number(x[p[2]]||0)>0).length;

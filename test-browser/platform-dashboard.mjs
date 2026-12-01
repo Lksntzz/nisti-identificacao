@@ -86,14 +86,14 @@ const waitUnits = (page, n) => page.waitForFunction(v => /Unidades vendidas/.tes
 const bodyHas = (page, n) => page.evaluate(v => new RegExp('Unidades vendidas[^0-9]{0,20}' + v + '(\\D|$)').test(document.body.innerText.replace(/\s+/g, ' ')), n);
 
 for (const [mode, url] of [['overview', URL_OVERVIEW], ['explorer', URL_EXPLORER]]) {
-  test('seletor segmentado com as 4 opções no modo ' + mode + ', Consolidado como padrão e sem lista suspensa de plataforma', async browser => {
+  test('seletor segmentado com as 5 opções no modo ' + mode + ', Consolidado como padrão e sem lista suspensa de plataforma', async browser => {
     const { page, context, errors, goto } = await open(browser, url);
     try {
       await goto();
       const group = page.getByRole('radiogroup', { name: 'Plataforma' });
       await group.waitFor({ state: 'visible', timeout: 15000 });
       const labels = await group.getByRole('radio').allInnerTexts();
-      assert.deepEqual(labels.map(t => t.trim()), ['Consolidado', 'Shopee', 'ML Antigo', 'ML Novo']);
+      assert.deepEqual(labels.map(t => t.trim()), ['Consolidado', 'Shopee', 'ML Antigo', 'ML Novo', 'Amazon']);
       assert.equal(await radio(page, 'TODAS').getAttribute('aria-checked'), 'true');
       assert.equal(await page.locator('label, .ndb-dd', { hasText: /^Plataforma$/ }).count(), 0, 'sem Dropdown "Plataforma"');
       assert.equal(await page.locator('.ndb-quality, .ndb-qstrip').count(), 0, 'sem resumo de qualidade no Consolidado');

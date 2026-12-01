@@ -15,8 +15,8 @@ import {scopeKey,makeEntry,isCurrentScope,matchesPlatform,matchesDays,perfStatus
 import './commerce-dashboard.css';
 import { maskMoney, isPrivate } from './commerce-privacy.js';
 
-const PLATFORMS=[['TODAS','Todas as plataformas'],['SHOPEE','Shopee'],['ML_ANTIGO','Mercado Livre (Antigo)'],['ML_NOVO','Mercado Livre (Novo)']];
-const PLATFORM_LABEL={SHOPEE:'Shopee',ML_ANTIGO:'ML Antigo',ML_NOVO:'ML Novo'};
+const PLATFORMS=[['TODAS','Todas as plataformas'],['SHOPEE','Shopee'],['ML_ANTIGO','Mercado Livre (Antigo)'],['ML_NOVO','Mercado Livre (Novo)'],['AMAZON','Amazon']];
+const PLATFORM_LABEL={SHOPEE:'Shopee',ML_ANTIGO:'ML Antigo',ML_NOVO:'ML Novo',AMAZON:'Amazon'};
 // Situação do anúncio no catálogo: Ativo, Desativado (não continuou na plataforma; histórico de vendas preservado) ou sem status.
 const dm=s=>String(s||'').split('-').reverse().join('/');
 const listingState=status=>status==='ACTIVE'?{label:'Ativo',cls:' on',off:false}
@@ -105,12 +105,13 @@ export function listingUrl(platform,id){
   const v=String(id||'').trim();
   if(!v)return null;
   if(platform==='SHOPEE')return /^[0-9]+$/.test(v)?'https://shopee.com.br/product/'+SHOPEE_SHOP_ID+'/'+v:null;
+  if(platform==='AMAZON')return /^B[0-9A-Z]{9}$/.test(v)?'https://www.amazon.com.br/dp/'+v:null;
   const m=v.match(/^MLB-?([0-9]+)$/i);
   return m?'https://produto.mercadolivre.com.br/MLB-'+m[1]:null;
 }
 function Ext({platform,id}){
   const url=listingUrl(platform,id);
-  const name=platform==='SHOPEE'?'Shopee':'Mercado Livre';
+  const name=platform==='SHOPEE'?'Shopee':platform==='AMAZON'?'Amazon':'Mercado Livre';
   if(!url)return null;
   return <a className="ndb-ext" href={url} target="_blank" rel="noopener noreferrer" title={'Abrir o anúncio no '+name} aria-label={'Abrir o anúncio no '+name}>
     <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
@@ -121,8 +122,8 @@ function ExtList({links}){
   const list=(links||[]).filter(l=>listingUrl(l.platform,l.external_id));
   if(!list.length)return <span className="ndb-muted">sem link</span>;
   const shown=list.slice(0,4);
-  return <span className="ndb-extlist">{shown.map(l=>{const name=l.platform==='SHOPEE'?'Shopee':'Mercado Livre';
-    return <a key={l.platform+l.external_id} className={'ndb-extchip '+(l.platform==='SHOPEE'?'shp':'ml')} href={listingUrl(l.platform,l.external_id)} target="_blank" rel="noopener noreferrer" title={'Abrir no '+name+' · '+num(l.units)+' unid. · '+money(l.revenue)}>{l.platform==='SHOPEE'?'Shopee':'ML'}<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/></svg></a>;})}
+  return <span className="ndb-extlist">{shown.map(l=>{const name=l.platform==='SHOPEE'?'Shopee':l.platform==='AMAZON'?'Amazon':'Mercado Livre';
+    return <a key={l.platform+l.external_id} className={'ndb-extchip '+(l.platform==='SHOPEE'?'shp':l.platform==='AMAZON'?'amz':'ml')} href={listingUrl(l.platform,l.external_id)} target="_blank" rel="noopener noreferrer" title={'Abrir no '+name+' · '+num(l.units)+' unid. · '+money(l.revenue)}>{l.platform==='SHOPEE'?'Shopee':l.platform==='AMAZON'?'Amazon':'ML'}<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/></svg></a>;})}
     {list.length>shown.length&&<span className="ndb-muted" title={list.slice(4).map(l=>l.external_id).join(', ')}>+{list.length-shown.length}</span>}</span>;
 }
 
@@ -170,7 +171,7 @@ function niceMax(v){
 }
 
 const CLASS_COLOR={A:'#1d5fd1',B:'#16a46b',C:'#f08a1c'};
-const PLAT_COLOR={SHOPEE:'#eb6834',ML_ANTIGO:'#2a78d6',ML_NOVO:'#7b4fd4'};
+const PLAT_COLOR={SHOPEE:'#eb6834',ML_ANTIGO:'#2a78d6',ML_NOVO:'#7b4fd4',AMAZON:'#d98a00'};
 const axisMoneyRaw=v=>v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:v>=100000?0:1})+' mil':String(Math.round(v));
 const axisMoney=(...a)=>isPrivate()?'•••':axisMoneyRaw(...a);
 const when=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});};
@@ -264,7 +265,7 @@ function LowConversionList({rows,hasPerf,note,platform='TODAS'}){
 function MonthlyUnits({months,platform,onPick}){
   const [hover,setHover]=useState(null);
   const plats=MONTH_PLATS.filter(([c])=>platform==='TODAS'||platform===c);
-  const colors={SHOPEE:'#eb6834',ML_ANTIGO:'#2a78d6',ML_NOVO:'#7b4fd4'};
+  const colors={SHOPEE:'#eb6834',ML_ANTIGO:'#2a78d6',ML_NOVO:'#7b4fd4',AMAZON:'#d98a00'};
   const rows=(months||[]).map(m=>({m,parts:plats.map(([c,k,l])=>({c,l,v:Number(m['units_'+k]||0)})),partial:monthPartial(m)})).map(r=>({...r,units:r.parts.reduce((a,x)=>a+x.v,0)}));
   if(!rows.length)return <p className="ndb-empty">Sem vendas importadas.</p>;
   const complete=rows.filter(r=>!r.partial&&r.units>0);
@@ -305,7 +306,7 @@ function useBox(){
 // Vendas por dia: linha do período atual (com preenchimento) contra o período anterior (tracejado).
 const SEG_THEME={total:'#1d5fd1',drops:'#d63535',stopped:'#d98a00',best:'#139a62',a:'#1d5fd1',b:'#16a46b',c:'#f08a1c'};
 // Vendas por mês: barras agrupadas, uma por plataforma. Meses incompletos são marcados.
-const MONTH_PLATS=[['SHOPEE','shopee','Shopee'],['ML_ANTIGO','ml_antigo','ML Antigo'],['ML_NOVO','ml_novo','ML Novo']];
+const MONTH_PLATS=[['SHOPEE','shopee','Shopee'],['ML_ANTIGO','ml_antigo','ML Antigo'],['ML_NOVO','ml_novo','ML Novo'],['AMAZON','amazon','Amazon']];
 const monthLabel=m=>new Date(String(m).slice(0,10)+'T00:00:00Z').toLocaleDateString('pt-BR',{month:'short',timeZone:'UTC'}).replace('.','');
 const monthPartial=m=>{
   const f=String(m.first_day||'').slice(0,10),l=String(m.last_day||'').slice(0,10),mo=String(m.month).slice(0,10);
@@ -451,7 +452,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
     return()=>controller.abort();
   },[]);
   // Filtro inteligente: períodos e plataformas só aparecem quando há vendas importadas para a combinação.
-  const platKey={SHOPEE:'units_shopee',ML_ANTIGO:'units_ml_antigo',ML_NOVO:'units_ml_novo'};
+  const platKey={SHOPEE:'units_shopee',ML_ANTIGO:'units_ml_antigo',ML_NOVO:'units_ml_novo',AMAZON:'units_amazon'};
   const hasSales=(row,plat)=>plat==='TODAS'?Object.values(platKey).some(k=>Number(row?.[k]||0)>0):Number(row?.[platKey[plat]]||0)>0;
   const rowsAll=monthlyAll?.months||null;
   // Vale para mês (YYYY-MM) e para ano (YYYY): há venda da plataforma em algum mês do período.
@@ -459,9 +460,11 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
   // Nenhuma opção é desativada nem troca sozinha: a dica só avisa que a conta não tem venda no mês escolhido.
   const platHints={};
   if(rowsAll&&month)for(const [id] of PLATFORMS){if(id!=='TODAS'&&!periodHas(id,month))platHints[id]='Sem vendas importadas em '+(yearSel?month:monthLabel(month+'-01')+'/'+month.slice(2,4));}
+  // Amazon (vendas do Bling): só as consultas que já suportam a plataforma; ABC mensal, cohorts, qualidade, problemas e desempenho ainda não.
+  const isAz=platform==='AMAZON';
   const abcP=platform==='TODAS'?abcPlat:platform;
   const all=days===0&&!month;
-  const problemDays=[30,60,90].includes(days)&&!month?days:null;
+  const problemDays=[30,60,90].includes(days)&&!month&&!isAz?days:null;
   const [problemsE,setProblemsE]=useState(null);const [problemsError,setProblemsError]=useState(false);
   const problems=problemDays&&isCurrentScope(problemsE,'p'+problemDays)?problemsE.data:null;
   useEffect(()=>{
@@ -501,7 +504,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
   const showCreated=bestCols.includes('created'),showVisits=bestCols.includes('visits'),showConv=bestCols.includes('conv');  const [cohortE,setCohortE]=useState(null);
   const cohortData=isCurrentScope(cohortE,platform)&&matchesPlatform(cohortE.data,platform)?cohortE.data:null;
   useEffect(()=>{
-    if(tab!=='best'||!showCreated)return;
+    if(tab!=='best'||!showCreated||isAz)return;
     const controller=new AbortController();
     setCohortE(null);
     fetchCommercialManager('/api/admin/commerce/sales-dashboard/cohorts?platform='+platform,{signal:controller.signal}).then(d=>{if(!controller.signal.aborted)setCohortE(makeEntry(platform,d));}).catch(()=>{});
@@ -573,7 +576,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
   const allItems=(abcData?.items||[]).filter(hit);
   useEffect(()=>{
     setAbcE(null);
-    if(!abcFrom||!abcTo)return undefined;
+    if(!abcFrom||!abcTo||isAz)return undefined;
     const controller=new AbortController();
     fetchCommercialManager('/api/admin/commerce/sales-dashboard/abc?platform='+abcP+'&start='+abcFrom+'&end='+abcTo,{signal:controller.signal})
       .then(d=>{if(!controller.signal.aborted&&matchesPlatform(d,abcP))setAbcE(makeEntry(abcKey,d));}).catch(()=>{if(!controller.signal.aborted)setAbcE(null);});
@@ -598,7 +601,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
     <br/>Full {money(ship.full_revenue)} ({shipPct(ship.full_revenue)}) · Envio próprio {money(ship.own_revenue)} ({shipPct(ship.own_revenue)})<br/><em>Shopee, {ship.months.length} {ship.months.length===1?'mês':'meses'} inteiros</em></span>:null;
   // GA-018 por conta: mesmo período que o dashboard analisa; a mesma consulta sustenta o aviso de zero vendas.
   const qPeriod=data?dashboardQualityPeriod(per,{days,month}):null;
-  const quality=usePlatformQuality({platform,period:qPeriod,ready:Boolean(data)});
+  const quality=usePlatformQuality({platform,period:qPeriod,ready:Boolean(data)&&!isAz});
   const prevTxt=per&&!all?rng(per.prevFrom,per.prevTo):'';
   const ov=overview||{};
   const lst=ov.listings||{};
@@ -625,7 +628,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
   // Com uma plataforma escolhida, a coluna/etiqueta de plataforma é redundante; só aparece em "Todas as plataformas".
   const multi=platform==='TODAS';
   const bestSpan=(multi?6:5)+bestCols.length;
-  const goTab=k=>{if(onOpenTab)onOpenTab(k,{platform,days,month});else{if(k==='never'||k==='stopped'){setNsf(k);setTab('nosales');}else setTab(k);}};
+  const goTab=k=>{if(isAz&&onOpenTab)return;if(onOpenTab)onOpenTab(k,{platform,days,month});else{if(k==='never'||k==='stopped'){setNsf(k);setTab('nosales');}else setTab(k);}};
   const openAlert=k=>{if(k==='nosales')setNsAll(true);goTab(k);}; // o aviso fala de todos os sem vendas: abre a lista completa
   const openAbc=(c,curveMode)=>{if(mode==='overview'){goTab('abc');return;}setTab('abc');setCurve(curveMode);if(c)setCls(c);};
   
@@ -637,7 +640,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
     ['nosales','Sem vendas',overview?(doneDays!=null&&!nsAll&&nsf==='all'?(ov.no_sales||[]).filter(inBand).length:(ov.no_sales_total??lst.active_without_sales)):null],
     ['abc','Curva ABC',null],
     ['cohorts','Cadastros por mês',null]
-  ];
+  ].filter(t=>!isAz||!['abc','cohorts'].includes(t[0]));
   const SITUATION_TABS=['best','drops','nosales'];
   const TAB_BAR=TABS.filter(t=>!SITUATION_TABS.includes(t[0]));
   const countOf=k=>{const c=TABS.find(t=>t[0]===k)?.[2];return c!=null?' ('+num(c)+')':'';};
@@ -672,12 +675,13 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
         {filters}
         <small>{updated?'Última importação: '+when(updated):hasData?'Dados até '+fmtDayFull(data.last_day):''}</small>
         <button type="button" className="ndb-help-btn" onClick={()=>setHelpOpen(true)}>Definições e dados</button>
-        {mode==='overview'&&<button type="button" className="ndb-help-btn" onClick={()=>setReportOpen(true)}>Relatório de anúncios sem vendas</button>}
+        {mode==='overview'&&!isAz&&<button type="button" className="ndb-help-btn" onClick={()=>setReportOpen(true)}>Relatório de anúncios sem vendas</button>}
       </div>
     </header>
     <div className="ndb-scope-row">
       <PlatformSelector value={platform} onChange={setPlatform} hints={platHints}/>
-      <PlatformQualityStrip platform={platform} period={qPeriod} quality={quality} onOpenQuality={onOpenQuality}/>
+      {isAz?<span className="ndb-qmuted">Qualidade dos dados da Amazon: ainda não disponível.</span>:<PlatformQualityStrip platform={platform} period={qPeriod} quality={quality} onOpenQuality={onOpenQuality}/>}
+      {isAz&&<p className="ndb-notice is-sem" role="note" data-notice="AMAZON_FONTE">Amazon: dados dos pedidos do Bling (sem situação do pedido, então cancelados não são retirados). O faturamento é o valor do pedido no Bling e ainda não foi conferido com a Amazon; as unidades foram (diferença de poucos %). Curva ABC mensal, cadastros por mês, frete e desempenho ainda não existem para a Amazon.</p>}
       {scopeNotice&&<p className={'ndb-notice '+(scopeNotice.kind==='ZERO'?'is-zero':'is-sem')} role="status" data-notice={scopeNotice.kind}>{scopeNotice.text}</p>}
     </div>
     {reportOpen&&<SalesReport platform={platform} days={days} onClose={()=>setReportOpen(false)}/>}

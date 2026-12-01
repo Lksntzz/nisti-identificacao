@@ -18,3 +18,32 @@ test('Consolidado continua sem Amazon nas funções ainda não ligadas',()=>{
   assert.match(s,/v\.platform_code<>''AMAZON''/);
   assert.match(s,/platform_code<>''AMAZON'' group by 1/);
 });
+
+const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+test('Dashboard da Amazon: só 4 rotas aceitam AMAZON; ABC, cohorts, qualidade e relatório não',()=>{
+  const r=read('src/ga/commerce-admin-router.js');
+  for(const p of ["/sales-dashboard/series'","/sales-dashboard/overview'","/sales-dashboard/monthly'","/sales-dashboard')"]){
+    const k=r.indexOf('pathname===BASE_PATH+'+"'"+p.replace(/^\//,'/'));
+    assert.ok(k>0,p);
+    assert.match(r.slice(k,k+500),/'ML_NOVO','AMAZON'\]/,p);
+  }
+  for(const p of ["/sales-dashboard/abc'","/sales-dashboard/cohorts'","/sales-dashboard/report-no-sales'","/sales-dashboard/month-series'"]){
+    const k=r.indexOf('pathname===BASE_PATH+'+"'"+p);
+    assert.ok(k>0,p);
+    assert.doesNotMatch(r.slice(k,k+500),/AMAZON/,p);
+  }
+});
+test('Dashboard da Amazon: migração aceita AMAZON sem mudar as outras plataformas',()=>{
+  const s=sql('20261201170000_commerce_dashboard_plataforma_amazon_v1.sql');
+  for(const f of ['commerce_dashboard_v1','commerce_dashboard_monthly_v1','commerce_dashboard_series_v2','commerce_dashboard_overview_v1'])assert.match(s,new RegExp(f));
+  assert.match(s,/''AMAZON''\)'/);
+  assert.match(s,/else ''\{\}''::jsonb/);
+});
+test('tela: Consolidado esconde a Amazon e a Amazon não chama consultas sem suporte',()=>{
+  const c=read('src/ga/commerce-dashboard-charts.jsx'),d=read('src/ga/commerce-dashboard.jsx');
+  assert.match(c,/platform==='TODAS'\?code!=='AMAZON'/);
+  assert.match(d,/const isAz=platform==='AMAZON'/);
+  assert.match(d,/!showCreated\|\|isAz/);
+  assert.match(d,/!abcFrom\|\|!abcTo\|\|isAz/);
+  assert.match(d,/ready:Boolean\(data\)&&!isAz/);
+});

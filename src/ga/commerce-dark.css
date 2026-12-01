@@ -688,6 +688,7 @@ html.ga-dark .ndb-chart-panel.seg-c{border-top-color:#db7e1a}
 html.ga-dark .ndb-extchip{border:1px solid #262c37;background:#1a1a1a;color:#3470d8}
 html.ga-dark .ndb-extchip.shp{color:#e96f3d;border-color:#4b2e1d;background:#2e1b0f}
 html.ga-dark .ndb-extchip.ml{color:#2f5bd8;border-color:#202d46;background:#0f192d}
+html.ga-dark .ndb-extchip.amz{color:#e0a030;border-color:#4a3a14;background:#2a200c}
 html.ga-dark .ndb-extchip:focus-visible{outline:2px solid #3470d8}
 html.ga-dark .ndb-muted{color:#616f86}
 html.ga-dark .ndb-periodbar{color:#8090a7}

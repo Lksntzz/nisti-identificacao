@@ -6,7 +6,8 @@ export const SCOPE_PLATFORMS=Object.freeze([
   {id:'TODAS',label:'Consolidado',color:'#475569'},
   {id:'SHOPEE',label:'Shopee',color:'#eb6834'},
   {id:'ML_ANTIGO',label:'ML Antigo',color:'#2a78d6'},
-  {id:'ML_NOVO',label:'ML Novo',color:'#7b4fd4'}
+  {id:'ML_NOVO',label:'ML Novo',color:'#7b4fd4'},
+  {id:'AMAZON',label:'Amazon',color:'#d98a00'}
 ]);
 export const platformLabel=id=>SCOPE_PLATFORMS.find(p=>p.id===id)?.label||String(id||'');
 
@@ -32,7 +33,8 @@ export function perfStatus(platform,{ml,shopee}={}){
   const note=(label,r)=>label+' '+dm(r.start)+' a '+dm(r.end);
   const mlNote=r=>note(r.account==='NOVO'?'ML Novo':'ML Antigo',r);
   let notes=[];
-  if(platform==='SHOPEE')notes=spAll.map(r=>note('Shopee',r));
+  if(platform==='AMAZON')notes=[];
+  else if(platform==='SHOPEE')notes=spAll.map(r=>note('Shopee',r));
   else if(platform==='ML_ANTIGO')notes=mlOf('ANTIGO').map(mlNote);
   else if(platform==='ML_NOVO')notes=mlOf('NOVO').map(mlNote);
   else notes=[...mlAll.map(mlNote),...spAll.map(r=>note('Shopee',r))];
