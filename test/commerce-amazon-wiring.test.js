@@ -46,3 +46,8 @@ test('fonte da Amazon: relatório de pedidos da Amazon, cancelado remove linha (
   assert.match(m,/revoke all on function public\.commerce_amazon_sales_import_lines_v2/);assert.match(m,/grant execute on function public\.commerce_amazon_sales_import_lines_v2\(bigint, jsonb\) to service_role/);
   assert.match(read('src/ga/commerce-amazon-logic.js'),/America\/Sao_Paulo/);
 });
+
+test('importador da Amazon carrega as cores da própria classe (botão não pode ficar branco sobre branco)',()=>{
+  assert.match(read('src/ga/commerce-amazon-import.jsx'),/className="amz-root amz-import is-embedded"/);
+  assert.match(read('src/ga/commerce-amazon.css'),/\.amz-root\{--bg:#fff[^}]*--bar2:#4f7be8/);
+});

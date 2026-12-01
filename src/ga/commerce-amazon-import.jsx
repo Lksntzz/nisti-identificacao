@@ -40,7 +40,7 @@ export default function AmazonSalesImport({onDone}){
     }catch(err){setMsg({kind:'bad',text:(err?.message||'Falha ao importar.')+' Nada fica pela metade: pode enviar o mesmo arquivo de novo.'});}
     finally{setBusy(false);}
   }
-  return <div className="amz-import is-embedded">
+  return <div className="amz-root amz-import is-embedded">
     <div className="amz-import-body">
       <p>Envie o relatório <b>"Todos os pedidos"</b> da Amazon (Seller Central), em texto (.txt), de até cerca de 30 dias por arquivo; pode enviar vários de uma vez. <b>Pedidos cancelados não entram</b>; pedidos ainda não enviados entram (se forem cancelados depois, reenvie o período e eles saem). A data usada é a do pedido no horário de Brasília. O arquivo é lido no seu computador; só data, SKU, quantidade, valor do produto (sem frete) e número do pedido sobem. CPF, endereço e CEP ficam aí. Pode repetir dias e arquivos: o mesmo pedido não é contado duas vezes.</p>
       <input ref={input} type="file" accept=".txt,.tsv,.csv,text/plain,text/tab-separated-values" multiple onChange={pick} disabled={busy}/>
