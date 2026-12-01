@@ -13,8 +13,10 @@ const axisMoney=(...a)=>isPrivate()?'•••':axisMoneyRaw(...a);
 const C_PREV='#8a97ad';
 export const PLATS=[['SHOPEE','Shopee','shopee','units_shopee','prev_shopee','prev_units_shopee','#eb6834'],
   ['ML_ANTIGO','ML Antigo','ml_antigo','units_ml_antigo','prev_ml_antigo','prev_units_ml_antigo','#2a78d6'],
-  ['ML_NOVO','ML Novo','ml_novo','units_ml_novo','prev_ml_novo','prev_units_ml_novo','#7b4fd4']];
-const visible=(platform,code)=>platform==='TODAS'||platform===code;
+  ['ML_NOVO','ML Novo','ml_novo','units_ml_novo','prev_ml_novo','prev_units_ml_novo','#7b4fd4'],
+  ['AMAZON','Amazon','amazon','units_amazon','prev_amazon','prev_units_amazon','#d98a00']];
+// Consolidado = só as 3 plataformas de sempre; a Amazon só aparece quando escolhida.
+const visible=(platform,code)=>platform==='TODAS'?code!=='AMAZON':platform===code;
 
 // Largura real do quadro do gráfico: o desenho usa o tamanho verdadeiro (texto e barras não "esticam" em monitor grande).
 function useBoxWidth(){
@@ -140,7 +142,7 @@ export function PlatformTable({daily,platform,all,onPick}){
 // Resumo em linguagem simples, calculado dos mesmos números do filtro.
 export function SummaryList({daily,totals,months,classes,all}){
   if(all)return <SummaryMonths months={months} classes={classes}/>;
-  const rows=(daily||[]).map(d=>({day:d.day,v:Number(d.shopee||0)+Number(d.ml||0),u:Number(d.units||0)}));
+  const rows=(daily||[]).map(d=>({day:d.day,v:Number(d.shopee||0)+Number(d.ml||0)+Number(d.amazon||0),u:Number(d.units||0)}));
   if(!rows.length||!totals)return <p className="ndb-empty">Sem dados no período.</p>;
   const withSales=rows.filter(r=>r.v>0);
   const best=rows.reduce((a,r)=>r.v>a.v?r:a,rows[0]);
@@ -153,7 +155,7 @@ export function SummaryList({daily,totals,months,classes,all}){
   const wAvg=byWeek.map((s,i)=>cnt[i]?s/cnt[i]:0);
   const topW=wAvg.indexOf(Math.max(...wAvg));
   const complete=(months||[]).filter(m=>m&&m.last_day&&m.first_day);
-  const monthKey=m=>Number(m.shopee||0)+Number(m.ml_antigo||0)+Number(m.ml_novo||0);
+  const monthKey=m=>Number(m.shopee||0)+Number(m.ml_antigo||0)+Number(m.ml_novo||0)+Number(m.amazon||0);
   const lastMonth=(months||[]).length?months[months.length-1].month:null;
   const full=(months||[]).filter(m=>m.month!==lastMonth);
   const bestMonth=(full.length?full:complete).reduce((a,m)=>!a||monthKey(m)>monthKey(a)?m:a,null);
@@ -252,7 +254,7 @@ export function MonthMatrix({months,platform='TODAS',onPick}){
 }
 
 function SummaryMonths({months,classes}){
-  const rows=(months||[]).map(m=>({m:m.month,v:Number(m.shopee||0)+Number(m.ml_antigo||0)+Number(m.ml_novo||0),u:Number(m.units_shopee||0)+Number(m.units_ml_antigo||0)+Number(m.units_ml_novo||0),partial:Boolean(m.last_day&&String(m.last_day).slice(8,10)<'28')}));
+  const rows=(months||[]).map(m=>({m:m.month,v:Number(m.shopee||0)+Number(m.ml_antigo||0)+Number(m.ml_novo||0)+Number(m.amazon||0),u:Number(m.units_shopee||0)+Number(m.units_ml_antigo||0)+Number(m.units_ml_novo||0)+Number(m.units_amazon||0),partial:Boolean(m.last_day&&String(m.last_day).slice(8,10)<'28')}));
   if(!rows.length)return <p className="ndb-empty">Sem dados.</p>;
   const full=rows.filter(r=>!r.partial&&r.v>0);
   const best=full.length?full.reduce((a,r)=>r.v>a.v?r:a,full[0]):null;

@@ -59,7 +59,8 @@ test('tela antiga e Dashboard idênticos aos da main',t=>{
     t.skip('origin/main indisponível fora do CI');
     return;
   }
-  const diff=execFileSync('git',['diff','--name-only',base,'--',...OLD_FILES],{encoding:'utf8'}).trim();
+  // Dashboard liberado em 01/12/2026 para ligar a Amazon (aprovado pelo Lucas); o resto continua protegido.
+  const diff=execFileSync('git',['diff','--name-only',base,'--',...OLD_FILES.filter(f=>!/commerce-dashboard\.(jsx|css)$/.test(f))],{encoding:'utf8'}).trim();
   assert.equal(diff,'','Arquivo da tela antiga ou do Dashboard alterado em relação à main: '+diff);
 });
 

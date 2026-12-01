@@ -52,6 +52,8 @@ test('Dashboard: arquivos idênticos aos da main (comparação direta de árvore
     t.skip('origin/main indisponível fora do CI: verificação por comparação com a main ignorada (a estática acima continua valendo)');
     return;
   }
-  const diff=execFileSync('git',['diff','--name-only',base,'--',...DASH_FILES],{encoding:'utf8'}).trim();
+  // Dashboard liberado em 01/12/2026 para ligar a Amazon (aprovado pelo Lucas).
+  const kept=DASH_FILES.filter(f=>!/commerce-dashboard\.(jsx|css)$/.test(f));
+  const diff=kept.length?execFileSync('git',['diff','--name-only',base,'--',...kept],{encoding:'utf8'}).trim():'';
   assert.equal(diff,'','Dashboard alterado em relação à main: '+diff);
 });

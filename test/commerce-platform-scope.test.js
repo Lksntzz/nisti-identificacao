@@ -5,10 +5,10 @@ import {
   perfStatus,salesNotice,qualityPeriod,qualityStrip,coverageProven,perfItemFor,dashboardQualityPeriod,matchesDays
 } from '../src/ga/commerce-platform-scope-logic.js';
 
-test('GA-012: quatro opções na ordem pedida, Consolidado primeiro, cores distintas',()=>{
-  assert.deepEqual(SCOPE_PLATFORMS.map(p=>p.id),['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO']);
-  assert.deepEqual(SCOPE_PLATFORMS.map(p=>p.label),['Consolidado','Shopee','ML Antigo','ML Novo']);
-  assert.equal(new Set(SCOPE_PLATFORMS.map(p=>p.color)).size,4);
+test('GA-012: opções na ordem pedida (Amazon por último), Consolidado primeiro, cores distintas',()=>{
+  assert.deepEqual(SCOPE_PLATFORMS.map(p=>p.id),['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON']);
+  assert.deepEqual(SCOPE_PLATFORMS.map(p=>p.label),['Consolidado','Shopee','ML Antigo','ML Novo','Amazon']);
+  assert.equal(new Set(SCOPE_PLATFORMS.map(p=>p.color)).size,5);
 });
 
 test('GA-012: chave de escopo muda com plataforma, período e mês',()=>{

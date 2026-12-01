@@ -678,7 +678,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
       const platform=String(query(url,'platform')||'TODAS').toUpperCase();
       const days=Number(query(url,'days')||30);
       const month=String(query(url,'month')||'');
-      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)||![7,30,60,90].includes(days)||(month&&!PERIOD_RE.test(month)))
+      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform)||![7,30,60,90].includes(days)||(month&&!PERIOD_RE.test(month)))
         return json({error:'Filtro do dashboard inválido.'},400);
       return json(await commerceSalesDashboardSeriesV1(env,{platform,days,month}));
     }
@@ -694,7 +694,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
       const platform=String(query(url,'platform')||'TODAS').toUpperCase();
       const days=Number(query(url,'days')||30);
       const month=String(query(url,'month')||'');
-      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)||![0,7,30,60,90].includes(days)||(month&&!PERIOD_RE.test(month)))
+      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform)||![0,7,30,60,90].includes(days)||(month&&!PERIOD_RE.test(month)))
         return json({error:'Filtro do dashboard inválido.'},400);
       return json(await commerceSalesDashboardOverviewV1(env,{platform,days,month}));
     }
@@ -714,7 +714,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
     }
     if(method==='GET'&&pathname===BASE_PATH+'/sales-dashboard/monthly'){
       const platform=String(query(url,'platform')||'TODAS').toUpperCase();
-      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform))
+      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform))
         return json({error:'Filtro do dashboard inválido.'},400);
       return json(await commerceSalesDashboardMonthlyV1(env,{platform}));
     }
@@ -749,7 +749,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
       const platform=String(query(url,'platform')||'TODAS').toUpperCase();
       const days=Number(query(url,'days')||30);
       const month=String(query(url,'month')||'');
-      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)||![0,7,30,60,90].includes(days)||(month&&!PERIOD_RE.test(month)))
+      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform)||![0,7,30,60,90].includes(days)||(month&&!PERIOD_RE.test(month)))
         return json({error:'Filtro do dashboard inválido.'},400);
       return json(await commerceSalesDashboardV1(env,{platform,days,month}));
     }
