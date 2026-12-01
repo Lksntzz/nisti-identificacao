@@ -25,6 +25,7 @@ import { readCommerceXlsx } from './commerce-xlsx-reader.js';
 import { attestShopeeActiveExport } from './commerce-shopee-sales-info.js';
 import './commerce-import-center.css';
 import { maskMoney } from './commerce-privacy.js';
+import AmazonSalesImport from './commerce-amazon-import.jsx';
 
 const CATALOG_PLATFORMS = [
   ['SHOPEE', 'Shopee'],
@@ -41,11 +42,11 @@ const CATALOG_PLATFORMS = [
 const SALES_PLATFORMS = [
   ['SHOPEE', 'Shopee'],
   ['ML_NOVO', 'Mercado Livre Novo'],
-  ['ML_ANTIGO', 'Mercado Livre Antigo']
+  ['ML_ANTIGO', 'Mercado Livre Antigo'],
+  ['AMAZON', 'Amazon (pedidos do Bling)']
 ];
 
 const PENDING_SALES_PLATFORMS = [
-  ['AMAZON', 'Amazon — aguardando modelo de relatório'],
   ['TIKTOK', 'TikTok Shop — aguardando modelo de relatório']
 ];
 
@@ -1098,9 +1099,12 @@ export default function CommerceImportCenter({ embedded = false, initialMode = n
                     </select>
                   </label>
                 </div>
-                <p className="import-center-sales-limits">Vendas: Shopee e Mercado Livre (Antigo/Novo) possuem leitores ativos. Amazon e TikTok exigem um exemplo do relatório para configurar o extrator sem atribuir dados incorretos.</p>
+                <p className="import-center-sales-limits">Vendas: Shopee, Mercado Livre (Antigo/Novo) e Amazon (pedidos exportados do Bling, em .csv) possuem leitores ativos. TikTok exige um exemplo do relatório para configurar o extrator sem atribuir dados incorretos.</p>
               </Step>
 
+              {salesPlatform==='AMAZON'?<Step number="2" title="Envie os arquivos do Bling" complete={false}>
+                <AmazonSalesImport onDone={onSalesChanged}/>
+              </Step>:<>
               <Step number="2" title="Selecione o relatório" complete={Boolean(salesFile)}>
                 <FileDrop
                   file={salesFile}
@@ -1151,6 +1155,7 @@ export default function CommerceImportCenter({ embedded = false, initialMode = n
                   <ProgressBlock progress={salesProgress} text={salesProgressText} />
                 </div>
               </Step>}
+              </>}
             </>
           )}
         </div>

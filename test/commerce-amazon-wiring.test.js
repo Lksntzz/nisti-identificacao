@@ -4,7 +4,7 @@ import fs from 'node:fs';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const router=read('src/ga/commerce-admin-router.js');
 const store=read('src/ga/commerce-amazon-store.js');
-const ui=read('src/ga/commerce-amazon.jsx');
+const ui=read('src/ga/commerce-amazon-import.jsx');
 const sql=read('supabase/migrations/20261201120000_commerce_amazon_sales_v1.sql');
 
 test('rotas da Amazon existem e validam a entrada',()=>{
@@ -29,4 +29,13 @@ test('tela lê o arquivo no navegador e envia só campos sem dado pessoal',()=>{
   assert.match(ui,/parseBlingSales\(await f\.text\(\)\)/);
   assert.equal(/CPF|e-mail Comprador|Endereço/.test(store+read('src/ga/commerce-amazon-logic.js').replace(/\/\/.*$/gm,'')),false);
   assert.match(ui,/\/finish/);
+});
+
+test('importação da Amazon fica na Central de Importações (Vendas), sem tela própria no menu',()=>{
+  const c=read('src/ga/commerce-import-center.jsx'),a=read('src/ga/commerce-admin-app-v2.jsx');
+  assert.match(c,/\['AMAZON', 'Amazon \(pedidos do Bling\)'\]/);
+  assert.match(c,/salesPlatform==='AMAZON'\?<Step/);
+  assert.match(c,/<AmazonSalesImport onDone=\{onSalesChanged\}\/>/);
+  assert.ok(!/id: 'amazon'|CommerceAmazon\b/.test(a),'menu/tela "Vendas da Amazon" removidos');
+  assert.ok(!fs.existsSync(new URL('../src/ga/commerce-amazon.jsx',import.meta.url)));
 });
