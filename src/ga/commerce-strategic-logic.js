@@ -8,6 +8,9 @@ export const STRATEGIC_PLATFORMS=Object.freeze([
   {id:'ML_ANTIGO',label:'ML Antigo',color:'#2a78d6'},
   {id:'ML_NOVO',label:'ML Novo',color:'#7b4fd4'}
 ]);
+// Amazon só na Visão estratégica nova (Decisões e tela antiga continuam com as 3 contas).
+export const STRATEGIC_PLATFORMS_ALL=Object.freeze([...STRATEGIC_PLATFORMS,{id:'AMAZON',label:'Amazon',color:'#d98a00'}]);
+export const isStrategicViewPlatform=p=>STRATEGIC_PLATFORMS_ALL.some(x=>x.id===p);
 export const STRATEGIC_DAYS=Object.freeze([7,30,60,90]);
 export const isStrategicPlatform=p=>STRATEGIC_PLATFORMS.some(x=>x.id===p);
 
@@ -102,7 +105,7 @@ export function salesSplit(platform,{split,overview}={}){
     missing_days:num(split.coverage?.missing_days)};
 }
 
-const KEY={SHOPEE:'shopee',ML_ANTIGO:'ml_antigo',ML_NOVO:'ml_novo'};
+const KEY={SHOPEE:'shopee',ML_ANTIGO:'ml_antigo',ML_NOVO:'ml_novo',AMAZON:'amazon'};
 // Limites reais das listas do banco (funções existentes; não alteramos SQL). Ver docs/MAPA-GA.md.
 export const LIST_LIMITS=Object.freeze({champions:10,growth:10,drops:20,stopped:300,never:1000});
 const LIST_CAP=1000; // sem corte próprio: o único limite é o do banco (LIST_LIMITS)
