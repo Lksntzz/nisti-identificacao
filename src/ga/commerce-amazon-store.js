@@ -12,7 +12,7 @@ export async function commerceAmazonImportStart(env,{filename,createdBy}={}){
 }
 
 export async function commerceAmazonImportLines(env,importId,lines){
-  const data=await supabaseRpc(env,'commerce_amazon_sales_import_lines_v1',{p_import_id:importId,p_lines:lines},{timeoutMs:25000});
+  const data=await supabaseRpc(env,'commerce_amazon_sales_import_lines_v2',{p_import_id:importId,p_lines:lines},{timeoutMs:25000});
   return data&&typeof data==='object'?data:{inserted:0,updated:0};
 }
 

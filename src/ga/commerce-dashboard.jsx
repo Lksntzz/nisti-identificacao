@@ -681,7 +681,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
     <div className="ndb-scope-row">
       <PlatformSelector value={platform} onChange={setPlatform} hints={platHints}/>
       <PlatformQualityStrip platform={platform} period={qPeriod} quality={quality} onOpenQuality={isAz?null:onOpenQuality}/>
-      {isAz&&<p className="ndb-notice is-sem" role="note" data-notice="AMAZON_FONTE">Amazon: dados dos pedidos do Bling (sem situação do pedido, então cancelados não são retirados). O faturamento é o valor do pedido no Bling e ainda não foi conferido com a Amazon; as unidades foram (diferença de poucos %). A cobertura acima é calculada pelos dias com pedidos importados. Curva ABC mensal, cadastros por mês, frete e desempenho ainda não existem para a Amazon.</p>}
+      {isAz&&<p className="ndb-notice is-sem" role="note" data-notice="AMAZON_FONTE">Amazon: dados do relatório de pedidos da própria Amazon (cancelados ficam de fora; pedidos ainda não enviados contam). O faturamento é o preço dos itens, sem frete. A cobertura acima é calculada pelos dias com pedidos importados. Curva ABC mensal, cadastros por mês, frete e desempenho ainda não existem para a Amazon.</p>}
       {scopeNotice&&<p className={'ndb-notice '+(scopeNotice.kind==='ZERO'?'is-zero':'is-sem')} role="status" data-notice={scopeNotice.kind}>{scopeNotice.text}</p>}
     </div>
     {reportOpen&&<SalesReport platform={platform} days={days} onClose={()=>setReportOpen(false)}/>}

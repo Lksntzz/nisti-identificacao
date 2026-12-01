@@ -1,33 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseCsv,parseBlingSales,chunkLines,lastClosedMonth,buildAmazonView,classify,filterSkus,ymAdd,pct} from '../src/ga/commerce-amazon-logic.js';
+import {parseCsv,parseAmazonOrders,chunkLines,lastClosedMonth,buildAmazonView,classify,filterSkus,ymAdd,pct} from '../src/ga/commerce-amazon-logic.js';
 
 // Dados fictícios (o repositório é público: nada de pedido real).
-const HEAD='"Número pedido";"Nome Comprador";"Data";"SKU";"Quantidade";"Valor Total"';
-const csv=(...rows)=>'﻿'+[HEAD,...rows].join('\r\n');
-const row=(o,d,sku,q,v)=>`"${o}";"Fulano; de Tal";"${d}";"${sku}";"${q}";"${v}"`;
 
 test('parseCsv lê ; com aspas, aspas duplicadas e quebra de linha dentro do campo',()=>{
   const r=parseCsv('a;"b;c";"d ""x"" e"\r\n"f\ng";h;\r\n');
   assert.deepEqual(r,[['a','b;c','d "x" e'],['f\ng','h','']]);
 });
 
-test('parseBlingSales soma pedido+SKU repetido, aceita vírgula decimal e não leva dado pessoal',()=>{
-  const r=parseBlingSales(csv(row('1','01/11/2026','AAA','1,00','49,90'),row('1','01/11/2026','AAA','2,00','99,80'),row('2','02/11/2026','','1,00','10,00')));
+const HEAD='amazon-order-id\tpurchase-date\torder-status\titem-status\tsku\tquantity\tcurrency\titem-price\titem-promotion-discount\tcpf\tship-city';
+const ar=(o,d,st,sku,q,p,disc='0')=>[o,d,st==='Cancelled'?'Cancelled':'Shipped',st,sku,q,st==='Cancelled'?'':'BRL',p,disc,'12345678900','Cidade'].join('\t');
+const tsv=(...r)=>[HEAD,...r].join('\r\n');
+
+test('parseAmazonOrders: soma pedido+SKU, usa o dia de São Paulo, tira cancelado e não leva dado pessoal',()=>{
+  const r=parseAmazonOrders(tsv(
+    ar('A1','2026-12-01T02:26:34+00:00','Shipped','AAA','1','49.90'),   // 30/11 23:26 em Brasília
+    ar('A1','2026-12-01T02:26:34+00:00','Shipped','AAA','2','99.80','10.00'),
+    ar('A2','2026-11-02T13:00:00+00:00','Pending','','1','10.00'),
+    ar('A3','2026-11-03T13:00:00+00:00','Cancelled','BBB','0','')));
   assert.deepEqual(r.errors,[]);
-  assert.equal(r.lines.length,2);
-  assert.deepEqual(r.lines[0],{o:'1',s:'AAA',d:'2026-11-01',u:3,r:149.7});
+  assert.deepEqual(r.lines.find(l=>l.o==='A1'),{o:'A1',s:'AAA',d:'2026-11-30',u:3,r:139.7});
+  assert.deepEqual(r.lines.find(l=>l.o==='A3'),{o:'A3',s:'BBB',d:'2026-11-03',u:0,r:0}); // vai como u=0: remove o que já existia
   assert.deepEqual(Object.keys(r.lines[0]).sort(),['d','o','r','s','u']);
-  assert.equal(r.summary.units,4);assert.equal(r.summary.orders,2);assert.equal(r.summary.withoutSku,1);
-  assert.equal(r.summary.first,'2026-11-01');assert.equal(r.summary.last,'2026-11-02');
+  assert.equal(r.summary.units,4);assert.equal(r.summary.orders,2);assert.equal(r.summary.withoutSku,1);assert.equal(r.summary.cancelled,1);
+  assert.equal(r.summary.first,'2026-11-02');assert.equal(r.summary.last,'2026-11-30');
+  assert.equal(JSON.stringify(r).includes('12345678900'),false);
 });
 
-test('parseBlingSales bloqueia arquivo com problema em vez de estimar',()=>{
-  assert.match(parseBlingSales('a;b\r\n1;2').errors[0],/Faltam colunas/);
-  assert.match(parseBlingSales(csv(row('1','31/02/2026','A','1,00','1,00'))).errors[0],/Linha 2: data inválida/);
-  assert.match(parseBlingSales(csv(row('1','01/11/2026','A','1,50','1,00'))).errors[0],/quantidade inválida/);
-  assert.match(parseBlingSales(csv(row('1','01/11/2026','A','1,00','abc'))).errors[0],/valor inválido/);
-  const bad=parseBlingSales(csv(row('1','01/11/2026','A','1,00','1,00'),row('','01/11/2026','A','1,00','1,00')));
+test('parseAmazonOrders bloqueia arquivo com problema em vez de estimar',()=>{
+  assert.match(parseAmazonOrders('a\tb\r\n1\t2').errors[0],/não parece o relatório/);
+  assert.match(parseAmazonOrders(tsv(ar('A1','31/02/2026','Shipped','A','1','1.00'))).errors[0],/Linha 2: data inválida/);
+  assert.match(parseAmazonOrders(tsv(ar('A1','2026-11-01T10:00:00+00:00','Shipped','A','1.5','1.00'))).errors[0],/quantidade inválida/);
+  assert.match(parseAmazonOrders(tsv(ar('A1','2026-11-01T10:00:00+00:00','Shipped','A','1','abc'))).errors[0],/valor inválido/);
+  const usd=parseAmazonOrders(tsv(ar('A1','2026-11-01T10:00:00+00:00','Shipped','A','1','1.00').replace('BRL','USD')));
+  assert.match(usd.errors[0],/moeda/);
+  const bad=parseAmazonOrders(tsv(ar('A1','2026-11-01T10:00:00+00:00','Shipped','A','1','1.00'),ar('','2026-11-01T10:00:00+00:00','Shipped','A','1','1.00')));
   assert.equal(bad.lines.length,0);assert.match(bad.errors[0],/sem número de pedido/);
 });
 
