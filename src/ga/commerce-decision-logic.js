@@ -1,9 +1,9 @@
 // GA-014 — Central de decisões comerciais: regras puras (sem rede, sem React, sem banco). SOMENTE UNIDADES e somente leitura.
 // Nada aqui altera anúncio, calcula valor em dinheiro, afirma estoque/preço/tráfego/conversão como causa, nem projeta vendas futuras.
 // A cobertura de vendas (GA-018) decide dinamicamente o que é confirmado; sem ela, o anúncio vira "dados insuficientes" (possível, não confirmado).
-import {coverageState,stripCommercial,STRATEGIC_PLATFORMS} from './commerce-strategic-logic.js';
+import {coverageState,stripCommercial,STRATEGIC_PLATFORMS_ALL} from './commerce-strategic-logic.js';
 
-export const DECISION_PLATFORMS=STRATEGIC_PLATFORMS;
+export const DECISION_PLATFORMS=STRATEGIC_PLATFORMS_ALL;
 export const DECISION_DAYS=Object.freeze([7,30]);
 export const isDecisionDays=d=>DECISION_DAYS.includes(Number(d));
 // drop_pct: queda mínima (%); high_loss: perda mínima (un) para prioridade alta junto com a queda percentual; high_loss_abs: perda (un) que

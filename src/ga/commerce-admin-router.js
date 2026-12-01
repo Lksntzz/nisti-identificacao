@@ -765,7 +765,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
     if(method==='GET'&&pathname===BASE_PATH+'/decision-center'){
       const platform=String(query(url,'platform')||'').toUpperCase();
       const days=Number(query(url,'days')||7);
-      if(!['SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)||![7,30].includes(days))
+      if(!['SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform)||![7,30].includes(days))
         return json({error:'Filtro da Central de decisões inválido.'},400);
       return json(await commerceDecisionCenterV1(env,{platform,days}));
     }

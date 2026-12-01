@@ -76,7 +76,7 @@ const ready=(page,id)=>page.waitForFunction(n=>document.querySelector('[data-tes
 test('três contas: faixas, contagens, só GET, sem termos financeiros e capturas',async b=>{
   const {page,sim,context,errors}=await open(b);
   const labels=await page.locator('[aria-label="Conta"] button').allInnerTexts();
-  assert.deepEqual(labels.map(s=>s.trim()),['Shopee','ML Antigo','ML Novo']);
+  assert.deepEqual(labels.map(s=>s.trim()),['Shopee','ML Antigo','ML Novo','Amazon']);
   for(const id of ['SHOPEE','ML_ANTIGO','ML_NOVO']){
     await pick(page,id).click();await ready(page,id);
     const t=await body(page);
