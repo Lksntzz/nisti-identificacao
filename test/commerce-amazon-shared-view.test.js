@@ -45,5 +45,18 @@ test('tela: Consolidado esconde a Amazon e a Amazon não chama consultas sem sup
   assert.match(d,/const isAz=platform==='AMAZON'/);
   assert.match(d,/!showCreated\|\|isAz/);
   assert.match(d,/!abcFrom\|\|!abcTo\|\|isAz/);
-  assert.match(d,/ready:Boolean\(data\)&&!isAz/);
+  assert.match(d,/usePlatformQuality\(\{platform,period:qPeriod,ready:Boolean\(data\)\}\)/);
+});
+
+test('Visão estratégica da Amazon: cobertura própria, aba só na tela nova, categorias e desempenho fora',()=>{
+  const m=sql('20261201190000_commerce_amazon_data_quality_v1.sql');
+  assert.match(m,/commerce_amazon_data_quality_v1/);assert.match(m,/'missing_ranges'/);assert.match(m,/pd\.last_imp > d\.d/);
+  assert.match(m,/revoke all on function public\.commerce_amazon_data_quality_v1/);
+  const st=read('src/ga/commerce-supabase-store.js');
+  assert.match(st,/'commerce_amazon_data_quality_v1'/);
+  assert.match(st,/platform==='AMAZON'\?Promise\.resolve\(null\):part\('categories'/);
+  const l=read('src/ga/commerce-strategic-logic.js');
+  assert.match(l,/STRATEGIC_PLATFORMS_ALL/);
+  assert.ok(!/AMAZON/.test(read('src/ga/commerce-decision-logic.js')),'Decisões ainda não tem Amazon');
+  assert.match(read('src/ga/commerce-strategic-new.jsx'),/STRATEGIC_PLATFORMS_ALL\.map/);
 });

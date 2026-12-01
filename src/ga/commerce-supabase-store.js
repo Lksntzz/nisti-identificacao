@@ -2,7 +2,7 @@ import { commerceRpc as supabaseRpc } from './commerce-rpc.js';
 import { supabaseRpc as directSupabaseRpc } from '../core/supabase-read-store.js';
 import { makeLimiter, MAX_PARALLEL_DB } from './commerce-concurrency.js';
 import { coverageProven, coverageUnprovenCause } from './commerce-platform-scope-logic.js';
-import { isStrategicPlatform, STRATEGIC_DAYS, strategicPeriods, buildStrategicView } from './commerce-strategic-logic.js';
+import { isStrategicPlatform, isStrategicViewPlatform, STRATEGIC_DAYS, strategicPeriods, buildStrategicView } from './commerce-strategic-logic.js';
 import { isDecisionDays, buildDecisionCenter, analysisWindow, sumDailySource, PROBE_MAX_DAYS } from './commerce-decision-logic.js';
 
 function cleanText(value) {
@@ -290,6 +290,11 @@ export async function commerceAnnualCompare(env,{platform='SHOPEE',gran='month',
 // então reutilizá-lo mostraria status velho. Mede o tempo da função central (response_ms).
 export async function commerceDataQuality(env,filters={}) {
   const t0=Date.now();
+  // Amazon: cobertura própria (pedidos do Bling), no mesmo formato da parte "sales" da GA-018.
+  if(String(filters.platform||'').toUpperCase()==='AMAZON'){
+    const a=await supabaseRpc(env,'commerce_amazon_data_quality_v1',{p_start:filters.start||null,p_end:filters.end||null},{timeoutMs:15000});
+    return {...(a&&typeof a==='object'&&!Array.isArray(a)?a:{}),response_ms:Date.now()-t0};
+  }
   const data=await supabaseRpc(env,'commerce_data_quality_v1',{
     p_platform:cleanText(filters.platform),
     p_start:filters.start||null,
@@ -1453,7 +1458,7 @@ export function strategicParallel(env,override){
   return Number.isInteger(n)&&n>=1&&n<=MAX_PARALLEL_DB?n:MAX_PARALLEL_DB;
 }
 export async function commerceStrategicViewV1(env,{platform,days,parallel}={},deps=null) {
-  if(!isStrategicPlatform(platform)||!STRATEGIC_DAYS.includes(Number(days)))throw new Error('Filtro da Visão estratégica inválido.');
+  if(!isStrategicViewPlatform(platform)||!STRATEGIC_DAYS.includes(Number(days)))throw new Error('Filtro da Visão estratégica inválido.');
   const d=deps||{
     dashboard:commerceSalesDashboardV1,overview:commerceSalesDashboardOverviewV1,monthly:commerceSalesDashboardMonthlyV1,
     series:commerceSalesDashboardSeriesV1,categories:commerceCategories,shopeePerf:commerceShopeePerformanceLatest,
@@ -1499,7 +1504,8 @@ export async function commerceStrategicViewV1(env,{platform,days,parallel}={},de
   const periods=strategicPeriods(dash);
   const iso=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;
   const sameRange=(a,b)=>Boolean(a&&b&&a.start===b.start&&a.end===b.end);
-  const categoriesP=part('categories',()=>d.categories(env,{platform,mode:'days',days:n}));
+  // Categorias ainda não existem para a Amazon (a função trataria AMAZON como Consolidado): fica fora, sem inventar.
+  const categoriesP=platform==='AMAZON'?Promise.resolve(null):part('categories',()=>d.categories(env,{platform,mode:'days',days:n}));
   const spanDays=periods?(Date.parse(periods.history.end)-Date.parse(periods.history.start))/86400000+1:0;
   const dqCurrentP=periods?q('current',periods.current):Promise.resolve(null);
   const dqPreviousP=periods?q('previous',periods.previous):Promise.resolve(null);
@@ -1507,7 +1513,7 @@ export async function commerceStrategicViewV1(env,{platform,days,parallel}={},de
   const dqHistoryP=periods&&spanDays<=STRATEGIC_MAX_HISTORY_DAYS?q('history',periods.history):Promise.resolve(null);
   const monthlyP=part('monthly',()=>d.monthly(env,{platform}));
   const shopeePerfP=platform==='SHOPEE'?part('performance',()=>d.shopeePerf(env)):Promise.resolve(null);
-  const mlPerfP=platform!=='SHOPEE'?part('performance',()=>d.mlPerf(env)):Promise.resolve(null);
+  const mlPerfP=platform!=='SHOPEE'&&platform!=='AMAZON'?part('performance',()=>d.mlPerf(env)):Promise.resolve(null);
   // Categorias usam as próprias datas (até a última venda do ano; base = mesmo período do ano anterior): a cobertura delas entra assim que se sabe quais são.
   const categories=await categoriesP;
   const catCur=iso(categories?.cur_from)&&iso(categories?.cur_to)?{start:categories.cur_from,end:categories.cur_to}:null;

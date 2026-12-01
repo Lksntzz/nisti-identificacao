@@ -757,7 +757,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
     if(method==='GET'&&pathname===BASE_PATH+'/strategic-view'){
       const platform=String(query(url,'platform')||'').toUpperCase();
       const days=Number(query(url,'days')||7);
-      if(!['SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)||![7,30,60,90].includes(days))
+      if(!['SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform)||![7,30,60,90].includes(days))
         return json({error:'Filtro da Visão estratégica inválido.'},400);
       return abcJsonResponse(await commerceStrategicViewV1(env,{platform,days}),'strategic','ga_strategic'); // GA-P02: métricas + volume; no-store
     }
@@ -809,7 +809,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
     }
     if(method==='GET'&&pathname===BASE_PATH+'/data-quality'){
       const platform=String(query(url,'platform')||'').toUpperCase();
-      if(!['SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform))
+      if(!['SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform))
         return json({error:'Plataforma da qualidade dos dados inválida.'},400);
       const start=String(query(url,'start')||'');
       const end=String(query(url,'end')||'');

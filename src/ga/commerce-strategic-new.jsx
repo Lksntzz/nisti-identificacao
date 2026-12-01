@@ -1,6 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
-import {STRATEGIC_PLATFORMS,STRATEGIC_DAYS} from './commerce-strategic-logic.js';
+import {STRATEGIC_PLATFORMS_ALL,STRATEGIC_DAYS} from './commerce-strategic-logic.js';
 import {scopeKey,isCurrentScope,matchesPlatform} from './commerce-platform-scope-logic.js';
 import {slowPeriodNote,headline,movers,qualitySeal,brDate} from './commerce-strategic-headline-logic.js';
 import {LineChart,BarChart} from './commerce-strategic-chart.jsx';
@@ -129,7 +129,7 @@ export default function CommerceStrategicNew(){
   return <section className="nsn-root" data-testid="nsn-root" aria-label="Visão estratégica">
     <div className="nsn-toolbar" data-testid="nsn-toolbar">
       <div className="nsn-seg" role="radiogroup" aria-label="Conta">
-        {STRATEGIC_PLATFORMS.map(p=><button key={p.id} type="button" role="radio" aria-checked={platform===p.id} className={platform===p.id?'is-active':''}
+        {STRATEGIC_PLATFORMS_ALL.map(p=><button key={p.id} type="button" role="radio" aria-checked={platform===p.id} className={platform===p.id?'is-active':''}
           style={{'--c':p.color}} onClick={()=>setPlatform(p.id)}><i/>{p.label}</button>)}
       </div>
       <div className="nsn-seg" role="radiogroup" aria-label="Período">

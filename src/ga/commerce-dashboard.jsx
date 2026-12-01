@@ -601,7 +601,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
     <br/>Full {money(ship.full_revenue)} ({shipPct(ship.full_revenue)}) · Envio próprio {money(ship.own_revenue)} ({shipPct(ship.own_revenue)})<br/><em>Shopee, {ship.months.length} {ship.months.length===1?'mês':'meses'} inteiros</em></span>:null;
   // GA-018 por conta: mesmo período que o dashboard analisa; a mesma consulta sustenta o aviso de zero vendas.
   const qPeriod=data?dashboardQualityPeriod(per,{days,month}):null;
-  const quality=usePlatformQuality({platform,period:qPeriod,ready:Boolean(data)&&!isAz});
+  const quality=usePlatformQuality({platform,period:qPeriod,ready:Boolean(data)});
   const prevTxt=per&&!all?rng(per.prevFrom,per.prevTo):'';
   const ov=overview||{};
   const lst=ov.listings||{};
@@ -680,8 +680,8 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
     </header>
     <div className="ndb-scope-row">
       <PlatformSelector value={platform} onChange={setPlatform} hints={platHints}/>
-      {isAz?<span className="ndb-qmuted">Qualidade dos dados da Amazon: ainda não disponível.</span>:<PlatformQualityStrip platform={platform} period={qPeriod} quality={quality} onOpenQuality={onOpenQuality}/>}
-      {isAz&&<p className="ndb-notice is-sem" role="note" data-notice="AMAZON_FONTE">Amazon: dados dos pedidos do Bling (sem situação do pedido, então cancelados não são retirados). O faturamento é o valor do pedido no Bling e ainda não foi conferido com a Amazon; as unidades foram (diferença de poucos %). Curva ABC mensal, cadastros por mês, frete e desempenho ainda não existem para a Amazon.</p>}
+      <PlatformQualityStrip platform={platform} period={qPeriod} quality={quality} onOpenQuality={isAz?null:onOpenQuality}/>
+      {isAz&&<p className="ndb-notice is-sem" role="note" data-notice="AMAZON_FONTE">Amazon: dados dos pedidos do Bling (sem situação do pedido, então cancelados não são retirados). O faturamento é o valor do pedido no Bling e ainda não foi conferido com a Amazon; as unidades foram (diferença de poucos %). A cobertura acima é calculada pelos dias com pedidos importados. Curva ABC mensal, cadastros por mês, frete e desempenho ainda não existem para a Amazon.</p>}
       {scopeNotice&&<p className={'ndb-notice '+(scopeNotice.kind==='ZERO'?'is-zero':'is-sem')} role="status" data-notice={scopeNotice.kind}>{scopeNotice.text}</p>}
     </div>
     {reportOpen&&<SalesReport platform={platform} days={days} onClose={()=>setReportOpen(false)}/>}

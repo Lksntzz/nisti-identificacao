@@ -73,7 +73,7 @@ test('rota: só as três contas, janelas 7/30/60/90, fora do cache de borda e se
   const i=router.indexOf("BASE_PATH+'/strategic-view'");
   assert.ok(i>0,'rota existe');
   const block=router.slice(i-40,i+700);
-  assert.ok(block.includes("['SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)")&&!/'TODAS'/.test(block));
+  assert.ok(block.includes("['SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform)")&&!/'TODAS'/.test(block));
   assert.ok(block.includes('[7,30,60,90].includes(days)'));
   assert.ok(block.includes('commerceStrategicViewV1'));
   assert.ok(!router.slice(i,i+700).includes('sales-dashboard/strategic'),'não pode ficar sob o prefixo cacheado');

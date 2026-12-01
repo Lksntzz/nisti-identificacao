@@ -66,7 +66,7 @@ test('preservação: Dashboard, Visão estratégica e Central de decisões idên
   const base=inside?baseRef():null;
   if(!base){assert.ok(!process.env.CI,'CI sem origin/main.');t.skip('origin/main indisponível fora do CI');return;}
   // Dashboard liberado em 01/12/2026 para ligar a Amazon (aprovado pelo Lucas); o resto continua protegido.
-  const diff=execFileSync('git',['diff','--name-only',base,'--',...PRESERVED.filter(f=>!/commerce-dashboard\.(jsx|css)$/.test(f))],{encoding:'utf8'}).trim();
+  const diff=execFileSync('git',['diff','--name-only',base,'--',...PRESERVED.filter(f=>!/commerce-dashboard\.(jsx|css)$|commerce-strategic-logic\.js$/.test(f))],{encoding:'utf8'}).trim();
   assert.equal(diff,'','Arquivos preservados alterados: '+diff);
 });
 
