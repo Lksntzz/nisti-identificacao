@@ -112,6 +112,7 @@ import {
 } from './commerce-supabase-store.js';
 import { commerceAbcEvolutionV1, commerceAbcHistoryV1 } from './commerce-abc-store.js';
 import { parseAbcHistoryRequest, MAX_BODY_CHARS, abcJsonResponse } from './commerce-abc-http.js';
+import { commerceAmazonSalesDashboard, commerceAmazonImportStart, commerceAmazonImportLines, commerceAmazonImportFinish } from './commerce-amazon-store.js';
 
 const BASE_PATH = '/api/admin/commerce';
 const MONTH_RE=/^20[0-9]{2}-(0[1-9]|1[0-2])$/;
@@ -786,6 +787,25 @@ async function handleCommerceAdminRequestUncached(request, env) {
       const parsed=parseAbcHistoryRequest(url,body);
       if(parsed.error)return json({error:parsed.error},400);
       return abcJsonResponse(await commerceAbcHistoryV1(env,parsed.value),'history');
+    }
+    // Vendas da Amazon (pedidos do Bling). Tabela própria; não altera nenhuma tela de vendas das outras plataformas.
+    if(method==='GET'&&pathname===BASE_PATH+'/amazon/sales')return json(await commerceAmazonSalesDashboard(env));
+    if(method==='POST'&&pathname===BASE_PATH+'/amazon/sales/imports'){
+      const body=await bodyJson(request);
+      const filename=String(body?.filename||'').trim().slice(0,200);
+      if(!filename)return json({error:'filename é obrigatório.'},400);
+      return json({import_id:await commerceAmazonImportStart(env,{filename,createdBy:operatorName(request)})},201);
+    }
+    const amazonImportMatch=pathname.match(/^\/api\/admin\/commerce\/amazon\/sales\/imports\/(\d+)\/(lines|finish)$/);
+    if(method==='POST'&&amazonImportMatch){
+      const importId=positiveId(amazonImportMatch[1]);
+      if(!importId)return json({error:'import_id inválido.'},400);
+      if(amazonImportMatch[2]==='finish')return json(await commerceAmazonImportFinish(env,importId));
+      const body=await bodyJson(request);
+      const lines=body?.lines;
+      const okLine=l=>l&&typeof l.o==='string'&&typeof l.s==='string'&&typeof l.d==='string'&&Number.isInteger(l.u)&&typeof l.r==='number';
+      if(!Array.isArray(lines)||lines.length<1||lines.length>1000||!lines.every(okLine))return json({error:'lines deve conter entre 1 e 1000 linhas válidas.'},400);
+      return json(await commerceAmazonImportLines(env,importId,lines));
     }
     if(method==='GET'&&pathname===BASE_PATH+'/data-quality'){
       const platform=String(query(url,'platform')||'').toUpperCase();
