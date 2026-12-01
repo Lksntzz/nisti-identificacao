@@ -803,7 +803,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
       if(amazonImportMatch[2]==='finish')return json(await commerceAmazonImportFinish(env,importId));
       const body=await bodyJson(request);
       const lines=body?.lines;
-      const okLine=l=>l&&typeof l.o==='string'&&typeof l.s==='string'&&typeof l.d==='string'&&Number.isInteger(l.u)&&typeof l.r==='number';
+      const okLine=l=>l&&typeof l.o==='string'&&typeof l.s==='string'&&typeof l.d==='string'&&Number.isInteger(l.u)&&l.u>=0&&typeof l.r==='number';
       if(!Array.isArray(lines)||lines.length<1||lines.length>1000||!lines.every(okLine))return json({error:'lines deve conter entre 1 e 1000 linhas válidas.'},400);
       return json(await commerceAmazonImportLines(env,importId,lines));
     }

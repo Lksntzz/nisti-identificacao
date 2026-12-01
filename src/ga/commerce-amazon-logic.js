@@ -1,5 +1,5 @@
-// Vendas da Amazon (fonte: pedidos do Bling). Regras puras, sem tela e sem rede.
-// 1) Leitura do CSV do Bling no navegador (só data, SKU, quantidade, valor e número do pedido sobem; CPF, endereço e e-mail ficam no computador).
+// Vendas da Amazon (fonte: relatório de pedidos da própria Amazon). Regras puras, sem tela e sem rede.
+// 1) Leitura do relatório no navegador (só data, SKU, quantidade, valor e número do pedido sobem; CPF, endereço e CEP ficam no computador).
 // 2) Cálculos da tela: comparação com o mesmo período do ano anterior e situação de cada produto.
 
 export const AMAZON_CHUNK=500;
@@ -27,53 +27,56 @@ export function parseCsv(text,sep=';'){
   return rows;
 }
 
-const COLS={order:['numero pedido','numero do pedido','pedido'],date:['data','data do pedido'],sku:['sku','codigo (sku)','codigo'],qty:['quantidade','qtd'],total:['valor total']};
-function findCols(header){
-  const h=header.map(norm);const out={};const missing=[];
-  for(const [k,names] of Object.entries(COLS)){
-    const i=h.findIndex(x=>names.includes(x));
-    if(i<0)missing.push(k);else out[k]=i;
-  }
-  return {cols:out,missing};
-}
-const COL_LABEL={order:'Número pedido',date:'Data',sku:'SKU',qty:'Quantidade',total:'Valor Total'};
-const num=s=>{const t=clean(s).replace(/\./g,'').replace(',','.');return t===''?NaN:Number(t);};
-function isoDate(s){
-  const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(clean(s));
-  if(!m)return null;
-  const d=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]));
-  if(d.getUTCFullYear()!==+m[3]||d.getUTCMonth()!==+m[2]-1||d.getUTCDate()!==+m[1])return null;
-  return `${m[3]}-${m[2]}-${m[1]}`;
-}
+// Relatório "Todos os pedidos" da Amazon (Seller Central): texto separado por TAB, uma linha por item, SEM aspas.
+// Só estes campos sobem: pedido, data (convertida para o dia de São Paulo), SKU, unidades e valor do produto. CPF, endereço e CEP ficam no computador.
+const HEAD={order:'amazon-order-id',date:'purchase-date',status:'item-status',sku:'sku',qty:'quantity',price:'item-price',discount:'item-promotion-discount',currency:'currency'};
+const REQUIRED=['order','date','status','sku','qty','price'];
+const COL_LABEL={order:'amazon-order-id',date:'purchase-date',status:'item-status',sku:'sku',qty:'quantity',price:'item-price'};
+const money=s=>{const t=clean(s);if(t==='')return 0;const v=Number(t.replace(',','.'));return Number.isFinite(v)?v:NaN;};
+const spDay=s=>{
+  const t=clean(s);if(!/^\d{4}-\d{2}-\d{2}T/.test(t))return null;
+  const d=new Date(t);if(Number.isNaN(d.getTime()))return null;
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+};
 
-// Devolve {lines,summary,errors}. Qualquer linha inválida entra em errors e o envio deve ser bloqueado (nunca se estima).
-// Uma linha por (pedido, SKU): linhas repetidas do mesmo pedido e SKU são somadas.
-export function parseBlingSales(text){
-  const rows=parseCsv(text);
-  if(rows.length<2)return {lines:[],summary:null,errors:['Arquivo vazio ou sem linhas de venda.']};
-  const {cols,missing}=findCols(rows[0]);
-  if(missing.length)return {lines:[],summary:null,errors:['Faltam colunas no arquivo do Bling: '+missing.map(k=>COL_LABEL[k]).join(', ')+'.']};
-  const errors=[];const map=new Map();let skipped=0;
-  for(let n=1;n<rows.length;n++){
-    const r=rows[n];
-    const order=clean(r[cols.order]);
-    if(!order&&!clean(r[cols.date])&&!clean(r[cols.qty])){skipped++;continue;}
-    const d=isoDate(r[cols.date]);const q=num(r[cols.qty]);const v=num(r[cols.total]);
-    const why=!order?'sem número de pedido':!d?'data inválida':!(q>0)||!Number.isInteger(q)||q>10000?'quantidade inválida':!(v>=0)||v>1000000?'valor inválido':order.length>40?'número de pedido longo demais':clean(r[cols.sku]).length>80?'SKU longo demais':null;
+// Devolve {lines,summary,errors}. Linha com problema bloqueia o envio (nunca se estima).
+// Uma linha por (pedido, SKU): repetidas são somadas. Item cancelado (quantidade 0) vira linha com u=0: remove o que já foi gravado antes (pedido que estava pendente e depois cancelou).
+export function parseAmazonOrders(text){
+  const lines0=String(text??'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(l=>l.trim()!=='');
+  if(lines0.length<2)return {lines:[],summary:null,errors:['Arquivo vazio ou sem linhas de pedido.']};
+  const header=lines0[0].split('\t').map(h=>clean(h).toLowerCase());
+  const cols={};const missing=[];
+  for(const [k,name] of Object.entries(HEAD)){const idx=header.indexOf(name);if(idx>=0)cols[k]=idx;else if(REQUIRED.includes(k))missing.push(COL_LABEL[k]);}
+  if(missing.length)return {lines:[],summary:null,errors:['Este não parece o relatório "Todos os pedidos" da Amazon (separado por tabulação). Faltam colunas: '+missing.join(', ')+'.']};
+  const errors=[];const map=new Map();let cancelledLines=0;
+  for(let n=1;n<lines0.length;n++){
+    const r=lines0[n].split('\t');
+    const order=clean(r[cols.order]);const d=spDay(r[cols.date]);
+    const status=clean(r[cols.status]).toLowerCase();const q=clean(r[cols.qty])===''?0:Number(clean(r[cols.qty]));
+    const price=money(r[cols.price]);const disc=cols.discount==null?0:money(r[cols.discount]);
+    const cur=cols.currency==null?'':clean(r[cols.currency]).toUpperCase();
+    const v=Math.round((price-(Math.abs(disc)||0))*100)/100;
+    const why=!order?'sem número de pedido':order.length>40?'número de pedido longo demais':!d?'data inválida':!Number.isInteger(q)||q<0||q>10000?'quantidade inválida'
+      :!Number.isFinite(price)||!Number.isFinite(disc)||!(v>=0)||v>1000000?'valor inválido':cur&&cur!=='BRL'?'moeda diferente de BRL ('+cur+')':null;
     if(why){if(errors.length<5)errors.push(`Linha ${n+1}: ${why}.`);else if(errors.length===5)errors.push('Há mais linhas com problema.');continue;}
+    const cancelled=status==='cancelled'||q===0;
+    if(cancelled)cancelledLines++;
     const sku=clean(r[cols.sku]);
     const key=order+'\u0000'+sku;
-    const cur=map.get(key);
-    if(cur){cur.u+=q;cur.r=Math.round((cur.r+v)*100)/100;}
-    else map.set(key,{o:order,s:sku,d,u:q,r:Math.round(v*100)/100});
+    const add=cancelled?0:q,addV=cancelled?0:v;
+    const c=map.get(key);
+    if(c){c.u+=add;c.r=Math.round((c.r+addV)*100)/100;if(d<c.d)c.d=d;}
+    else map.set(key,{o:order,s:sku,d,u:add,r:Math.round(addV*100)/100});
   }
-  const lines=[...map.values()];
   if(errors.length)return {lines:[],summary:null,errors};
-  const dates=lines.map(l=>l.d).sort();
+  const all=[...map.values()];
+  const lines=all;
+  const kept=all.filter(l=>l.u>0);
+  const dates=kept.map(l=>l.d).sort();
   return {lines,errors:[],summary:{
-    lines:lines.length,units:lines.reduce((s,l)=>s+l.u,0),orders:new Set(lines.map(l=>l.o)).size,
+    lines:kept.length,units:kept.reduce((s,l)=>s+l.u,0),orders:new Set(kept.map(l=>l.o)).size,
     first:dates[0]||null,last:dates[dates.length-1]||null,
-    withoutSku:lines.filter(l=>!l.s).reduce((s,l)=>s+l.u,0),skipped
+    withoutSku:kept.filter(l=>!l.s).reduce((s,l)=>s+l.u,0),cancelled:all.filter(l=>l.u===0).length,cancelledLines
   }};
 }
 
