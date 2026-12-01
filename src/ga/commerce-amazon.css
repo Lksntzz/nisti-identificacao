@@ -46,3 +46,5 @@ html.ga-dark .amz-root{--bg:#1a1a1a;--bg2:#202020;--bd:#2a323f;--tx:#d6deec;--mu
 .amz-file.is-ok span{display:block;color:var(--mu)}
 .amz-msg.is-ok{color:var(--up)!important;font-weight:700}.amz-msg.is-bad{color:var(--down)!important;font-weight:700}
 @media (max-width:760px){.amz-cards{grid-template-columns:1fr}.amz-tools input[type=search]{min-width:0;width:100%}}
+
+.amz-import.is-embedded .amz-import-body{padding-top:16px}

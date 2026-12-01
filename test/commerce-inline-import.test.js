@@ -45,7 +45,8 @@ test('sales formats are not falsely advertised as supported; account distinction
     assert.ok(importView.includes(code),code);
   }
   assert.match(importView,/PENDING_SALES_PLATFORMS/);
-  assert.match(importView,/AMAZON', 'Amazon — aguardando modelo de relatório/);
+  assert.match(importView,/\['AMAZON', 'Amazon \(pedidos do Bling\)'\]/);
+  assert.doesNotMatch(importView,/Amazon — aguardando modelo de relatório/);
   assert.match(importView,/TIKTOK', 'TikTok Shop — aguardando modelo de relatório/);
   assert.match(importView,/key=\{value\} value=\{value\} disabled/);
   assert.match(importView,/O arquivo de produtos será validado pelo leitor do catálogo/);
