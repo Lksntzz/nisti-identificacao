@@ -7,7 +7,7 @@
 //  2) commerceAbcHistoryV1: histórico mensal e individual, pedido pela tela só quando precisa.
 // As duas leem a versão dos dados (commerce_data_version_v1) no começo e no fim; se mudar no meio (importação), nada é entregue misturado.
 import { commerceRpc as supabaseRpc } from './commerce-rpc.js';
-import { commerceDataQuality, commerceSalesDailySource, commerceShopeeSalesLinkSplit, commerceDataVersion, findLastCompleteDay, saoPauloToday } from './commerce-supabase-store.js';
+import { commerceCoverage, commerceSalesDailySource, commerceShopeeSalesLinkSplit, commerceDataVersion, findLastCompleteDay, saoPauloToday } from './commerce-supabase-store.js';
 import { coverageProven } from './commerce-platform-scope-logic.js';
 import { isAbcPlatform, isAbcMode, planPeriods, buildAbcEvolution, buildAbcHistory, historyMonthsOf, sumDailyRange, displayedSkus, attachNames, HISTORY_MONTHS, LIST_LIMIT } from './commerce-abc-logic.js';
 import { makeLimiter, MAX_PARALLEL_DB } from './commerce-concurrency.js';
@@ -32,7 +32,7 @@ const monthShift=(day,n)=>{const [y,m]=day.slice(0,7).split('-').map(Number);con
 const ISO_DAY=/^\d{4}-\d{2}-\d{2}$/;
 const validDay=v=>{if(typeof v!=='string'||!ISO_DAY.test(v))return false;const t=Date.parse(v+'T00:00:00Z');return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===v;};
 const validMonth=m=>m==null||/^\d{4}-(0[1-9]|1[0-2])$/.test(m);
-const realDeps=()=>({units:commerceAbcUnits,names:commerceAbcNames,quality:commerceDataQuality,split:commerceShopeeSalesLinkSplit,source:commerceSalesDailySource,version:commerceDataVersion,today:saoPauloToday});
+const realDeps=()=>({units:commerceAbcUnits,names:commerceAbcNames,quality:commerceCoverage,split:commerceShopeeSalesLinkSplit,source:commerceSalesDailySource,version:commerceDataVersion,today:saoPauloToday});
 
 // Uma operação = um medidor + um limitador. Toda consulta ao banco passa por aqui: é contada e nunca passa de MAX_PARALLEL_DB ao mesmo tempo.
 function operation(d){
