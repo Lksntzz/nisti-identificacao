@@ -44,9 +44,11 @@ test('Dashboard da Amazon: migração aceita AMAZON sem mudar as outras platafor
   assert.match(s,/''AMAZON''\)'/);
   assert.match(s,/else ''\{\}''::jsonb/);
 });
-test('tela: Consolidado esconde a Amazon e a Amazon não chama consultas sem suporte',()=>{
+test('tela: Consolidado inclui a Amazon e a Amazon não chama consultas sem suporte',()=>{
   const c=read('src/ga/commerce-dashboard-charts.jsx'),d=read('src/ga/commerce-dashboard.jsx');
-  assert.match(c,/platform==='TODAS'\?code!=='AMAZON'/);
+  assert.match(c,/platform==='TODAS'\|\|platform===code/);
+  assert.doesNotMatch(c,/code!=='AMAZON'/);
+  assert.match(d,/data-notice="CONSOLIDADO_AMAZON"/);
   assert.match(d,/const isAz=platform==='AMAZON'/);
   assert.doesNotMatch(d,/!showCreated\|\|isAz/);
   assert.match(d,/if\(tab!=='best'\|\|!showCreated\)return;/);
