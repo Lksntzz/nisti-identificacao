@@ -47,6 +47,7 @@ import {
   commerceMlPerformanceLatest,
   commerceImportAmazonPerformance,
   commerceAmazonPerformanceLatest,
+  commerceAmazonPerformanceSuggestPeriod,
   commerceShopeePerformanceLatest,
   commerceListingPerformanceDiagnosis,
   commerceSalesImportHistory,
@@ -564,6 +565,11 @@ async function handleCommerceAdminRequestUncached(request, env) {
       if(!input||!Array.isArray(input.rows)||input.rows.length<1||input.rows.length>5000)
         return json({error:'Relatório de desempenho inválido.'},400);
       return json(await commerceImportMlPerformance(env,input));
+    }
+    if(method==='POST'&&pathname===BASE_PATH+'/amazon/performance/suggest-period'){
+      if(Number(request.headers.get('content-length')||0)>2000)
+        return json({error:'Pedido grande demais.'},413);
+      return json(await commerceAmazonPerformanceSuggestPeriod(env,await bodyJson(request)||{}));
     }
     if(method==='POST'&&pathname===BASE_PATH+'/amazon/performance/reports'){
       if(Number(request.headers.get('content-length')||0)>2500000)

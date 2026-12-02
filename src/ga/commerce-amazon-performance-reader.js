@@ -52,7 +52,7 @@ export function validateAmazonPeriod(start,end,today=new Date().toISOString().sl
 }
 
 export function parseAmazonPerformanceSheets(sheets,filename,period){
-  const {start,end,days}=validateAmazonPeriod(period?.start,period?.end,period?.today);
+  const per=period?validateAmazonPeriod(period.start,period.end,period.today):null; // sem período: só leitura, as datas vêm depois
   if(!Array.isArray(sheets)||!sheets.length)throw Error('Planilha vazia.');
   const grid=Array.isArray(sheets[0]?.data)?sheets[0].data:[];
   const head=grid.findIndex(row=>Array.isArray(row)&&REQUIRED.every(c=>row.map(str).includes(c)));
@@ -80,7 +80,7 @@ export function parseAmazonPerformanceSheets(sheets,filename,period){
   if(!rows.length)throw Error('Nenhum produto encontrado no relatório.');
   const sum=key=>rows.reduce((a,r)=>a+(r[key]||0),0);
   if(sum('sessions')===0)throw Error('Este arquivo não tem nenhuma sessão. '+WRONG_BLOCK);
-  return {report:{filename:String(filename).slice(0,220),start,end},days,rows,
+  return {report:{filename:String(filename).slice(0,220),...(per?{start:per.start,end:per.end}:{})},days:per?per.days:null,rows,
     totals:{rows:rows.length,sessions:sum('sessions'),units:sum('units'),revenue:Math.round(sum('revenue')*100)/100}};
 }
 
