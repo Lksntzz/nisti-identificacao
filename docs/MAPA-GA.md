@@ -649,3 +649,8 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - Selo "Muita visita, pouca compra": visitas ≥ 100 (escala com os dias do relatório) e conversão < metade da conversão da loja (soma de pedidos ÷ soma de visitas do relatório). Dado ausente nunca vira zero; sem relatório a célula fica "—".
 - Limite conhecido: não há filtro por esse selo, porque a lista pagina no servidor (um filtro no navegador só valeria para a página aberta). Filtro de verdade exige mexer na função SQL da lista.
 - A tela "Diagnóstico Shopee" criada no PR #977 foi removida (PR #978): o pedido era complementar dados nas telas existentes.
+
+## GA — Colunas opcionais Impressões, CTR e Pedidos (Desempenho › Curva ABC; 02/12/2026; só interface)
+- `commerce-dashboard.jsx` (`OPT_COLS`): o seletor **+ Colunas** da tabela da aba "Curva ABC" (visão Desempenho da Lista de anúncios) ganhou **Impressões**, **CTR** (cliques ÷ impressões, recalculado por anúncio) e **Pedidos**, ao lado de Criado em, Visitas e Conversão. Fonte: relatório de desempenho Shopee mais recente (`/shopee/performance/latest`, campos que já existiam). ML e Amazon mostram "—" (os relatórios deles não trazem impressões nem cliques). A escolha das colunas fica salva no navegador (`ndb-best-cols`).
+- Não foi possível incluir carrinho→pedido nem ticket: a função `commerce_shopee_performance_latest_v1` não devolve carrinho nem faturamento por anúncio (exigiria migração).
+- A coluna "Funil Shopee" da aba **Anúncios** (seção anterior) continua; as duas telas leem a mesma fonte.
