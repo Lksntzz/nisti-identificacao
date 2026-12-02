@@ -1,4 +1,4 @@
-import { cachedRead, isCacheableReadPath } from './commerce-read-cache.js';
+import { cachedRead, isCacheableReadPath, isCacheableViewPath, isHealthyViewBody } from './commerce-read-cache.js';
 import { SupabaseReadError } from '../core/supabase-read-store.js';
 import { hashOrderRefs, orderKeySecret, OrderKeySecretError, ORDER_REF_MAX_BATCH } from './commerce-order-keys.js';
 import {
@@ -248,6 +248,11 @@ export async function handleCommerceAdminRequest(request, env) {
   const url = new URL(request.url);
   if (isCacheableReadPath(request.method, url.pathname, BASE_PATH)) {
     return cachedRead(request, () => handleCommerceAdminRequestUncached(request, env));
+  }
+  // Visão estratégica, Central de decisões e Evolução ABC: mesmo cache de 5 min (zerado por qualquer gravação, ?fresh=1 ignora),
+  // mas só guarda resposta completa (sem falha parcial nem parte indisponível).
+  if (isCacheableViewPath(request.method, url.pathname, BASE_PATH)) {
+    return cachedRead(request, () => handleCommerceAdminRequestUncached(request, env), { shouldStore: isHealthyViewBody });
   }
   return handleCommerceAdminRequestUncached(request, env);
 }
@@ -753,7 +758,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
         return json({error:'Filtro do dashboard inválido.'},400);
       return json(await commerceSalesDashboardV1(env,{platform,days,month}));
     }
-    // GA-013 — Visão estratégica por conta (somente leitura). Fora de /sales-dashboard/: nunca entra no cache de borda.
+    // GA-013 — Visão estratégica por conta (somente leitura). Cache de borda de 5 min só para resposta completa (isCacheableViewPath).
     if(method==='GET'&&pathname===BASE_PATH+'/strategic-view'){
       const platform=String(query(url,'platform')||'').toUpperCase();
       const days=Number(query(url,'days')||7);
@@ -761,7 +766,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
         return json({error:'Filtro da Visão estratégica inválido.'},400);
       return abcJsonResponse(await commerceStrategicViewV1(env,{platform,days}),'strategic','ga_strategic'); // GA-P02: métricas + volume; no-store
     }
-    // GA-014 — Central de decisões comerciais (somente leitura; só GET). Fora de /sales-dashboard/: nunca entra no cache de borda.
+    // GA-014 — Central de decisões comerciais (somente leitura; só GET). Cache de borda de 5 min só para resposta completa (isCacheableViewPath).
     if(method==='GET'&&pathname===BASE_PATH+'/decision-center'){
       const platform=String(query(url,'platform')||'').toUpperCase();
       const days=Number(query(url,'days')||7);
@@ -769,7 +774,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
         return json({error:'Filtro da Central de decisões inválido.'},400);
       return json(await commerceDecisionCenterV1(env,{platform,days}));
     }
-    // GA-015 — Evolução da Curva ABC por produto (somente leitura, só unidades). Fora de /sales-dashboard/: nunca entra no cache de borda.
+    // GA-015 — Evolução da Curva ABC por produto (somente leitura, só unidades). Cache de borda de 5 min só para resposta completa (isCacheableViewPath).
     if(method==='GET'&&pathname===BASE_PATH+'/abc-evolution'){
       const platform=String(query(url,'platform')||'').toUpperCase();
       const mode=String(query(url,'mode')||'7d');

@@ -41,7 +41,7 @@ test('GA-P01 rota do histórico: POST só de leitura, corpo limitado, sem grava�
   assert.equal(router.split("/abc-evolution/history'").length-1,1);
   const edge=read('src/edge-router.js');
   assert.match(edge,/abc-evolution\\\/history\$\/\.test\(new URL\(request\.url\)\.pathname\)\) await bumpReadCacheGeneration/);
-  assert.doesNotMatch(read('src/ga/commerce-read-cache.js').replace(/\/\/.*$/gm,''),/abc-evolution/,'nenhuma rota da Evolução ABC entra no cache de borda');
+  assert.doesNotMatch(read('src/ga/commerce-read-cache.js').replace(/\/\/.*$/gm,''),/abc-evolution\/history/,'o histórico (POST) nunca entra no cache de borda; só o GET dos indicadores, e só resposta completa');
 });
 test('menu: Evolução ABC fica depois da Central de decisões e o Dashboard não a importa',()=>{
   assert.ok(app.indexOf("id: 'abcEvolution'")>app.indexOf("id: 'decisions'")&&app.includes("activeView === 'abcEvolution' && <CommerceAbcEvolution />"));
