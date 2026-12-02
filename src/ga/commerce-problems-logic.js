@@ -1,7 +1,7 @@
 // Regras puras do GA "Anúncios com problema": texto automático e aviso de campanha. Sem rede e sem React.
 export const GROUPS=[['PAROU','Parou'],['QUEDA','Em queda'],['PIOR','Pior performance'],['NUNCA','Nunca vendeu']];
 export const PROBLEM_PCT=-15;
-export const PLATFORM_LABEL={SHOPEE:'Shopee',ML_ANTIGO:'ML Antigo',ML_NOVO:'ML Novo'};
+export const PLATFORM_LABEL={SHOPEE:'Shopee',ML_ANTIGO:'ML Antigo',ML_NOVO:'ML Novo',AMAZON:'Amazon'};
 
 const money=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 

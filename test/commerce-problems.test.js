@@ -97,7 +97,7 @@ test('painel: avisos de campanha, relatório velho (30+ dias), Pior performance 
 test('painel: motivo só na Shopee, detalhe recolhido e diagnóstico por anúncio pela rota existente',()=>{
   assert.match(panel,/\/api\/admin\/commerce\/listings\/manager\/performance-diagnosis\?ids=/);
   assert.match(panel,/aria-expanded=\{open\}/);assert.match(panel,/\{open&&/);
-  assert.match(panel,/sem relatório de desempenho do ML/);
+  assert.match(panel,/Motivo indisponível no ML e na Amazon: sem relatório de desempenho deles/);
 });
 test('menu: abaixo de Categorias, "Anúncios com problema" e painel novo renderizado',()=>{
   assert.match(app,/\{ id: 'categories', label: 'Vendas por categoria', icon: 'tag' \},\s*\{ id: 'why', label: 'Anúncios com problema', icon: 'alert', view: 'why' \}/);

@@ -706,7 +706,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
     if(method==='GET'&&pathname===BASE_PATH+'/sales-dashboard/report-no-sales'){
       const platform=String(query(url,'platform')||'TODAS').toUpperCase();
       const days=Number(query(url,'days')||90);
-      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)||![7,30,60,90].includes(days))
+      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform)||![7,30,60,90].includes(days))
         return json({error:'Filtro do relatório inválido. Escolha 7, 30, 60 ou 90 dias.'},400);
       return json(await commerceSalesReportNoSalesV1(env,{platform,days}));
     }

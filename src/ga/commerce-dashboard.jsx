@@ -464,7 +464,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
   const isAz=platform==='AMAZON';
   const abcP=platform==='TODAS'?abcPlat:platform;
   const all=days===0&&!month;
-  const problemDays=[30,60,90].includes(days)&&!month&&!isAz?days:null;
+  const problemDays=[30,60,90].includes(days)&&!month?days:null;
   const [problemsE,setProblemsE]=useState(null);const [problemsError,setProblemsError]=useState(false);
   const problems=problemDays&&isCurrentScope(problemsE,'p'+problemDays)?problemsE.data:null;
   useEffect(()=>{
@@ -675,13 +675,13 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
         {filters}
         <small>{updated?'Última importação: '+when(updated):hasData?'Dados até '+fmtDayFull(data.last_day):''}</small>
         <button type="button" className="ndb-help-btn" onClick={()=>setHelpOpen(true)}>Definições e dados</button>
-        {mode==='overview'&&!isAz&&<button type="button" className="ndb-help-btn" onClick={()=>setReportOpen(true)}>Relatório de anúncios sem vendas</button>}
+        {mode==='overview'&&<button type="button" className="ndb-help-btn" onClick={()=>setReportOpen(true)}>Relatório de anúncios sem vendas</button>}
       </div>
     </header>
     <div className="ndb-scope-row">
       <PlatformSelector value={platform} onChange={setPlatform} hints={platHints}/>
       <PlatformQualityStrip platform={platform} period={qPeriod} quality={quality} onOpenQuality={isAz?null:onOpenQuality}/>
-      {isAz&&<p className="ndb-notice is-sem" role="note" data-notice="AMAZON_FONTE">Amazon: dados do relatório de pedidos da própria Amazon (cancelados ficam de fora; pedidos ainda não enviados contam). O faturamento é o preço dos itens, sem frete. A cobertura acima é calculada pelos dias com pedidos importados. Curva ABC mensal, cadastros por mês, frete e desempenho ainda não existem para a Amazon.</p>}
+      {isAz&&<p className="ndb-notice is-sem" role="note" data-notice="AMAZON_FONTE">Amazon: dados do relatório de pedidos da própria Amazon (cancelados ficam de fora; pedidos ainda não enviados contam). O faturamento é o preço dos itens, sem frete. A cobertura acima é calculada pelos dias com pedidos importados. Cadastros por mês, frete e desempenho (visitas e conversão) ainda não existem para a Amazon.</p>}
       {platform==='TODAS'&&<p className="ndb-notice is-sem" role="note" data-notice="CONSOLIDADO_AMAZON">Consolidado inclui a Amazon (pedidos da própria Amazon, sem frete). A Amazon só tem vendas desde o primeiro relatório importado: em comparações com períodos anteriores a ele, a Amazon aparece sem histórico, não como crescimento.</p>}
       {scopeNotice&&<p className={'ndb-notice '+(scopeNotice.kind==='ZERO'?'is-zero':'is-sem')} role="status" data-notice={scopeNotice.kind}>{scopeNotice.text}</p>}
     </div>
