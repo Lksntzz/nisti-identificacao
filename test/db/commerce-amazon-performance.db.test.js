@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { startServer, stopServer, newDb } from './harness.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const MIGRATION = fs.readFileSync(path.join(here, '../../supabase/migrations/20261202190000_commerce_amazon_performance_v1.sql'), 'utf8');
+const MIGRATION = fs.readFileSync(path.join(here, '../../supabase/migrations/20261202190000_commerce_amazon_performance_v1.sql'), 'utf8')
+  + fs.readFileSync(path.join(here, '../../supabase/migrations/20261202200000_commerce_amazon_performance_suggest_period_v1.sql'), 'utf8');
 
 before(async () => { await startServer(); });
 after(async () => { await stopServer(); });
@@ -139,4 +140,30 @@ withDb('leitura: o relatório de período mais recente é o padrão e dá para e
 withDb('sem nenhum relatório a leitura devolve estrutura vazia', async (db) => {
   const l = await latest(db);
   assert.deepEqual(l.reports, []); assert.deepEqual(l.items, {}); assert.deepEqual(l.pending, []);
+});
+
+const suggest = (db, units, revenue, exported) => db.one(`select public.commerce_amazon_performance_suggest_period_v1($1::bigint,$2::numeric,$3::date) r`, [units, revenue, exported]).then((x) => x.r);
+async function daily(db, from, to, units = 10) {
+  await listing(db, 'B000000009', 'Agenda Azul');
+  await db.q(`insert into fx_sales(platform_code,sale_date,external_listing_id,units,product_revenue)
+    select 'AMAZON',g::date,'B000000009',$3::int+(extract(doy from g)::int*7%13),($3::int+(extract(doy from g)::int*7%13))*40 from generate_series($1::date,$2::date,interval '1 day') g`, [from, to, units]);
+}
+
+withDb('sugere o período do ano e o de um mês pelas vendas do GA; sem vendas ou entrada ruim devolve nulo', async (db) => {
+  await daily(db, '2026-01-01', '2026-12-01');
+  const tot = (a, b) => db.one(`select sum(units)::bigint u, sum(product_revenue) r from fx_sales where sale_date between $1 and $2`, [a, b]);
+  const y = await tot('2026-01-01', '2026-11-29'), n = await tot('2026-11-01', '2026-11-29');
+  const year = await suggest(db, y.u, y.r, '2026-12-02');
+  assert.equal(year.start, '2026-01-01'); assert.equal(year.end, '2026-11-29');
+  assert.equal(year.confident, true);
+  const nov = await suggest(db, n.u, n.r, '2026-12-02');
+  assert.deepEqual([nov.start, nov.end], ['2026-11-01', '2026-11-29']);
+  const off = await suggest(db, n.u, 5000, '2026-12-02');
+  assert.equal(off.confident, false, 'receita muito diferente não é confiável');
+  assert.equal(await suggest(db, 0, 10, '2026-12-02'), null);
+  assert.equal(await suggest(db, 100, 10, '2019-01-01'), null);
+});
+
+withDb('sem vendas da Amazon no GA, não há o que sugerir', async (db) => {
+  assert.equal(await suggest(db, 100, 4000, '2026-12-02'), null);
 });

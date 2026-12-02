@@ -221,6 +221,13 @@ export async function commerceImportAmazonPerformance(env,input={}) {
     p_report:report,p_rows:rows
   },{timeoutMs:30000});
 }
+export async function commerceAmazonPerformanceSuggestPeriod(env,{units,revenue,exported}={}) {
+  const u=Number(units),r=Number(revenue);
+  if(!Number.isInteger(u)||u<1||!Number.isFinite(r)||r<0||!/^20\d\d-\d\d-\d\d$/.test(String(exported||'')))
+    throw new Error('Dados inválidos para sugerir o período.');
+  const data=await supabaseRpc(env,'commerce_amazon_performance_suggest_period_v1',{p_units:u,p_revenue:r,p_exported:exported},{timeoutMs:15000});
+  return {suggestion:data&&typeof data==='object'&&!Array.isArray(data)?data:null};
+}
 export async function commerceAmazonPerformanceLatest(env,{report=null}={}) {
   const id=Number(report);
   const data=await supabaseRpc(env,'commerce_amazon_performance_latest_v1',{
