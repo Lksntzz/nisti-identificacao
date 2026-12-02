@@ -613,3 +613,8 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - **Tela:** o card "ABC" do Dashboard em "Todas as plataformas" ganha a aba Amazon.
 - **Não mudaram (já eram por plataforma e já aceitam Amazon):** `commerce_abc_units_monthly_v1`, `commerce_abc_names_v1`, `commerce_decision_units_v1`.
 - **Ainda fora (passo 3):** `commerce_sales_report_no_sales_v1` (exclui Amazon), `commerce_platform_diagnosis_v1` (exclui Amazon), problemas (`commerce-dashboard-problems.jsx`), categorias, série mês a mês.
+
+## GA — Amazon nas telas restantes (02/12/2026, passo 3)
+- SQL (`20261202170000_commerce_amazon_telas_restantes_v1.sql`): `commerce_sales_report_no_sales_v1` (rota `/sales-dashboard/report-no-sales` aceita AMAZON), `commerce_platform_diagnosis_v1`, `commerce_problem_groups_v1` (listagens com `mk.code='AMAZON'` → plataforma `AMAZON`; sem exclusão da Amazon). Sem apagar dados; migração por DO com conferência de 1 ocorrência por trecho.
+- Telas: Dashboard (botão de relatório e janela de problemas também na Amazon), `commerce-dashboard-problems.jsx` (resumo por plataforma filtra pela escolhida), `commerce-problems*.js(x)` e `commerce-sales-report-logic.js` (rótulo/ordem AMAZON).
+- Fora: cohorts (aba "Cadastros por mês"), comparação anual, categorias, desempenho, "por que parou" da Shopee, `commerce_dashboard_month_series_v1` (Amazon cai no balde "ml" em TODAS; sem consumidor na tela).

@@ -20,7 +20,7 @@ test('Consolidado continua sem Amazon nas funções ainda não ligadas',()=>{
 });
 
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-test('Dashboard da Amazon: rotas que aceitam AMAZON (inclui cohorts, só para a coluna Criado em); relatório e mês a mês não',()=>{
+test('Dashboard da Amazon: rotas que aceitam AMAZON (inclui cohorts, só para a coluna Criado em); e relatório sem vendas; só o mês a mês fica sem a Amazon',()=>{
   const r=read('src/ga/commerce-admin-router.js');
   for(const p of ["/sales-dashboard/series'","/sales-dashboard/overview'","/sales-dashboard/monthly'","/sales-dashboard')","/sales-dashboard/abc'"]){
     const k=r.indexOf('pathname===BASE_PATH+'+"'"+p.replace(/^\//,'/'));
@@ -32,10 +32,15 @@ test('Dashboard da Amazon: rotas que aceitam AMAZON (inclui cohorts, só para a 
     assert.ok(k>0,'cohorts');
     assert.match(r.slice(k,k+500),/'ML_NOVO','AMAZON'\]/,'cohorts');
   }
-  for(const p of ["/sales-dashboard/report-no-sales'","/sales-dashboard/month-series'"]){
-    const k=r.indexOf('pathname===BASE_PATH+'+"'"+p);
-    assert.ok(k>0,p);
-    assert.doesNotMatch(r.slice(k,k+500),/AMAZON/,p);
+  {
+    const k=r.indexOf("pathname===BASE_PATH+'/sales-dashboard/report-no-sales'");
+    assert.ok(k>0,'report-no-sales');
+    assert.match(r.slice(k,k+500),/'ML_NOVO','AMAZON'\]/,'report-no-sales');
+  }
+  {
+    const k=r.indexOf("pathname===BASE_PATH+'/sales-dashboard/month-series'");
+    assert.ok(k>0,'month-series');
+    assert.doesNotMatch(r.slice(k,k+500),/AMAZON/,'month-series');
   }
 });
 test('Dashboard da Amazon: migração aceita AMAZON sem mudar as outras plataformas',()=>{

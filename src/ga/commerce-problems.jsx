@@ -125,14 +125,14 @@ export default function CommerceProblems({initialFilter=null}={}){
       <div className="ndb-kpis nwy-kpis">
         {GROUPS.map(([k,label])=>hidePior&&k==='PIOR'?null:<Card key={k} icon={ICON[k]} label={label} value={num(counts[k])} foot={typeof FOOT[k]==='function'?FOOT[k](days):FOOT[k]} tone={TONE[k]} active={current===k} onClick={()=>{setGroup(k);setLimit(20);}} info={SRC}/>)}
       </div>
-      {platform!=='SHOPEE'&&current==='NUNCA'&&(counts.SEM_IDADE>0)&&<p className="nwy-note npr-note">{num(counts.SEM_IDADE)} anúncios ativos do ML sem nenhuma venda: sem data de criação não dá para saber se são candidatos a desativar.</p>}
+      {platform!=='SHOPEE'&&current==='NUNCA'&&(counts.SEM_IDADE>0)&&<p className="nwy-note npr-note">{num(counts.SEM_IDADE)} anúncios ativos do ML e da Amazon sem nenhuma venda: sem data de criação não dá para saber se são candidatos a desativar.</p>}
       {counts.EM_TESTE>0&&current==='NUNCA'&&<p className="nwy-note npr-note">Mais {num(counts.EM_TESTE)} anúncios da Shopee sem venda são recentes (menos de 90 dias ou idade desconhecida): em teste, aguardar.</p>}
       {rows.length>0&&<div className="npr-table" role="table" aria-label="Anúncios do grupo">
         <div className="npr-head" role="row"><span>Anúncio</span><span>Plataforma</span><span>{current==='PIOR'?'Conversão':current==='NUNCA'?'Vendas':'Esperado → agora'}</span><span>Perdeu</span><span>Motivo</span><span/></div>
         <ul>{rows.slice(0,limit).map(r=><ProblemCard key={r.platform+r.external_listing_id} r={r} diag={diag} store={data.store_conv_pct}/>)}</ul>
       </div>}
       {!rows.length&&<p className="ndb-empty">Nenhum anúncio neste grupo{platform==='TODAS'?'':' para esta plataforma'}.</p>}
-      {rows.some(r=>r.platform!=='SHOPEE')&&(current==='PAROU'||current==='QUEDA')&&<p className="nwy-note npr-note">Motivo indisponível no ML: sem relatório de desempenho do ML no sistema, aparece só quanto caiu.</p>}
+      {rows.some(r=>r.platform!=='SHOPEE')&&(current==='PAROU'||current==='QUEDA')&&<p className="nwy-note npr-note">Motivo indisponível no ML e na Amazon: sem relatório de desempenho deles no sistema, aparece só quanto caiu.</p>}
       {rows.length>limit&&<button type="button" className="nwy-more npr-more" onClick={()=>setLimit(l=>l+20)}>Ver mais {Math.min(20,rows.length-limit)} de {rows.length-limit} restantes</button>}
     </>}
   </section>;

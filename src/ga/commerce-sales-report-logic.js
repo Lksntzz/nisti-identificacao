@@ -1,6 +1,6 @@
 // Lógica pura do relatório de anúncios sem vendas (agrupamento por plataforma).
-export const PLATFORM_LABELS={SHOPEE:'Shopee',ML_ANTIGO:'Mercado Livre (antigo)',ML_NOVO:'Mercado Livre (novo)'};
-export const PLATFORM_ORDER=['SHOPEE','ML_ANTIGO','ML_NOVO'];
+export const PLATFORM_LABELS={SHOPEE:'Shopee',ML_ANTIGO:'Mercado Livre (antigo)',ML_NOVO:'Mercado Livre (novo)',AMAZON:'Amazon'};
+export const PLATFORM_ORDER=['SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'];
 export const SCOPE_LABELS={ANUNCIO:'ANÚNCIO TODO',VARIACAO:'VARIAÇÃO'};
 export const SITUATION_LABELS={SEM_VENDAS:'Sem vendas',PAROU:'Vendia e parou'};
 
