@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const ui = read('src/ga/commerce-ads-actions.jsx');
+const app = read('src/ga/commerce-admin-app-v2.jsx');
+
+test('tela: busca /ads-actions com 30/60/90, chips, colunas e aviso de campanha', () => {
+  assert.match(ui, /\/api\/admin\/commerce\/ads-actions\?days=/);
+  assert.match(ui, /const DAYS=\[30,60,90\]/);
+  assert.match(ui, /CHIPS\.map\(/);
+  for (const col of ['Anúncio · variação', 'Vendas (', 'vs base', 'Faturamento', 'Visitas · conversão', 'O que fazer']) assert.ok(ui.includes(col), col);
+  assert.match(ui, /windowWarning\(data\?\.window\)/);
+});
+
+test('tela: valores em reais passam por maskMoney (Ocultar valores global) e diz que visitas são do anúncio', () => {
+  assert.match(ui, /maskMoney\(/);
+  assert.match(ui, /Visitas e conversão são do anúncio/);
+});
+
+test('tela: painel lateral, agrupar por anúncio, exportar CSV e carregar mais', () => {
+  assert.match(ui, /O QUE FAZER/); assert.match(ui, /Agrupar por anúncio/); assert.match(ui, /Exportar CSV/); assert.match(ui, /Carregar mais/);
+  assert.match(ui, /O que conferir antes de mexer/);
+});
+
+test('menu: item "Anúncios: o que fazer" abre a tela nova e as telas antigas continuam', () => {
+  assert.match(app, /\{ id: 'adsActions', label: 'Anúncios: o que fazer'/);
+  assert.match(app, /activeView === 'adsActions' && <CommerceAdsActions \/>/);
+  assert.match(app, /id: 'strategic'/); assert.match(app, /id: 'catalog'/); assert.match(app, /id: 'why'/);
+});
