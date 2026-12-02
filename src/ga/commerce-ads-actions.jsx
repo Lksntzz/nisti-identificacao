@@ -1,0 +1,135 @@
+import React,{useEffect,useMemo,useState} from 'react';
+import {fetchCommercialManager} from './commerce-manager-fetch.js';
+import {listingUrl} from './commerce-dashboard.jsx';
+import {maskMoney} from './commerce-privacy.js';
+import {PLATFORM_LABEL,windowWarning} from './commerce-problems-logic.js';
+import {CHIPS,actionFor,chipCounts,filterRows,sortRows,groupByListing,summarize,toCsv} from './commerce-ads-actions-logic.js';
+import './commerce-ads-actions.css';
+
+const DAYS=[30,60,90],PAGE=50;
+const SORTS=[['lost','Dinheiro em jogo'],['units','Vendas'],['delta','Variação'],['revenue','Faturamento'],['visits','Visitas'],['conv','Conversão']];
+const num=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
+const money=v=>maskMoney(v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}));
+const pct=(v,d=0)=>v==null?'—':(v>0?'+':'')+Number(v).toLocaleString('pt-BR',{maximumFractionDigits:d})+'%';
+const dmy=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v||''));return m?m[3]+'/'+m[2]+'/'+m[1]:'—';};
+const COLOR={red:'#dc2626',amber:'#d97706',green:'#059669',gray:'#64748b'};
+
+function Spark({weekly,tone}){
+  const w=Array.isArray(weekly)?weekly.map(Number):[];
+  if(w.length<2)return <span className="naa-spark-empty">—</span>;
+  const max=Math.max(...w,1),pts=w.map((v,i)=>(i*(64/(w.length-1))).toFixed(1)+','+(20-(v/max)*18).toFixed(1)).join(' ');
+  return <svg width="64" height="22" viewBox="0 0 64 22" aria-hidden="true"><polyline points={pts} fill="none" stroke={COLOR[tone]||COLOR.gray} strokeWidth="2"/></svg>;
+}
+
+function Bars({weekly}){
+  const w=Array.isArray(weekly)?weekly.map(Number):[];
+  if(!w.length)return <p className="naa-muted">Sem vendas por semana para esta linha.</p>;
+  const max=Math.max(...w,1);
+  return <svg viewBox="0 0 260 90" width="100%" role="img" aria-label={'Vendas por semana: '+w.join(', ')}>
+    {w.map((v,i)=><rect key={i} x={i*20+2} y={80-(v/max)*76} width="15" height={Math.max(1,(v/max)*76)} rx="3" fill="#3b82f6"/>)}
+    <line x1="0" y1="80.5" x2="260" y2="80.5" stroke="#cbd5e1"/>
+  </svg>;
+}
+
+function Drawer({row,data,onClose}){
+  const a=actionFor(row,data.store_conv_pct),url=listingUrl(row.platform,row.external_listing_id);
+  const siblings=(data.rows||[]).filter(r=>r.platform===row.platform&&r.external_listing_id===row.external_listing_id);
+  const shopee=row.platform==='SHOPEE';
+  return <aside className="naa-drawer" aria-label="Detalhe do anúncio">
+    <div className="naa-drawer-head">
+      <div><small>{PLATFORM_LABEL[row.platform]||row.platform} · anúncio {row.external_listing_id}{row.variation_name?' · '+row.variation_name:''}</small>
+        <h3>{row.title}</h3>{row.sku?<small>SKU {row.sku}</small>:null}</div>
+      <div className="naa-drawer-actions">
+        {row.sku?<button type="button" onClick={()=>navigator.clipboard?.writeText(row.sku)}>Copiar SKU</button>:null}
+        {url?<a href={url} target="_blank" rel="noreferrer">Abrir no site</a>:null}
+        <button type="button" onClick={onClose} aria-label="Fechar">Fechar ✕</button>
+      </div>
+    </div>
+    <div className={'naa-todo tone-'+a.tone}><b>O QUE FAZER</b><strong>{a.label}</strong><p>{a.reason}</p></div>
+    <div className="naa-kpis">
+      <div><small>Vendas na janela</small><b>{num(row.units_cur)} un</b><span>{pct(row.delta_pct)} vs base</span></div>
+      <div><small>Faturamento</small><b>{money(row.revenue_cur)}</b><span>base: {money(row.revenue_base)}</span></div>
+      <div><small>Visitas</small><b>{num(row.visitors)}</b><span>{shopee?'do anúncio':'sem dado'}</span></div>
+      <div><small>Conversão</small><b>{row.conv_pct==null?'—':String(row.conv_pct).replace('.',',')+'%'}</b><span>loja: {data.store_conv_pct==null?'—':String(data.store_conv_pct).replace('.',',')+'%'}</span></div>
+    </div>
+    <section><h4>Vendas por semana (13 semanas)</h4><Bars weekly={row.weekly}/></section>
+    {shopee&&row.impressions!=null?<section><h4>Funil do anúncio (último relatório)</h4>
+      <p className="naa-funnel"><span>Impressões <b>{num(row.impressions)}</b></span><span>Visitas <b>{num(row.visitors)}</b></span><span>Conversão <b>{row.conv_pct==null?'—':String(row.conv_pct).replace('.',',')+'%'}</b></span></p></section>:null}
+    {siblings.length>1?<section><h4>Variações deste anúncio</h4>
+      <table className="naa-mini"><thead><tr><th>Variação</th><th>Vendas</th><th>vs base</th><th>Situação</th></tr></thead><tbody>
+        {siblings.map((s,i)=><tr key={i} className={s.variation_id===row.variation_id&&s.variation_name===row.variation_name?'is-self':''}>
+          <td>{s.variation_name||'—'}</td><td>{num(s.units_cur)}</td><td>{pct(s.delta_pct)}</td><td>{actionFor(s,data.store_conv_pct).label}</td></tr>)}
+      </tbody></table></section>:null}
+    <section><h4>O que conferir antes de mexer</h4>
+      <ol className="naa-check"><li>Preço: comparar com os concorrentes que mais vendem.</li><li>Foto principal e título: começam pela palavra que o cliente busca?</li><li>Frete e prazo.</li><li>Estoque da variação.</li></ol></section>
+    <p className="naa-muted">Visitas, impressões e conversão são do anúncio inteiro (a Shopee não separa por variação). As vendas são por variação.
+      Financeiro, Ads e pós-venda: abra a ficha completa em “Lista de anúncios”.</p>
+  </aside>;
+}
+
+export default function CommerceAdsActions(){
+  const [days,setDays]=useState(30),[platform,setPlatform]=useState('TODAS'),[chip,setChip]=useState('ACAO');
+  const [search,setSearch]=useState(''),[sort,setSort]=useState('lost'),[grouped,setGrouped]=useState(false);
+  const [limit,setLimit]=useState(PAGE),[sel,setSel]=useState(null),[open,setOpen]=useState({});
+  const [data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0);
+  useEffect(()=>{
+    const c=new AbortController();setLoading(true);setError('');
+    fetchCommercialManager('/api/admin/commerce/ads-actions?days='+days,{signal:c.signal})
+      .then(x=>{if(!c.signal.aborted)setData(x);}).catch(e=>{if(!c.signal.aborted)setError(e.message||'Falha ao carregar.');})
+      .finally(()=>{if(!c.signal.aborted)setLoading(false);});
+    return ()=>c.abort();
+  },[days,retry]);
+  useEffect(()=>{setLimit(PAGE);setSel(null);},[days,platform,chip,search,sort,grouped]);
+  const rows=data?.rows||[],store=data?.store_conv_pct;
+  const scoped=useMemo(()=>filterRows(rows,{chip:'TODOS',platform,search}),[rows,platform,search]);
+  const counts=useMemo(()=>chipCounts(scoped),[scoped]);
+  const list=useMemo(()=>sortRows(filterRows(scoped,{chip}),sort),[scoped,chip,sort]);
+  const view=useMemo(()=>grouped?sortRows(groupByListing(list),sort):list,[grouped,list,sort]);
+  const sum=useMemo(()=>summarize(scoped),[scoped]);
+  const warn=windowWarning(data?.window);
+  const platforms=Object.keys(data?.per_platform||{});
+  const exportCsv=()=>{const b=new Blob(['﻿'+toCsv(list,store)],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='anuncios-o-que-fazer.csv';a.click();URL.revokeObjectURL(u);};
+  const pick=r=>setSel(sel===r?null:r);
+  const line=(r,child)=>{const a=actionFor(r,store);
+    return <li key={(r.platform)+r.external_listing_id+(r.variation_id||r.variation_name||'')} className={'naa-row'+(sel===r?' is-sel':'')+(child?' is-child':'')}>
+      <button type="button" className="naa-line" onClick={()=>pick(r)} aria-pressed={sel===r}>
+        <span className="naa-ad"><b>{r.title}</b><small>{(PLATFORM_LABEL[r.platform]||r.platform)+(r.variation_name?' · '+r.variation_name:'')+(r.sku?' · '+r.sku:'')}</small></span>
+        <span className="naa-sales"><Spark weekly={r.weekly} tone={a.tone}/><b>{num(r.units_cur)} un</b></span>
+        <span className={'naa-delta tone-'+a.tone}>{r.group==='PAROU'?'Parou':pct(r.delta_pct)}</span>
+        <span>{money(r.revenue_cur)}</span>
+        <span className="naa-funnel-cell"><small>{r.visitors==null?'—':num(r.visitors)+' visitas'}</small> <b>{r.conv_pct==null?'':String(r.conv_pct).replace('.',',')+'%'}</b></span>
+        <span className="naa-act"><em className={'naa-badge tone-'+a.tone}>{a.label}</em><small>{a.reason}</small></span>
+      </button></li>;};
+  return <div className={'naa-root'+(sel?' has-drawer':'')}>
+    <div className="naa-main">
+      <div className="naa-filters">
+        <div className="naa-seg" role="group" aria-label="Período">{DAYS.map(d=><button key={d} type="button" className={d===days?'is-on':''} onClick={()=>setDays(d)}>{d} dias</button>)}</div>
+        <label>Plataforma <select value={platform} onChange={e=>setPlatform(e.target.value)}><option value="TODAS">Todas</option>{platforms.map(p=><option key={p} value={p}>{PLATFORM_LABEL[p]||p}</option>)}</select></label>
+        <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar nome, SKU ou código do anúncio" aria-label="Buscar"/>
+        <label>Ordenar por <select value={sort} onChange={e=>setSort(e.target.value)}>{SORTS.map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>
+        <label className="naa-check-lbl"><input type="checkbox" checked={grouped} onChange={e=>setGrouped(e.target.checked)}/> Agrupar por anúncio</label>
+        <button type="button" onClick={exportCsv} disabled={!list.length}>Exportar CSV</button>
+      </div>
+      {data?.window?<p className="naa-muted">Janela {dmy(data.window.start)} a {dmy(data.window.end)} comparada com a média por dia de {dmy(data.window.base_start)} a {dmy(data.window.base_end)}. Cada linha é um anúncio + variação (Shopee) ou um anúncio (demais plataformas).</p>:null}
+      {warn?<p className="naa-warn">{warn}</p>:null}
+      {error?<div className="naa-error" role="alert">{error} <button type="button" onClick={()=>setRetry(n=>n+1)}>Tentar de novo</button></div>:null}
+      {loading&&!data?<p className="naa-muted">Carregando…</p>:null}
+      {data?<>
+        <div className="naa-strip"><span>Dinheiro em jogo <b>{money(sum.lost)}</b> <small>a menos que a base, em {num(sum.acao)} linhas ({num(sum.listings)} anúncios) que pedem ação</small></span></div>
+        <div className="naa-chips" role="group" aria-label="Situação">{CHIPS.map(([k,l])=><button key={k} type="button" className={k===chip?'is-on':''} onClick={()=>setChip(k)}>{l} · {num(counts[k])}</button>)}</div>
+        <ul className="naa-table">
+          <li className="naa-head"><span>Anúncio · variação</span><span>Vendas ({days} dias)</span><span>vs base</span><span>Faturamento</span><span>Visitas · conversão</span><span>O que fazer</span></li>
+          {view.slice(0,limit).map(r=>grouped?<React.Fragment key={r.platform+r.external_listing_id}>
+              {line({...r,variation_name:r.children.length>1?r.children.length+' variações':r.children[0]?.variation_name,sku:r.children.length>1?null:r.children[0]?.sku,weekly:null,delta_pct:null},false)}
+              <li className="naa-expand"><button type="button" onClick={()=>setOpen({...open,[r.platform+r.external_listing_id]:!open[r.platform+r.external_listing_id]})}>{open[r.platform+r.external_listing_id]?'Esconder variações':'Ver variações'}</button></li>
+              {open[r.platform+r.external_listing_id]?r.children.map(c=>line(c,true)):null}
+            </React.Fragment>:line(r,false))}
+          {!view.length&&!loading?<li className="naa-empty">Nada nesta situação com os filtros atuais.</li>:null}
+        </ul>
+        <div className="naa-foot"><span>Mostrando {Math.min(limit,view.length)} de {view.length}. Visitas e conversão são do anúncio (a Shopee não separa por variação).</span>
+          {limit<view.length?<button type="button" onClick={()=>setLimit(n=>n+PAGE)}>Carregar mais {PAGE}</button>:null}</div>
+      </>:null}
+    </div>
+    {sel&&data?<Drawer row={sel} data={data} onClose={()=>setSel(null)}/>:null}
+  </div>;
+}

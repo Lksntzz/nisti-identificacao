@@ -14,6 +14,7 @@ import {isNewLayout} from './commerce-strategic-headline-logic.js';
 import CommerceDecisionCenter from './commerce-decision-center.jsx';
 import CommerceAbcEvolution from './commerce-abc-evolution.jsx';
 import CommerceProblems from './commerce-problems.jsx';
+import CommerceAdsActions from './commerce-ads-actions.jsx';
 import { fetchCommercialManager } from './commerce-manager-fetch.js';
 import { usePrivacy, setPrivate } from './commerce-privacy.js';
 import { useDark, setDark, applyTheme } from './commerce-theme.js';
@@ -30,6 +31,7 @@ const NAV_ITEMS = Object.freeze([
   { id: 'strategic', label: 'Vendas: subiu ou caiu?', icon: 'trend' },
   { id: 'decisions', label: 'O que fazer agora', icon: 'checklist' },
   { id: 'abcEvolution', label: 'Curva ABC dos anúncios', icon: 'bars' },
+  { id: 'adsActions', label: 'Anúncios: o que fazer', icon: 'target' },
   { id: 'catalog', label: 'Lista de anúncios', icon: 'grid' },
   { id: 'planning', label: 'Planejamento de Produtos', icon: 'package' },
   { id: 'imports', label: 'Histórico de importações', icon: 'upload' },
@@ -46,6 +48,7 @@ const VIEW_TITLES = Object.freeze({
   strategic: 'Vendas: subiu ou caiu?',
   decisions: 'O que fazer agora',
   abcEvolution: 'Curva ABC dos anúncios',
+  adsActions: 'Anúncios: o que fazer',
   catalog: 'Lista de anúncios',
   planning: 'Planejamento de Produtos NISTI',
   sales: 'Lista de anúncios',
@@ -112,6 +115,16 @@ function SidebarIcon({ name }) {
       <svg {...props}>
         <polyline points="9 11 12 14 22 4" />
         <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+      </svg>
+    );
+  }
+
+  if (name === 'target') {
+    return (
+      <svg {...props}>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="4" />
+        <line x1="12" x2="12" y1="1" y2="5" />
       </svg>
     );
   }
@@ -429,6 +442,7 @@ export default function CommerceAdminAppV2() {
             {activeView === 'strategic' && (isNewLayout(window.location.search) ? <CommerceStrategicNew /> : <CommerceStrategicView />)}
             {activeView === 'decisions' && <CommerceDecisionCenter />}
             {activeView === 'abcEvolution' && <CommerceAbcEvolution />}
+            {activeView === 'adsActions' && <CommerceAdsActions />}
             {activeView === 'quality' && <CommerceDataQuality />}
             {activeView === 'why' && <CommerceProblems key={problemsFilter?.nonce || 'menu'} initialFilter={problemsFilter} />}
           </div>
