@@ -792,7 +792,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
           </>}
         </section>}
       </div>
-      <aside className="ndb-right">
+      {mode==='overview'&&<aside className="ndb-right">
         {mode==='overview'&&<Panel title="Atenção" icon="alert" source="alerts" className="ndb-attention">
           <AttentionByPlatform platform={platform} plats={problems?.plats?.platforms} counts={problems?.groups?.counts} window={problems?.plats?.window} unavailable={!problemDays} error={problemsError} onOpen={onOpenProblems||(()=>goTab('drops'))}/>
         </Panel>}
@@ -812,8 +812,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
         </Panel>}
         {mode==='overview'&&<Panel title="Em alta" icon="down" source="growing" className="ndb-side-panel ndb-grow-panel"><GrowingList rows={growingRows} all={all} hasOverview={Boolean(overview)}/></Panel>}
         {mode==='overview'&&<Panel title="Muita visita, pouca venda" icon="eye" source="lowconv" className="ndb-side-panel"><LowConversionList platform={platform} rows={lowConvRows} hasPerf={hasPerf} note={perfNotes.length?'Relatórios: '+perfNotes.join(' · ')+'. Visitas e conversão valem para o período de cada relatório.':''}/></Panel>}
-        {mode==='explorer'&&<Panel title="Vendas por mês (unidades)" icon="chart" source="monthly" className="ndb-side-panel"><MonthlyUnits months={monthly?.months} platform={platform} onPick={setMonth}/></Panel>}
-      </aside>
+      </aside>}
     </div>
     {helpOpen&&<div className="ndb-modal" role="dialog" aria-modal="true" aria-label="Definições e dados" onMouseDown={e=>{if(e.target===e.currentTarget)setHelpOpen(false);}}>
       <div className="ndb-modal-box">
