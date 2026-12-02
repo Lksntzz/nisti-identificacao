@@ -604,3 +604,12 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - **Tela:** `commerce-dashboard-charts.jsx` (`visible`) mostra a Amazon no consolidado; aviso `data-notice="CONSOLIDADO_AMAZON"` explica que a Amazon só tem histórico desde o primeiro relatório importado.
 - **Efeitos esperados:** o consolidado soma a Amazon (total, pizza, tabela de plataformas, "Em alta", sem vendas, parou de vender, anúncios ativos). Em comparação com período anterior ao primeiro pedido importado, a Amazon aparece sem histórico (alta aparente). Cada plataforma usa a janela terminada no seu próprio último dia; o consolidado termina no último dia entre todas (comportamento já existente).
 - **Ainda fora (passo 2/3):** `commerce_dashboard_abc_v2`, `commerce_abc_units_monthly_v1`, `commerce_decision_units_v1`, problemas (`commerce-dashboard-problems.jsx` ainda tira a Amazon do consolidado), categorias, relatório sem vendas, série mês a mês.
+
+## GA — Amazon na Curva ABC global (02/12/2026, passo 2)
+
+- **Migração `20261202150000_commerce_amazon_abc_global_v1.sql`:** ajuste pontual conferido em `commerce_dashboard_abc_v2`: o consolidado (`TODAS`) deixa de excluir a Amazon. A chave do produto é o SKU canônico, então o mesmo produto vendido na Amazon e em outra plataforma vira um só item na ABC global.
+- **Conferido no banco (rollback), 3 períodos (tudo, novembro, set–nov):** Shopee, ML Antigo, ML Novo e Amazon isolados idênticos aos de antes (hash); receita e unidades do consolidado novo = antigo + Amazon, diferença 0.
+- **Efeito esperado:** a classificação A/B/C do consolidado muda (a base de receita cresce e entram produtos novos); por plataforma, nada muda.
+- **Tela:** o card "ABC" do Dashboard em "Todas as plataformas" ganha a aba Amazon.
+- **Não mudaram (já eram por plataforma e já aceitam Amazon):** `commerce_abc_units_monthly_v1`, `commerce_abc_names_v1`, `commerce_decision_units_v1`.
+- **Ainda fora (passo 3):** `commerce_sales_report_no_sales_v1` (exclui Amazon), `commerce_platform_diagnosis_v1` (exclui Amazon), problemas (`commerce-dashboard-problems.jsx`), categorias, série mês a mês.

@@ -131,3 +131,6 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 
 ## GA — Amazon no consolidado (02/12/2026, passo 1)
 - "Todas as plataformas" agora inclui a Amazon nos gráficos, totais, pizza, tabela, "Em alta", sem vendas e parou (4 funções SQL ajustadas por migração com conferência). Curva ABC global, decisões e problemas ainda NÃO (passos 2 e 3). Plataforma isolada não mudou. Detalhes e limites em `docs/MAPA-GA.md`.
+
+## GA — Amazon na ABC global (02/12/2026, passo 2)
+- `commerce_dashboard_abc_v2` em `TODAS` inclui a Amazon (migração conferida; plataformas isoladas idênticas, consolidado = antigo + Amazon). Card ABC do Dashboard ganhou aba Amazon. Falta passo 3: problemas, sem vendas, diagnóstico, categorias, mês a mês.
