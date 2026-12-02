@@ -48,6 +48,7 @@ import {
   commerceImportAmazonPerformance,
   commerceAmazonPerformanceLatest,
   commerceShopeePerformanceLatest,
+  commerceShopeeDiagnosis,
   commerceListingPerformanceDiagnosis,
   commerceSalesImportHistory,
   commerceDataQuality,
@@ -585,6 +586,8 @@ async function handleCommerceAdminRequestUncached(request, env) {
     }
     if(method==='GET'&&pathname===BASE_PATH+'/shopee/performance/latest')
       return json(await commerceShopeePerformanceLatest(env));
+    if(method==='GET'&&pathname===BASE_PATH+'/shopee/diagnosis')
+      return json(await commerceShopeeDiagnosis(env,{report:query(url,'report')}));
     if(method==='GET'&&pathname===BASE_PATH+'/ml/performance/latest')
       return json(await commerceMlPerformanceLatest(env));
     if(method==='GET'&&pathname===BASE_PATH+'/amazon/performance/latest')

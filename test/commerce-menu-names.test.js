@@ -21,7 +21,7 @@ test('menu: nomes novos de cada ferramenta (ids internos inalterados)', () => {
   const nav = items(block('NAV_ITEMS'));
   assert.deepEqual(Object.fromEntries(nav.map((i) => [i.id, i.label])), NOVOS);
   const sub = items(block('COMMERCIAL_SUBITEMS'));
-  assert.deepEqual(sub.map((i) => [i.id, i.label]), [['categories', 'Vendas por categoria'], ['why', 'Anúncios com problema']]);
+  assert.deepEqual(sub.map((i) => [i.id, i.label]), [['categories', 'Vendas por categoria'], ['why', 'Anúncios com problema'], ['shopeeDiagnosis', 'Diagnóstico Shopee']]);
 });
 
 test('menu: nenhum nome antigo no menu nem nos títulos', () => {
@@ -32,10 +32,10 @@ test('menu: nenhum nome antigo no menu nem nos títulos', () => {
 
 test('menu: todo item e subitem tem ícone próprio, definido em SidebarIcon', () => {
   const all = [...items(block('NAV_ITEMS')), ...items(block('COMMERCIAL_SUBITEMS'))];
-  assert.equal(all.length, 10);
+  assert.equal(all.length, 11);
   const icons = all.map((i) => i.icon);
   assert.ok(icons.every(Boolean), 'item sem ícone');
-  assert.equal(new Set(icons).size, 10, 'ícones repetidos');
+  assert.equal(new Set(icons).size, 11, 'ícones repetidos');
   // 'grid' é o desenho padrão (último return de SidebarIcon); os demais têm ramo próprio.
   for (const name of icons.filter((n) => n !== 'grid')) assert.ok(app.includes(`name === '${name}'`), `ícone sem desenho: ${name}`);
   assert.match(app, /<SidebarIcon name=\{sub\.icon\}/);
