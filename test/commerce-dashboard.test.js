@@ -64,7 +64,7 @@ test('ABC: por SKU, no período escolhido, por plataforma ou global',()=>{
   assert.doesNotMatch(m,/\b(insert into|update public|delete from|drop table)\b/i);
   assert.ok(ui.includes("platform==='TODAS'?abcPlat:platform"));
   assert.ok(ui.includes("sales-dashboard/abc?platform="));
-  assert.ok(ui.includes("['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].map"));
+  assert.ok(ui.includes("['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].map"));
   assert.ok(ui.includes("abcLabel"));
 });
 test('Pararam de vender is cumulative: sold 3+ units ever and no sale in the filter period',()=>{

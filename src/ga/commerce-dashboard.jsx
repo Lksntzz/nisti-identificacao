@@ -794,7 +794,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
           <PlatformSummary daily={splitRows} platform={platform} all={all||yearSel}/>
         </Panel>}
         {<Panel title={'ABC · '+abcLabel} icon="pie" source="abc" className="ndb-abc-panel" aside={<button type="button" className="ndb-link" onClick={()=>openAbc(null,true)}>Ver curva</button>}>
-          {platform==='TODAS'&&<div className="ndb-seg ndb-abc-plat" role="group" aria-label="Plataforma da curva ABC">{['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].map(v=><button key={v} type="button" className={v===abcPlat?'is-active':''} aria-pressed={v===abcPlat} onClick={()=>setAbcPlat(v)}>{v==='TODAS'?'Global':PLATFORM_LABEL[v]}</button>)}</div>}
+          {platform==='TODAS'&&<div className="ndb-seg ndb-abc-plat" role="group" aria-label="Plataforma da curva ABC">{['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].map(v=><button key={v} type="button" className={v===abcPlat?'is-active':''} aria-pressed={v===abcPlat} onClick={()=>setAbcPlat(v)}>{v==='TODAS'?'Global':PLATFORM_LABEL[v]}</button>)}</div>}
           <div className="ndb-abc">
             {classes.map(c=><button type="button" key={c.class} className={'ndb-abc-card c-'+c.class+(mode==='explorer'&&tab==='abc'&&cls===c.class?' is-active':'')} onClick={()=>openAbc(c.class,false)} aria-pressed={mode==='explorer'&&tab==='abc'&&cls===c.class} title={CLASS_NOTE[c.class]+' · '+money(c.revenue)}>
               <span className="ndb-abc-badge" style={{background:CLASS_COLOR[c.class]}}>{c.class}</span>
