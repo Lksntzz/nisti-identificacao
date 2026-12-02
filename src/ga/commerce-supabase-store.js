@@ -305,6 +305,21 @@ export async function commerceDataQuality(env,filters={}) {
   return {...out,response_ms:Date.now()-t0};
 }
 
+// GA-018 leve (02/12/2026): SÓ a cobertura de vendas (dias completos/parciais/sem informação, último dia, atualização). É o que a Visão estratégica,
+// a Central de decisões e a Evolução ABC leem; não calcula conciliação, relatórios, catálogo nem preço/estoque (a tela Qualidade dos dados e o Dashboard
+// seguem na GA-018 completa). Mesma resposta nos campos de "sales" e "period" (comparado em 30 casos). Amazon: cobertura própria, como na GA-018.
+export async function commerceCoverage(env,filters={}) {
+  const t0=Date.now();
+  if(String(filters.platform||'').toUpperCase()==='AMAZON')return commerceDataQuality(env,filters);
+  const data=await supabaseRpc(env,'commerce_data_quality_cover_v1',{
+    p_platform:cleanText(filters.platform),
+    p_start:filters.start||null,
+    p_end:filters.end||null
+  },{timeoutMs:25000});
+  const out=data&&typeof data==='object'&&!Array.isArray(data)?data:{};
+  return {...out,response_ms:Date.now()-t0};
+}
+
 export async function commerceSalesImportHistory(env,filters={}) {
   const platform=cleanText(filters.platform)||'TODAS';
   const data=await supabaseRpc(env,'commerce_sales_import_history_v1',{
@@ -1462,7 +1477,7 @@ export async function commerceStrategicViewV1(env,{platform,days,parallel}={},de
   const d=deps||{
     dashboard:commerceSalesDashboardV1,overview:commerceSalesDashboardOverviewV1,monthly:commerceSalesDashboardMonthlyV1,
     series:commerceSalesDashboardSeriesV1,categories:commerceCategories,shopeePerf:commerceShopeePerformanceLatest,
-    mlPerf:commerceMlPerformanceLatest,quality:commerceDataQuality,split:commerceShopeeSalesLinkSplit
+    mlPerf:commerceMlPerformanceLatest,quality:commerceCoverage,split:commerceShopeeSalesLinkSplit
   };
   // GA-P02 — toda consulta ao banco desta operação passa por um limitador (no máximo 3 ao mesmo tempo, fila em ordem) e é contada.
   // Ordem: o Dashboard (períodos) sai primeiro junto com overview e série; assim que ele responde, entram na fila as consultas lentas que
@@ -1610,7 +1625,7 @@ export async function commerceDataVersion(env) {
 
 export async function commerceDecisionCenterV1(env,{platform,days}={},deps=null) {
   if(!isStrategicViewPlatform(platform)||!isDecisionDays(days))throw new Error('Filtro da Central de decisões inválido.');
-  const d=deps||{units:commerceDecisionUnits,quality:commerceDataQuality,split:commerceShopeeSalesLinkSplit,source:commerceSalesDailySource,today:saoPauloToday};
+  const d=deps||{units:commerceDecisionUnits,quality:commerceCoverage,split:commerceShopeeSalesLinkSplit,source:commerceSalesDailySource,today:saoPauloToday};
   const t0=Date.now();
   const n=Number(days),failed=[];
   const settle=async(name,fn)=>{try{return await fn();}catch{if(!failed.includes(name))failed.push(name);return null;}};
