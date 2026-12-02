@@ -122,4 +122,9 @@ Medições 3 e 4 (27/11/2026, Shopee 30 d, conc. 2): sem falhas; cobertura NAO_C
 ## GA-P03 — Aviso de período lento (Visão estratégica)
 - Shopee 30/60/90 d mostra aviso "pode demorar/incompleto" (`slowPeriodNote`). Remover quando as migrações de cobertura (GA-P02A/D) forem aplicadas e o tempo cair. Proposta de resposta em duas etapas aguarda o Atlas (MAPA-GA, seção GA-P03).
 
+Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões e Evolução ABC (GET) têm cache de borda de 5 min, só para resposta completa (`isHealthyViewBody`); detalhes no MAPA-GA. Já feitos antes: Evolução ABC em duas etapas (#930) e limite de 3 consultas simultâneas na Visão estratégica (GA-P02A). Falta: GA-018 lenta por dentro (1–2 s por chamada), pré-aquecimento pós-importação, adiar blocos do Dashboard.
+
+## GA — Data de criação da Amazon (02/12/2026, PR rascunho)
+- Tabela de datas (`commerce_listing_creation_v1`) passa a aceitar AMAZON; coluna "Criado em" da Curva ABC passa a funcionar na Amazon (casa por ASIN). "Todas as plataformas" segue sem Amazon. Aba "Cadastros por mês" segue escondida na Amazon. Migração só estrutura; datas carregadas à parte no Supabase com aprovação. Detalhes em `docs/MAPA-GA.md`.
+
 Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões e Evolução ABC (GET) têm cache de borda de 5 min, só para resposta completa (`isHealthyViewBody`); detalhes no MAPA-GA. Já feitos antes: Evolução ABC em duas etapas (#930) e limite de 3 consultas simultâneas na Visão estratégica (GA-P02A). GA-018 leve (`commerce_data_quality_cover_v1`, 1,75 s → 23 ms na Shopee) usada por Estratégica, Decisões e ABC; Dashboard/Qualidade seguem na GA-018 completa (campo novo em `sales` que o coverageProven leia tem de entrar nas duas). Falta: pré-aquecimento pós-importação, adiar blocos do Dashboard, outras chamadas lentas (problems/*, price-signal, annual-coverage, cohorts).

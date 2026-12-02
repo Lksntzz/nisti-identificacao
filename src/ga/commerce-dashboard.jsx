@@ -504,7 +504,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
   const showCreated=bestCols.includes('created'),showVisits=bestCols.includes('visits'),showConv=bestCols.includes('conv');  const [cohortE,setCohortE]=useState(null);
   const cohortData=isCurrentScope(cohortE,platform)&&matchesPlatform(cohortE.data,platform)?cohortE.data:null;
   useEffect(()=>{
-    if(tab!=='best'||!showCreated||isAz)return;
+    if(tab!=='best'||!showCreated)return;
     const controller=new AbortController();
     setCohortE(null);
     fetchCommercialManager('/api/admin/commerce/sales-dashboard/cohorts?platform='+platform,{signal:controller.signal}).then(d=>{if(!controller.signal.aborted)setCohortE(makeEntry(platform,d));}).catch(()=>{});

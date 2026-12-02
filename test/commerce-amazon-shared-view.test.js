@@ -20,14 +20,19 @@ test('Consolidado continua sem Amazon nas funções ainda não ligadas',()=>{
 });
 
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
-test('Dashboard da Amazon: rotas que aceitam AMAZON; cohorts, relatório e mês a mês não',()=>{
+test('Dashboard da Amazon: rotas que aceitam AMAZON (inclui cohorts, só para a coluna Criado em); relatório e mês a mês não',()=>{
   const r=read('src/ga/commerce-admin-router.js');
   for(const p of ["/sales-dashboard/series'","/sales-dashboard/overview'","/sales-dashboard/monthly'","/sales-dashboard')","/sales-dashboard/abc'"]){
     const k=r.indexOf('pathname===BASE_PATH+'+"'"+p.replace(/^\//,'/'));
     assert.ok(k>0,p);
     assert.match(r.slice(k,k+500),/'ML_NOVO','AMAZON'\]/,p);
   }
-  for(const p of ["/sales-dashboard/cohorts'","/sales-dashboard/report-no-sales'","/sales-dashboard/month-series'"]){
+  {
+    const k=r.indexOf("pathname===BASE_PATH+'/sales-dashboard/cohorts')");
+    assert.ok(k>0,'cohorts');
+    assert.match(r.slice(k,k+500),/'ML_NOVO','AMAZON'\]/,'cohorts');
+  }
+  for(const p of ["/sales-dashboard/report-no-sales'","/sales-dashboard/month-series'"]){
     const k=r.indexOf('pathname===BASE_PATH+'+"'"+p);
     assert.ok(k>0,p);
     assert.doesNotMatch(r.slice(k,k+500),/AMAZON/,p);
@@ -43,7 +48,8 @@ test('tela: Consolidado esconde a Amazon e a Amazon não chama consultas sem sup
   const c=read('src/ga/commerce-dashboard-charts.jsx'),d=read('src/ga/commerce-dashboard.jsx');
   assert.match(c,/platform==='TODAS'\?code!=='AMAZON'/);
   assert.match(d,/const isAz=platform==='AMAZON'/);
-  assert.match(d,/!showCreated\|\|isAz/);
+  assert.doesNotMatch(d,/!showCreated\|\|isAz/);
+  assert.match(d,/if\(tab!=='best'\|\|!showCreated\)return;/);
   assert.match(d,/!abcFrom\|\|!abcTo\)return undefined/);
   assert.match(d,/t\[0\]!=='cohorts'/);
   assert.match(d,/usePlatformQuality\(\{platform,period:qPeriod,ready:Boolean\(data\)\}\)/);

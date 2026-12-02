@@ -732,7 +732,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
     }
     if(method==='GET'&&pathname===BASE_PATH+'/sales-dashboard/cohorts'){
       const platform=String(query(url,'platform')||'TODAS').toUpperCase();
-      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform))
+      if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].includes(platform))
         return json({error:'Filtro do dashboard inválido.'},400);
       // ML Antigo e ML Novo são contas diferentes: o filtro vai por conta, nunca juntas.
       return json(await commerceListingCohortsV1(env,{platform:platform.startsWith('ML_')?'ML':platform,account:platform==='ML_ANTIGO'?'ANTIGO':platform==='ML_NOVO'?'NOVO':null}));
