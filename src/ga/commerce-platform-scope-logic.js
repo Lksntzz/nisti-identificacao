@@ -27,30 +27,35 @@ export function filterAttentionPlatforms(plats,platform){
 const dm=s=>String(s||'').slice(0,10).split('-').reverse().slice(0,2).join('/');
 const reportsOf=x=>Array.isArray(x?.reports)?x.reports:[];
 // Relatórios de desempenho por conta: a conta sem relatório não herda o de outra.
-export function perfStatus(platform,{ml,shopee}={}){
+export function perfStatus(platform,{ml,shopee,amazon}={}){
   const mlAll=reportsOf(ml),spAll=reportsOf(shopee);
   const mlOf=a=>mlAll.filter(r=>r.account===a);
   const note=(label,r)=>label+' '+dm(r.start)+' a '+dm(r.end);
   const mlNote=r=>note(r.account==='NOVO'?'ML Novo':'ML Antigo',r);
   let notes=[];
-  if(platform==='AMAZON')notes=[];
+  const azNote=amazon?.selected?[note('Amazon',amazon.selected)]:[];
+  if(platform==='AMAZON')notes=azNote;
   else if(platform==='SHOPEE')notes=spAll.map(r=>note('Shopee',r));
   else if(platform==='ML_ANTIGO')notes=mlOf('ANTIGO').map(mlNote);
   else if(platform==='ML_NOVO')notes=mlOf('NOVO').map(mlNote);
-  else notes=[...mlAll.map(mlNote),...spAll.map(r=>note('Shopee',r))];
+  else notes=[...mlAll.map(mlNote),...spAll.map(r=>note('Shopee',r)),...azNote];
   return {has:notes.length>0,notes};
 }
 
 // Desempenho por plataforma, conta e ID do anúncio. O mesmo ID externo pode existir na Shopee e no ML (ou nas duas contas do ML):
 // cada linha só usa o item da PRÓPRIA plataforma/conta, e a conta precisa ter relatório importado.
 const ML_ACCOUNT={ML_ANTIGO:'ANTIGO',ML_NOVO:'NOVO'};
-export function perfItemFor(row,{ml,shopee}={}){
+export function perfItemFor(row,{ml,shopee,amazon}={}){
   const id=row?.external_id;
   if(id==null||id==='')return null;
   const has=Object.prototype.hasOwnProperty;
   if(row.platform==='SHOPEE'){
     if(!reportsOf(shopee).length||!shopee.items||!has.call(shopee.items,id))return null;
     return shopee.items[id]||null;
+  }
+  if(row.platform==='AMAZON'){
+    if(!amazon?.selected||!amazon.items||!has.call(amazon.items,id))return null;
+    return amazon.items[id]||null;
   }
   const acc=ML_ACCOUNT[row.platform];
   if(!acc||!reportsOf(ml).some(r=>r.account===acc)||!ml.items||!has.call(ml.items,id))return null;

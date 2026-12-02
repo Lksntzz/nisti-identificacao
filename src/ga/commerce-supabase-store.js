@@ -209,6 +209,25 @@ export async function commerceMlPerformanceLatest(env) {
   const data=await supabaseRpc(env,'commerce_ml_performance_latest_v1',{},{timeoutMs:15000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:{reports:[],items:{}};
 }
+export async function commerceImportAmazonPerformance(env,input={}) {
+  const report=input?.report,rows=input?.rows;
+  const days=report?(Date.parse(report.end)-Date.parse(report.start))/86400000:-1;
+  if(!report||!Array.isArray(rows)||rows.length<1||rows.length>5000
+    ||!/^[a-f0-9]{64}$/.test(String(report.sha256||''))
+    ||!validReportDate(report.start)||!validReportDate(report.end)
+    ||!(days>=0&&days<=400))
+    throw new Error('Relatório de desempenho da Amazon inválido.');
+  return await supabaseRpc(env,'commerce_amazon_performance_import_v1',{
+    p_report:report,p_rows:rows
+  },{timeoutMs:30000});
+}
+export async function commerceAmazonPerformanceLatest(env,{report=null}={}) {
+  const id=Number(report);
+  const data=await supabaseRpc(env,'commerce_amazon_performance_latest_v1',{
+    p_report_id:Number.isInteger(id)&&id>0?id:null
+  },{timeoutMs:15000});
+  return data&&typeof data==='object'&&!Array.isArray(data)?data:{reports:[],selected:null,items:{},pending:[]};
+}
 export async function commerceShopeePerformanceLatest(env) {
   const data=await supabaseRpc(env,'commerce_shopee_performance_latest_v1',{},{timeoutMs:15000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:{reports:[],items:{}};

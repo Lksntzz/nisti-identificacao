@@ -489,15 +489,20 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
   },[mode,tab,nsf,days,month]);
   const span=month?Number(data?.days)||30:days;
   // Desempenho do Mercado Livre (relatório importado): visitas e conversão por anúncio; falha silenciosa.
-  const [mlPerf,setMlPerf]=useState(null),[spPerf,setSpPerf]=useState(null);
+  const [mlPerf,setMlPerf]=useState(null),[spPerf,setSpPerf]=useState(null),[azPerf,setAzPerf]=useState(null),[azReport,setAzReport]=useState('');
   useEffect(()=>{
     const controller=new AbortController();
     fetchCommercialManager('/api/admin/commerce/ml/performance/latest',{signal:controller.signal}).then(setMlPerf).catch(()=>{});
     fetchCommercialManager('/api/admin/commerce/shopee/performance/latest',{signal:controller.signal}).then(setSpPerf).catch(()=>{});
     return()=>controller.abort();
   },[]);
+  useEffect(()=>{
+    const controller=new AbortController();
+    fetchCommercialManager('/api/admin/commerce/amazon/performance/latest'+(azReport?'?report='+azReport:''),{signal:controller.signal}).then(setAzPerf).catch(()=>{});
+    return()=>controller.abort();
+  },[azReport]);
   // Desempenho por plataforma, conta e ID do anúncio (o mesmo ID pode existir em outra conta): nunca mistura.
-  const perfFor=r=>perfItemFor(r,{ml:mlPerf,shopee:spPerf});
+  const perfFor=r=>perfItemFor(r,{ml:mlPerf,shopee:spPerf,amazon:azPerf});
   // Colunas opcionais da tabela Curva ABC + data de criação (mesma fonte da aba "Cadastros por mês").
   const [bestCols,setBestCols]=useState(readCols);
   const toggleCol=k=>setBestCols(cur=>{const next=cur.includes(k)?cur.filter(x=>x!==k):[...cur,k];try{localStorage.setItem(COLS_KEY,JSON.stringify(next));}catch(e){}return next;});
@@ -520,7 +525,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
     return map;
   },[cohortData]);
   // Relatórios de desempenho por conta: ML Antigo sem relatório não herda o de ML Novo nem o da Shopee.
-  const perf=perfStatus(platform,{ml:mlPerf,shopee:spPerf});
+  const perf=perfStatus(platform,{ml:mlPerf,shopee:spPerf,amazon:azPerf});
   const perfNotes=perf.notes;
   const growingRows=useMemo(()=>(overview?.growth||[]).filter(r=>platform==='TODAS'||r.platform===platform).slice(0,8).map(r=>({...r,multi:platform==='TODAS'})),[overview,platform]);
   // Muita visita e pouca venda: só anúncios com ao menos 300 visitas e conversão abaixo de 1,5% no relatório de desempenho.
@@ -537,7 +542,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
     (overview.no_sales||[]).forEach(r=>add(r,0));
     (data?.top||[]).forEach(r=>add(r,Number(r.units)||0));
     return out.sort((a,b)=>b.visits-a.visits).slice(0,6);
-  },[overview,data,mlPerf,spPerf,platform]);
+  },[overview,data,mlPerf,spPerf,azPerf,platform]);
   const hasPerf=perf.has;
   const drops=data?.drops?.items||[];
   const top=data?.top||[];
@@ -681,7 +686,8 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
     <div className="ndb-scope-row">
       <PlatformSelector value={platform} onChange={setPlatform} hints={platHints}/>
       <PlatformQualityStrip platform={platform} period={qPeriod} quality={quality} onOpenQuality={isAz?null:onOpenQuality}/>
-      {isAz&&<p className="ndb-notice is-sem" role="note" data-notice="AMAZON_FONTE">Amazon: dados do relatório de pedidos da própria Amazon (cancelados ficam de fora; pedidos ainda não enviados contam). O faturamento é o preço dos itens, sem frete. A cobertura acima é calculada pelos dias com pedidos importados. Cadastros por mês, frete e desempenho (visitas e conversão) ainda não existem para a Amazon.</p>}
+      {isAz&&<p className="ndb-notice is-sem" role="note" data-notice="AMAZON_FONTE">Amazon: dados do relatório de pedidos da própria Amazon (cancelados ficam de fora; pedidos ainda não enviados contam). O faturamento é o preço dos itens, sem frete. A cobertura acima é calculada pelos dias com pedidos importados. Cadastros por mês e frete ainda não existem para a Amazon. Visitas e conversão vêm do relatório de desempenho importado, que vale para o período dele (total, sem dia a dia) e só inclui anúncios cujo nome casou com certeza.</p>}
+      {isAz&&(azPerf?.reports?.length||0)>1&&<p className="ndb-notice" role="note"><label>Relatório de desempenho da Amazon: <select value={azReport||String(azPerf?.selected?.id||'')} onChange={e=>setAzReport(e.target.value)}>{azPerf.reports.map(r=><option key={r.id} value={r.id}>{String(r.start).split('-').reverse().join('/')} a {String(r.end).split('-').reverse().join('/')}</option>)}</select></label>{azPerf?.selected?.sessions_total>0&&<> · {Math.round(azPerf.selected.sessions_matched/azPerf.selected.sessions_total*1000)/10}% das sessões ligadas a anúncios ({azPerf.pending?.length||0} pendentes)</>}</p>}
       {platform==='TODAS'&&<p className="ndb-notice is-sem" role="note" data-notice="CONSOLIDADO_AMAZON">Consolidado inclui a Amazon (pedidos da própria Amazon, sem frete). A Amazon só tem vendas desde o primeiro relatório importado: em comparações com períodos anteriores a ele, a Amazon aparece sem histórico, não como crescimento.</p>}
       {scopeNotice&&<p className={'ndb-notice '+(scopeNotice.kind==='ZERO'?'is-zero':'is-sem')} role="status" data-notice={scopeNotice.kind}>{scopeNotice.text}</p>}
     </div>

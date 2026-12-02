@@ -26,7 +26,7 @@ test('GA-012: todo estado por conta é guardado com a chave do escopo e só entr
 test('GA-012: painel Atenção, relatórios e textos respeitam a conta', () => {
   assert.match(dash, /<AttentionByPlatform platform=\{platform\}/);
   assert.match(read('src/ga/commerce-dashboard-problems.jsx'), /filterAttentionPlatforms\(allPlats,platform\)/);
-  assert.match(dash, /perfStatus\(platform,\{ml:mlPerf,shopee:spPerf\}\)/);
+  assert.match(dash, /perfStatus\(platform,\{ml:mlPerf,shopee:spPerf,amazon:azPerf\}\)/);
   assert.doesNotMatch(dash, /ML Antigo e ML Novo juntos|Mercado Livre soma ML Antigo e ML Novo/);
   assert.match(read('src/ga/commerce-sales-report.jsx'), /setDataE\(null\);setError\(''\)/);
 });
@@ -66,7 +66,7 @@ test('GA-012: problemas, categorias, frete e relatório sem vendas só aceitam r
 
 test('GA-012: desempenho por conta e ID; sem mistura de mapas de relatórios; zero exige cobertura',()=>{
   assert.doesNotMatch(dash,/perfItems/);
-  assert.match(dash,/perfItemFor\(r,\{ml:mlPerf,shopee:spPerf\}\)/);
+  assert.match(dash,/perfItemFor\(r,\{ml:mlPerf,shopee:spPerf,amazon:azPerf\}\)/);
   assert.match(dash,/dq:quality\.dq/);
   assert.match(dash,/dashboardQualityPeriod\(per,\{days,month\}\)/);
 });

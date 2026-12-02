@@ -138,7 +138,7 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 ## GA — Amazon nas telas restantes (02/12/2026, passo 3)
 - Migração `20261202170000_commerce_amazon_telas_restantes_v1.sql` (aplicar à mão): `commerce_sales_report_no_sales_v1` aceita AMAZON e lista anúncios Amazon no TODAS; `commerce_platform_diagnosis_v1` e `commerce_problem_groups_v1` passam a enxergar a Amazon (anúncios e janela). Shopee/ML ficam idênticos (conferido por hash antes/depois).
 - Tela: relatório "sem vendas", cartão Atenção/Problemas e resumo por plataforma mostram a Amazon. Comparação com o ano anterior fica desligada (a Amazon só tem vendas de 2026).
-- Continuam SEM Amazon (sem fonte de dados ou histórico): Cadastros por mês (cohorts), `commerce_annual_compare_v1`, categorias, desempenho/visitas/conversão, `commerce_shopee_why_stopped_v1`.
+- Continuam SEM Amazon (sem fonte de dados ou histórico): Cadastros por mês (cohorts), `commerce_annual_compare_v1`, categorias, `commerce_shopee_why_stopped_v1`. Desempenho/visitas/conversão da Amazon existe desde 02/12/2026 (importação por nome, ver MAPA-GA).
 - Defeito latente, só documentado: `commerce_dashboard_month_series_v1` no TODAS joga a Amazon no balde "ml" (sem tela que use).
 - Para comparar com 2025 é preciso importar os pedidos Amazon de 2025.
 
