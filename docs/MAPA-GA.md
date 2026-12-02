@@ -632,3 +632,8 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - Segurança: gatilhos de instrução nas 4 tabelas de origem (`commerce_sales_import_batches`, `commerce_sales_import_stage_summary`, `commerce_sales_listing_daily_v1`, `commerce_shopee_sales_sku_daily_v1`) somam 1 em `commerce_sales_daily_cache_state_v1.gen` NA MESMA TRANSAÇÃO da escrita. O cache só vale se `built_gen = gen`. Nunca serve número velho; no pior caso fica lento como antes.
 - Atualização: `commerce_sales_daily_cache_refresh_v1()` (volátil), chamada pelo Worker logo após cada commit de importação (`commerceRefreshSalesDailyCache`, melhor esforço: falha não derruba a importação). Mudança feita por SQL manual deixa o cache inválido até rodar o refresh à mão: `select public.commerce_sales_daily_cache_refresh_v1();`.
 - Não mexe na função de commit da importação.
+
+## GA — Etapa 2a da aceleração: view de vendas atuais (02/12/2026; migração `20261202220000`)
+- `commerce_current_sales_listing_daily_v1` (base de TODAS as telas de vendas) tinha um `NOT EXISTS` sobre `native_rows` (~11 mil linhas) que o planner repetia uma vez por linha de Shopee (451x ≈ 370 ms). Agora olha `native_shopee_days` (dias distintos, ≤ ~700 linhas). Mesmas colunas, mesmas fontes (ML/Shopee nativo, Shopee por SKU, Amazon), mesmo resultado.
+- Prova feita em produção antes de aplicar: 49.279 linhas no histórico, 0 divergentes nos dois sentidos; consulta de 7 dias 479 → 95 ms; `commerce_shopee_reconciliation_v1` 500 → 137 ms.
+- Se mexer nessa view de novo: comparar antiga x nova com `EXCEPT ALL` nos dois sentidos no histórico inteiro, dentro de um bloco `DO` que termina em `raise exception 'TESTE_OK'`.

@@ -147,3 +147,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Migração que muda o resultado dessas funções deve, na mesma aplicação, vencer as linhas dela: `update public.commerce_read_cache_v1 set computed_at='2000-01-01' where split_part(cache_key,'|',1) in (...)`. Sem isso a tela segue mostrando o resultado antigo (aconteceu com a Amazon nos passos 1 e 2). Testar sempre pelo caminho `commerce_cached_read_v1`, não só chamando a função direto.
 
 - Cache das vendas diárias (02/12/2026): `commerce_sales_daily_source_v2` agora lê `commerce_sales_daily_cache_v1` quando válido (gen = built_gen) e cai no `..._live_v2` senão. Se alterar essas 4 tabelas por SQL manual, rode `select commerce_sales_daily_cache_refresh_v1();` depois. Detalhes em MAPA-GA.
+
+- View `commerce_current_sales_listing_daily_v1` (02/12/2026): anti-join agora usa `native_shopee_days`; resultado idêntico (provado no histórico inteiro). Mudar essa view afeta todas as telas de vendas: sempre comparar antiga x nova. Ver MAPA-GA.
