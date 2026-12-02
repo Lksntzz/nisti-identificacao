@@ -141,3 +141,7 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Continuam SEM Amazon (sem fonte de dados ou histórico): Cadastros por mês (cohorts), `commerce_annual_compare_v1`, categorias, desempenho/visitas/conversão, `commerce_shopee_why_stopped_v1`.
 - Defeito latente, só documentado: `commerce_dashboard_month_series_v1` no TODAS joga a Amazon no balde "ml" (sem tela que use).
 - Para comparar com 2025 é preciso importar os pedidos Amazon de 2025.
+
+## Armadilha: cache de 6 h dentro do banco (02/12/2026)
+- Além do cache de 5 min da borda, `commerce_cached_read_v1` guarda no banco (`commerce_read_cache_v1`) as respostas de dashboard_v1, overview, series_v2, monthly, abc_v2, shipping_split, categories_v2 e categories_timeline por até 6 h. A chave troca só quando entram dados novos (`commerce_data_version_v1`), NÃO quando uma função é alterada.
+- Migração que muda o resultado dessas funções deve, na mesma aplicação, vencer as linhas dela: `update public.commerce_read_cache_v1 set computed_at='2000-01-01' where split_part(cache_key,'|',1) in (...)`. Sem isso a tela segue mostrando o resultado antigo (aconteceu com a Amazon nos passos 1 e 2). Testar sempre pelo caminho `commerce_cached_read_v1`, não só chamando a função direto.
