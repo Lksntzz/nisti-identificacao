@@ -14,7 +14,6 @@ import {isNewLayout} from './commerce-strategic-headline-logic.js';
 import CommerceDecisionCenter from './commerce-decision-center.jsx';
 import CommerceAbcEvolution from './commerce-abc-evolution.jsx';
 import CommerceProblems from './commerce-problems.jsx';
-import CommerceShopeeDiagnosis from './commerce-shopee-diagnosis.jsx';
 import { fetchCommercialManager } from './commerce-manager-fetch.js';
 import { usePrivacy, setPrivate } from './commerce-privacy.js';
 import { useDark, setDark, applyTheme } from './commerce-theme.js';
@@ -39,8 +38,7 @@ const NAV_ITEMS = Object.freeze([
 
 const COMMERCIAL_SUBITEMS = Object.freeze([
   { id: 'categories', label: 'Vendas por categoria', icon: 'tag' },
-  { id: 'why', label: 'Anúncios com problema', icon: 'alert', view: 'why' },
-  { id: 'shopeeDiagnosis', label: 'Diagnóstico Shopee', icon: 'eye', view: 'shopeeDiagnosis' }
+  { id: 'why', label: 'Anúncios com problema', icon: 'alert', view: 'why' }
 ]);
 
 const VIEW_TITLES = Object.freeze({
@@ -53,8 +51,7 @@ const VIEW_TITLES = Object.freeze({
   sales: 'Lista de anúncios',
   imports: 'Histórico de importações',
   quality: 'Qualidade dos dados',
-  why: 'Anúncios com problema',
-  shopeeDiagnosis: 'Diagnóstico Shopee'
+  why: 'Anúncios com problema'
 });
 
 function SidebarIcon({ name }) {
@@ -163,15 +160,6 @@ function SidebarIcon({ name }) {
         <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
         <line x1="12" x2="12" y1="9" y2="13" />
         <line x1="12" x2="12.01" y1="17" y2="17" />
-      </svg>
-    );
-  }
-
-  if (name === 'eye') {
-    return (
-      <svg {...props}>
-        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" />
-        <circle cx="12" cy="12" r="3" />
       </svg>
     );
   }
@@ -378,7 +366,7 @@ export default function CommerceAdminAppV2() {
                 <line x1="3" y1="18" x2="21" y2="18" />
               </svg>
             </button>
-            <h1 className="admin-page-title">{IS_GA ? (activeView === 'catalog' && commercialView === 'categories' ? 'Vendas por categoria' : activeView === 'why' ? VIEW_TITLES.why : activeView === 'shopeeDiagnosis' ? VIEW_TITLES.shopeeDiagnosis : (VIEW_TITLES[activeItem.id] || activeItem.label)) : 'Catálogo Comercial'}</h1>
+            <h1 className="admin-page-title">{IS_GA ? (activeView === 'catalog' && commercialView === 'categories' ? 'Vendas por categoria' : activeView === 'why' ? VIEW_TITLES.why : (VIEW_TITLES[activeItem.id] || activeItem.label)) : 'Catálogo Comercial'}</h1>
           </div>
 
           <div className="topbar-right">
@@ -442,7 +430,6 @@ export default function CommerceAdminAppV2() {
             {activeView === 'decisions' && <CommerceDecisionCenter />}
             {activeView === 'abcEvolution' && <CommerceAbcEvolution />}
             {activeView === 'quality' && <CommerceDataQuality />}
-            {activeView === 'shopeeDiagnosis' && <CommerceShopeeDiagnosis />}
             {activeView === 'why' && <CommerceProblems key={problemsFilter?.nonce || 'menu'} initialFilter={problemsFilter} />}
           </div>
         </main>

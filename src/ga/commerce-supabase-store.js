@@ -232,12 +232,6 @@ export async function commerceShopeePerformanceLatest(env) {
   const data=await supabaseRpc(env,'commerce_shopee_performance_latest_v1',{},{timeoutMs:15000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:{reports:[],items:{}};
 }
-// Diagnostico Shopee: funil por anuncio ATIVO de um relatorio de desempenho (so leitura; calculo fica no navegador).
-export async function commerceShopeeDiagnosis(env,{report=null}={}) {
-  const id=/^[0-9]{1,9}$/.test(String(report||''))?Number(report):null;
-  const data=await supabaseRpc(env,'commerce_shopee_performance_overview_v1',{p_report_id:id,p_compare_id:null},{timeoutMs:20000});
-  return data&&typeof data==='object'&&!Array.isArray(data)?data:{reports:[],items:[]};
-}
 // Painel "Por que parou" (Shopee): anuncios ativos que pararam ou cairam e o motivo provavel pelo funil. Somente leitura.
 export async function commerceShopeeWhyStopped(env,{days=14}={}) {
   const d=[7,14,30].includes(Number(days))?Number(days):14;
