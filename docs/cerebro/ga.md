@@ -121,3 +121,5 @@ Medições 3 e 4 (27/11/2026, Shopee 30 d, conc. 2): sem falhas; cobertura NAO_C
 
 ## GA-P03 — Aviso de período lento (Visão estratégica)
 - Shopee 30/60/90 d mostra aviso "pode demorar/incompleto" (`slowPeriodNote`). Remover quando as migrações de cobertura (GA-P02A/D) forem aplicadas e o tempo cair. Proposta de resposta em duas etapas aguarda o Atlas (MAPA-GA, seção GA-P03).
+
+Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões e Evolução ABC (GET) têm cache de borda de 5 min, só para resposta completa (`isHealthyViewBody`); detalhes no MAPA-GA. Já feitos antes: Evolução ABC em duas etapas (#930) e limite de 3 consultas simultâneas na Visão estratégica (GA-P02A). Falta: GA-018 lenta por dentro (1–2 s por chamada), pré-aquecimento pós-importação, adiar blocos do Dashboard.

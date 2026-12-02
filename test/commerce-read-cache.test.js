@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cachedRead, bumpReadCacheGeneration, isCacheableReadPath } from '../src/ga/commerce-read-cache.js';
+import { cachedRead, bumpReadCacheGeneration, isCacheableReadPath, isCacheableViewPath, isHealthyViewBody } from '../src/ga/commerce-read-cache.js';
 
 function fakeCache() {
   const store = new Map();
@@ -60,4 +60,35 @@ test('Cache de leitura do GA: só leituras do dashboard e das comparações', ()
   assert.equal(isCacheableReadPath('POST', base + '/sales-dashboard', base), false);
   assert.equal(isCacheableReadPath('GET', base + '/sales/imports', base), false);
   assert.equal(isCacheableReadPath('GET', base + '/management/products', base), false);
+});
+
+test('Cache das telas pesadas: só as 3 rotas de leitura (GET), e só resposta completa é guardada', async () => {
+  const base = '/api/admin/commerce';
+  for (const r of ['/strategic-view', '/decision-center', '/abc-evolution']) assert.equal(isCacheableViewPath('GET', base + r, base), true);
+  assert.equal(isCacheableViewPath('POST', base + '/abc-evolution/history', base), false, 'histórico (POST) não entra');
+  assert.equal(isCacheableViewPath('GET', base + '/abc-evolution/history', base), false);
+  assert.equal(isCacheableViewPath('GET', base + '/products', base), false);
+
+  assert.equal(isHealthyViewBody({ status: 'OK', failed: [], metrics: { failed_count: 0, failed_windows: [] } }), true);
+  assert.equal(isHealthyViewBody({ status: 'OK', parts: { units: 'OK', quality: 'SEM_DADOS' } }), true, 'sem dados é resposta válida');
+  assert.equal(isHealthyViewBody({ status: 'INDISPONIVEL' }), false);
+  assert.equal(isHealthyViewBody({ status: 'VERSAO_ALTERADA' }), false);
+  assert.equal(isHealthyViewBody({ status: 'OK', failed: ['quality'] }), false);
+  assert.equal(isHealthyViewBody({ status: 'OK', metrics: { failed_count: 2 } }), false);
+  assert.equal(isHealthyViewBody({ status: 'OK', metrics: { failed_windows: ['current'] } }), false);
+  assert.equal(isHealthyViewBody({ status: 'OK', parts: { quality: 'INDISPONIVEL' } }), false);
+  assert.equal(isHealthyViewBody(null), false);
+
+  const cache = fakeCache();
+  let calls = 0;
+  const bodies = [{ status: 'OK', failed: ['split'] }, { status: 'OK', failed: [] }];
+  const produce = () => Promise.resolve(new Response(JSON.stringify(bodies[Math.min(calls++, 1)]), { status: 200 }));
+  const opts = { cache, shouldStore: isHealthyViewBody };
+  const url = '/api/admin/commerce/strategic-view?platform=SHOPEE&days=7';
+  await cachedRead(req(url), produce, opts);
+  const second = await cachedRead(req(url), produce, opts);
+  assert.equal(second.headers.get('x-ga-cache'), null, 'resposta com falha parcial não foi guardada');
+  const third = await cachedRead(req(url), produce, opts);
+  assert.equal(third.headers.get('x-ga-cache'), 'HIT', 'resposta completa é guardada');
+  assert.equal(calls, 2);
 });
