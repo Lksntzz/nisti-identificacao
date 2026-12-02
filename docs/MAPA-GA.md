@@ -642,3 +642,10 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - `commerce_problem_groups_v1` (Parou / Em queda / Pior conversão / Nunca vendeu) e `commerce_platform_diagnosis_v1` (Atenção / perdas por plataforma) liam `commerce_current_sales_listing_daily_v1` DUAS vezes (~500 ms cada). Agora leem uma vez num CTE `cs as materialized` e reaproveitam. Restante da lógica idêntico.
 - Prova em produção antes de aplicar: JSON antigo = JSON novo (30, 60 e 90 dias, as duas funções); tempo ~1,7 s → ~0,9 s por chamada.
 - Rotas: `/api/admin/commerce/problems/groups` e `/problems/platforms` (Worker, timeout 15 s).
+
+## GA — Coluna "Funil Shopee" na Lista de anúncios (02/12/2026; sem migração, só interface)
+- `commerce-ad-manager.jsx`: nova coluna **Funil Shopee** (10 colunas agora) com visitas, conversão (pedidos ÷ visitantes) e CTR do relatório de desempenho Shopee mais recente. Só linhas Shopee; ML/Amazon mostram "—".
+- Dados: `GET /api/admin/commerce/shopee/performance/latest` (já existia, pedida só com plataforma Shopee ou Todas), cruzada no navegador por `external_listing_id` = `external_item_id` (285 de 285 batem no relatório de novembro). Regras em `commerce-listing-funnel-logic.js`; teste `test/commerce-listing-funnel.test.js`.
+- Selo "Muita visita, pouca compra": visitas ≥ 100 (escala com os dias do relatório) e conversão < metade da conversão da loja (soma de pedidos ÷ soma de visitas do relatório). Dado ausente nunca vira zero; sem relatório a célula fica "—".
+- Limite conhecido: não há filtro por esse selo, porque a lista pagina no servidor (um filtro no navegador só valeria para a página aberta). Filtro de verdade exige mexer na função SQL da lista.
+- A tela "Diagnóstico Shopee" criada no PR #977 foi removida (PR #978): o pedido era complementar dados nas telas existentes.

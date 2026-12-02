@@ -534,3 +534,9 @@ button.nim-kpi:hover{box-shadow:0 3px 15px #14293a19;border-color:#99abd5}
 .nim-view-switch{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
 .nim-view-switch button{border:1px solid #d6dfef;background:#fff;color:#33415f;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .nim-view-switch button.is-active{background:#0f2a5f;border-color:#0f2a5f;color:#fff}
+
+/* Coluna "Funil Shopee" (relatório de desempenho): números pequenos e selo de alerta. */
+.nim-funnel{white-space:nowrap}.nim-funnel strong,.nim-funnel small{display:block}
+.nim-funnel small{font-size:11.5px;color:#52637b}
+.nim-funnel-flag{display:inline-block;margin-top:3px;font-size:11px;font-weight:600;color:#9a3412;background:#ffedd5;border-radius:999px;padding:1px 8px;white-space:normal}
+.ga-dark .nim-funnel small{color:#9fb0cc}.ga-dark .nim-funnel-flag{color:#fdba74;background:#3a2412}

@@ -6,6 +6,7 @@ import CommerceTrafficMetrics from './commerce-traffic-metrics.jsx';
 import CommerceShopeeAdsSummary from './commerce-shopee-ads-summary.jsx';
 import {shopeeAdsRowsForPeriod,preferredShopeeAdsReport} from './commerce-shopee-ads-period.js';
 import CommerceShopeeAftercare from './commerce-shopee-aftercare.jsx';
+import {storeConversion,funnelFor} from './commerce-listing-funnel-logic.js';
 import CommerceListingSheet from './commerce-listing-sheet.jsx';
 import { fetchCommercialManager } from './commerce-manager-fetch.js';
 import './commerce-ad-manager.css';
@@ -661,6 +662,14 @@ export default function CommerceCommercialDashboard({salesRevision=0,perfOpen=nu
   const changeNoSales=()=>change(setStatus,status==='ZERO'?'ALL':'ZERO');
   const rows=Array.isArray(data?.items)?data.items:[];
   const {signals:priceSignals,diagnosis:perfDiagnosis,window:signalWindow}=usePriceSignals(rows,days);
+  const [shopeePerf,setShopeePerf]=useState(null);
+  useEffect(()=>{
+    if(platform!=='SHOPEE'&&platform!=='TODAS')return undefined;
+    const c=new AbortController();
+    fetchCommercialManager('/api/admin/commerce/shopee/performance/latest',{signal:c.signal}).then(setShopeePerf).catch(()=>{});
+    return()=>c.abort();
+  },[platform]);
+  const shopeeStoreConv=useMemo(()=>storeConversion(shopeePerf),[shopeePerf]);
   // Anúncios com vendas no período: semanas até o último dia importado. Sem vendas no período: semanas até a última venda (como vendia antes de parar).
   const activeSaleRows=useMemo(()=>rows.filter(r=>Number(r.units)>0),[rows]);
   const idleSaleRows=useMemo(()=>rows.filter(r=>!(Number(r.units)>0)),[rows]);
@@ -948,7 +957,7 @@ export default function CommerceCommercialDashboard({salesRevision=0,perfOpen=nu
         <div className="nim-table-scroll">
           <table className="nim-ad-table" aria-label="Anúncios ativos e desempenho"><thead><tr>
             <th>Plataforma</th><th>Nome e ID do anúncio</th><th>{hasMixedPartial?'Unid. identificadas':hasShopeePartial?'Unid. vinculadas':'Unid.'} {periodLabel(days,month)}</th>
-            <th>Variações</th><th>{hasMixedPartial?'Faturamento identificado':hasShopeePartial?'Faturamento vinculado':'Faturamento'}</th><th>ABC</th><th>Vendas</th><th>Preço × vendas</th><th>Histórico de vendas (semanas, dias e meses)</th>
+            <th>Variações</th><th title="Relatório de desempenho da Shopee mais recente: visitas, conversão (pedidos ÷ visitantes) e CTR">Funil Shopee</th><th>{hasMixedPartial?'Faturamento identificado':hasShopeePartial?'Faturamento vinculado':'Faturamento'}</th><th>ABC</th><th>Vendas</th><th>Preço × vendas</th><th>Histórico de vendas (semanas, dias e meses)</th>
           </tr></thead><tbody>
             {!loading&&rows.map((item,index)=>{
               const linked=listingLinkedSalesForPeriod(item,days);
@@ -969,6 +978,14 @@ export default function CommerceCommercialDashboard({salesRevision=0,perfOpen=nu
                 <VariationSalesEvidence item={item} days={days}
                   partial={hasShopeePartial&&item.source==='SHOPEE'&&!item.ready}/>
               </span></td>
+              <td data-label="Funil Shopee" className="nim-funnel">{(()=>{
+                const f=item.source==='SHOPEE'?funnelFor(shopeePerf?.items?.[item.external_listing_id],shopeeStoreConv):null;
+                if(!f)return '—';
+                return <><strong>{num(f.visits)} visitas</strong>
+                  <small>{f.conv==null?'conversão —':'conversão '+(f.conv*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%'}
+                    {f.ctr!=null&&' · CTR '+(f.ctr*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%'}</small>
+                  {f.flag&&<span className="nim-funnel-flag" title={'Pelo menos '+num(f.minVisits)+' visitas e conversão menos da metade da média da loja no relatório ('+(shopeeStoreConv*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%). Conferir preço, fotos, frete e avaliações.'}>Muita visita, pouca compra</span>}</>;
+              })()}</td>
               <td data-label="Faturamento" className="nim-money">{item.ready?money(item.revenue):linked.hasSales?money(linked.revenue):'—'}</td>
               <td data-label="Curva ABC">{item.curve?<span className={'nim-curve badge-'+item.curve.toLowerCase()}
                 title={item.curve_partial?'ABC indicativa: calculada apenas com vendas identificadas':'Curva ABC por vendas consolidadas'}>{item.curve}{item.curve_partial?'*':''}</span>:'—'}</td>
@@ -976,12 +993,12 @@ export default function CommerceCommercialDashboard({salesRevision=0,perfOpen=nu
               <td data-label="Preço × vendas"><PriceSignalCell signal={priceSignals[String(item.id)]} window={signalWindow} diagnosis={perfDiagnosis[String(item.id)]}/></td>
               <td data-label="Histórico de vendas" onClick={event=>event.stopPropagation()}><WeeklySalesCell anchored={!(Number(item.units)>0)} data={sb} open={Boolean(openDays[item.id])} onToggle={()=>setOpenDays(o=>({...o,[item.id]:!o[item.id]}))} months={sm} monthsOpen={Boolean(openMonths[item.id])} onToggleMonths={()=>setOpenMonths(o=>({...o,[item.id]:!o[item.id]}))}/></td>
             </tr>
-            {openDays[item.id]&&sb&&<DailySalesRow anchored={!(Number(item.units)>0)} data={sb} colSpan={9}/>}
-            {openMonths[item.id]&&sm&&<MonthsPanelRow listingId={item.id} data={sm} colSpan={9}/>}
+            {openDays[item.id]&&sb&&<DailySalesRow anchored={!(Number(item.units)>0)} data={sb} colSpan={10}/>}
+            {openMonths[item.id]&&sm&&<MonthsPanelRow listingId={item.id} data={sm} colSpan={10}/>}
             </React.Fragment>;
             })}
-            {loading&&<tr><td colSpan={9} className="nim-table-empty">Carregando anúncios…</td></tr>}
-            {!loading&&!error&&rows.length===0&&<tr><td colSpan={9} className="nim-table-empty">
+            {loading&&<tr><td colSpan={10} className="nim-table-empty">Carregando anúncios…</td></tr>}
+            {!loading&&!error&&rows.length===0&&<tr><td colSpan={10} className="nim-table-empty">
               {status==='ZERO'?'Nenhum anúncio com zero vendas registradas e SKU conferido nesta janela.':
                 'Nenhum anúncio encontrado para o filtro.'}</td></tr>}
           </tbody></table>
