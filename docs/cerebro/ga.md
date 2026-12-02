@@ -145,3 +145,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 ## Armadilha: cache de 6 h dentro do banco (02/12/2026)
 - Além do cache de 5 min da borda, `commerce_cached_read_v1` guarda no banco (`commerce_read_cache_v1`) as respostas de dashboard_v1, overview, series_v2, monthly, abc_v2, shipping_split, categories_v2 e categories_timeline por até 6 h. A chave troca só quando entram dados novos (`commerce_data_version_v1`), NÃO quando uma função é alterada.
 - Migração que muda o resultado dessas funções deve, na mesma aplicação, vencer as linhas dela: `update public.commerce_read_cache_v1 set computed_at='2000-01-01' where split_part(cache_key,'|',1) in (...)`. Sem isso a tela segue mostrando o resultado antigo (aconteceu com a Amazon nos passos 1 e 2). Testar sempre pelo caminho `commerce_cached_read_v1`, não só chamando a função direto.
+
+- Cache das vendas diárias (02/12/2026): `commerce_sales_daily_source_v2` agora lê `commerce_sales_daily_cache_v1` quando válido (gen = built_gen) e cai no `..._live_v2` senão. Se alterar essas 4 tabelas por SQL manual, rode `select commerce_sales_daily_cache_refresh_v1();` depois. Detalhes em MAPA-GA.
