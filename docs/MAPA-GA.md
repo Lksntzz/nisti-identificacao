@@ -637,3 +637,8 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - `commerce_current_sales_listing_daily_v1` (base de TODAS as telas de vendas) tinha um `NOT EXISTS` sobre `native_rows` (~11 mil linhas) que o planner repetia uma vez por linha de Shopee (451x ≈ 370 ms). Agora olha `native_shopee_days` (dias distintos, ≤ ~700 linhas). Mesmas colunas, mesmas fontes (ML/Shopee nativo, Shopee por SKU, Amazon), mesmo resultado.
 - Prova feita em produção antes de aplicar: 49.279 linhas no histórico, 0 divergentes nos dois sentidos; consulta de 7 dias 479 → 95 ms; `commerce_shopee_reconciliation_v1` 500 → 137 ms.
 - Se mexer nessa view de novo: comparar antiga x nova com `EXCEPT ALL` nos dois sentidos no histórico inteiro, dentro de um bloco `DO` que termina em `raise exception 'TESTE_OK'`.
+
+## GA — Etapa 2b da aceleração: funções de "Anúncios com problema" (02/12/2026; migração `20261202230000`)
+- `commerce_problem_groups_v1` (Parou / Em queda / Pior conversão / Nunca vendeu) e `commerce_platform_diagnosis_v1` (Atenção / perdas por plataforma) liam `commerce_current_sales_listing_daily_v1` DUAS vezes (~500 ms cada). Agora leem uma vez num CTE `cs as materialized` e reaproveitam. Restante da lógica idêntico.
+- Prova em produção antes de aplicar: JSON antigo = JSON novo (30, 60 e 90 dias, as duas funções); tempo ~1,7 s → ~0,9 s por chamada.
+- Rotas: `/api/admin/commerce/problems/groups` e `/problems/platforms` (Worker, timeout 15 s).
