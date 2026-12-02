@@ -17,7 +17,8 @@ export function isCacheableViewPath(method, pathname, basePath) {
   if (String(method || '').toUpperCase() !== 'GET') return false;
   return pathname === basePath + '/strategic-view'
     || pathname === basePath + '/decision-center'
-    || pathname === basePath + '/abc-evolution';
+    || pathname === basePath + '/abc-evolution'
+    || pathname === basePath + '/ads-actions';
 }
 
 // Só guarda resposta COMPLETA: status OK, sem consulta que falhou e sem parte indisponível. Resposta parcial seria repetida por 5 min.

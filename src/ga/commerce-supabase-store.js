@@ -244,6 +244,11 @@ export async function commerceProblemGroups(env,{days=30}={}) {
   const data=await supabaseRpc(env,'commerce_problem_groups_v1',{p_days:problemDays(days)},{timeoutMs:15000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:{items:[],counts:{}};
 }
+// Tela "Anúncios: o que fazer" (GA-017): uma linha por anúncio+variação com grupo, queda e dinheiro em jogo. Somente leitura.
+export async function commerceAdsActions(env,{days=30}={}) {
+  const data=await supabaseRpc(env,'commerce_ads_actions_v1',{p_days:problemDays(days)},{timeoutMs:15000});
+  return data&&typeof data==='object'&&!Array.isArray(data)?data:{rows:[]};
+}
 export async function commerceProblemPlatforms(env,{days=30}={}) {
   const data=await supabaseRpc(env,'commerce_platform_diagnosis_v1',{p_days:problemDays(days)},{timeoutMs:15000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:{platforms:[]};
