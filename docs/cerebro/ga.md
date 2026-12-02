@@ -149,3 +149,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Cache das vendas diárias (02/12/2026): `commerce_sales_daily_source_v2` agora lê `commerce_sales_daily_cache_v1` quando válido (gen = built_gen) e cai no `..._live_v2` senão. Se alterar essas 4 tabelas por SQL manual, rode `select commerce_sales_daily_cache_refresh_v1();` depois. Detalhes em MAPA-GA.
 
 - View `commerce_current_sales_listing_daily_v1` (02/12/2026): anti-join agora usa `native_shopee_days`; resultado idêntico (provado no histórico inteiro). Mudar essa view afeta todas as telas de vendas: sempre comparar antiga x nova. Ver MAPA-GA.
+
+- Funções `commerce_problem_groups_v1` e `commerce_platform_diagnosis_v1` (02/12/2026): leem a view de vendas uma só vez (CTE `cs`). Ao mexer, não voltar a ler a view duas vezes. Ver MAPA-GA.
