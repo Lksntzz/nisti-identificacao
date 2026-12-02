@@ -152,3 +152,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - View `commerce_current_sales_listing_daily_v1` (02/12/2026): anti-join agora usa `native_shopee_days`; resultado idêntico (provado no histórico inteiro). Mudar essa view afeta todas as telas de vendas: sempre comparar antiga x nova. Ver MAPA-GA.
 
 - Funções `commerce_problem_groups_v1` e `commerce_platform_diagnosis_v1` (02/12/2026): leem a view de vendas uma só vez (CTE `cs`). Ao mexer, não voltar a ler a view duas vezes. Ver MAPA-GA.
+
+- Coluna lateral (02/12/2026): ABC, Em alta e Muita visita pouca venda só no Dashboard; Lista de anúncios mantém só Vendas por mês. Ver MAPA-GA.

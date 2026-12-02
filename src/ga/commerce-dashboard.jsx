@@ -799,7 +799,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
         {mode==='overview'&&platform!=='TODAS'&&<Panel title="Resumo do período" icon="list" source="summary">
           <PlatformSummary daily={splitRows} platform={platform} all={all||yearSel}/>
         </Panel>}
-        {<Panel title={'ABC · '+abcLabel} icon="pie" source="abc" className="ndb-abc-panel" aside={<button type="button" className="ndb-link" onClick={()=>openAbc(null,true)}>Ver curva</button>}>
+        {mode==='overview'&&<Panel title={'ABC · '+abcLabel} icon="pie" source="abc" className="ndb-abc-panel" aside={<button type="button" className="ndb-link" onClick={()=>openAbc(null,true)}>Ver curva</button>}>
           {platform==='TODAS'&&<div className="ndb-seg ndb-abc-plat" role="group" aria-label="Plataforma da curva ABC">{['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO','AMAZON'].map(v=><button key={v} type="button" className={v===abcPlat?'is-active':''} aria-pressed={v===abcPlat} onClick={()=>setAbcPlat(v)}>{v==='TODAS'?'Global':PLATFORM_LABEL[v]}</button>)}</div>}
           <div className="ndb-abc">
             {classes.map(c=><button type="button" key={c.class} className={'ndb-abc-card c-'+c.class+(mode==='explorer'&&tab==='abc'&&cls===c.class?' is-active':'')} onClick={()=>openAbc(c.class,false)} aria-pressed={mode==='explorer'&&tab==='abc'&&cls===c.class} title={CLASS_NOTE[c.class]+' · '+money(c.revenue)}>
@@ -810,8 +810,8 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
             {classes.length===0&&!loading&&<p className="ndb-empty">Sem vendas no período.</p>}
           </div>
         </Panel>}
-        {<Panel title="Em alta" icon="down" source="growing" className="ndb-side-panel ndb-grow-panel"><GrowingList rows={growingRows} all={all} hasOverview={Boolean(overview)}/></Panel>}
-        {mode==='explorer'&&<Panel title="Muita visita, pouca venda" icon="eye" source="lowconv" className="ndb-side-panel"><LowConversionList platform={platform} rows={lowConvRows} hasPerf={hasPerf} note={perfNotes.length?'Relatórios: '+perfNotes.join(' · ')+'. Visitas e conversão valem para o período de cada relatório.':''}/></Panel>}
+        {mode==='overview'&&<Panel title="Em alta" icon="down" source="growing" className="ndb-side-panel ndb-grow-panel"><GrowingList rows={growingRows} all={all} hasOverview={Boolean(overview)}/></Panel>}
+        {mode==='overview'&&<Panel title="Muita visita, pouca venda" icon="eye" source="lowconv" className="ndb-side-panel"><LowConversionList platform={platform} rows={lowConvRows} hasPerf={hasPerf} note={perfNotes.length?'Relatórios: '+perfNotes.join(' · ')+'. Visitas e conversão valem para o período de cada relatório.':''}/></Panel>}
         {mode==='explorer'&&<Panel title="Vendas por mês (unidades)" icon="chart" source="monthly" className="ndb-side-panel"><MonthlyUnits months={monthly?.months} platform={platform} onPick={setMonth}/></Panel>}
       </aside>
     </div>
