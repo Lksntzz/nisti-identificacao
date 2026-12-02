@@ -62,3 +62,9 @@ test('o período digitado é validado: datas reais, fim depois do início, no m�
   assert.throws(() => validateAmazonPeriod('2026-11-01', '2026-12-05', today), /futuro/);
   assert.equal(validateAmazonPeriod('2026-12-02', '2026-12-02', today).days, 1);
 });
+
+test('sem período informado, só lê o arquivo (as datas são sugeridas e confirmadas depois)', () => {
+  const r = parseAmazonPerformanceSheets(OK, 'metric-data_1.xlsx');
+  assert.deepEqual(r.report, { filename: 'metric-data_1.xlsx' });
+  assert.equal(r.days, null); assert.equal(r.totals.sessions, 1500);
+});

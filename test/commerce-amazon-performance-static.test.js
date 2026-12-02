@@ -21,3 +21,12 @@ test('rotas, loja, importação e dashboard ligados', () => {
   assert.ok(read('src/ga/commerce-dashboard.jsx').includes('/amazon/performance/latest'));
   assert.doesNotMatch(read('src/ga/commerce-dashboard.jsx'), /desempenho \(visitas e conversão\) ainda não existem/);
 });
+
+test('sugestão de período: função só leitura, fechada ao público, rota e tela ligadas', () => {
+  const m = read('supabase/migrations/20261202200000_commerce_amazon_performance_suggest_period_v1.sql');
+  assert.match(m, /revoke all on function public\.commerce_amazon_performance_suggest_period_v1/);
+  assert.match(m, /grant execute on function public\.commerce_amazon_performance_suggest_period_v1\(bigint,numeric,date\) to service_role/);
+  assert.doesNotMatch(m, /\b(insert into|update public|delete from|drop |truncate)\b/i);
+  assert.ok(read('src/ga/commerce-admin-router.js').includes('/amazon/performance/suggest-period'));
+  assert.ok(read('src/ga/commerce-amazon-performance-import.jsx').includes('suggest-period'));
+});

@@ -14,28 +14,40 @@ export default function CommerceAmazonPerformanceImport(){
   const [start,setStart]=useState(''),[end,setEnd]=useState('');
   const [file,setFile]=useState(null),[parsed,setParsed]=useState(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[saved,setSaved]=useState(null);
-  async function read(value,s,e){
-    setParsed(null);setError('');setSaved(null);
+  const [hint,setHint]=useState('');
+  const exportedOf=f=>{const d=new Date(f.lastModified||Date.now());return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  // O arquivo não traz as datas: o sistema SUGERE o período comparando com as vendas da Amazon no GA; a pessoa confere e pode mudar.
+  async function choose(ev){
+    const value=ev.target.files?.[0]||null;ev.target.value='';
+    setFile(value);setParsed(null);setError('');setSaved(null);setHint('');
     if(!value)return;
     setBusy(true);
     try{
-      validateAmazonPeriod(s,e);
-      setParsed(await readAmazonPerformanceFile(value,{start:s,end:e}));
+      const p=await readAmazonPerformanceFile(value);
+      setParsed(p);
+      try{
+        const r=await commerceApi('/api/admin/commerce/amazon/performance/suggest-period',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({units:p.totals.units,revenue:p.totals.revenue,exported:exportedOf(value)})});
+        const g=r?.suggestion;
+        if(g?.start&&g?.end){
+          setStart(g.start);setEnd(g.end);
+          setHint((g.confident?'Datas sugeridas pelo sistema, conferidas com as vendas da Amazon no GA':'Datas sugeridas, MAS a conferência com o GA não fechou bem')
+            +' (diferença de '+String(g.units_diff_pct).replace('.',',')+'% nas unidades e '+String(g.revenue_diff_pct).replace('.',',')+'% na receita). Confira com as datas da Amazon antes de importar.');
+        }else setHint('O sistema não conseguiu sugerir o período. Digite as datas usadas na Amazon.');
+      }catch{setHint('O sistema não conseguiu sugerir o período. Digite as datas usadas na Amazon.');}
     }catch(err){setError(err.message||'Arquivo inválido.');}
     finally{setBusy(false);}
   }
-  function choose(ev){
-    const value=ev.target.files?.[0]||null;ev.target.value='';
-    setFile(value);read(value,start,end);
-  }
-  function changeDates(s,e){setStart(s);setEnd(e);if(file)read(file,s,e);}
   async function save(){
     if(!parsed||busy)return;
-    setBusy(true);setError('');setSaved(null);
+    setError('');
+    let per;
+    try{per=validateAmazonPeriod(start,end);}catch(err){setError(err.message);return;}
+    setBusy(true);setSaved(null);
     try{
       setSaved(await commerceApi('/api/admin/commerce/amazon/performance/reports',{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({report:parsed.report,rows:parsed.rows})
+        body:JSON.stringify({report:{...parsed.report,start:per.start,end:per.end},rows:parsed.rows})
       }));
     }catch(err){setError(err.message||'Falha ao importar o desempenho.');}
     finally{setBusy(false);}
@@ -47,21 +59,21 @@ export default function CommerceAmazonPerformanceImport(){
         Mostra sessões (visitas), visualizações, unidades e conversão de cada anúncio. Não altera vendas, pedidos nem SKUs.</p>
     </header>
     <fieldset className="ml-perf-account" disabled={busy}>
-      <legend>Período do relatório (o arquivo não traz as datas)</legend>
-      <label>De <input type="date" value={start} onChange={ev=>changeDates(ev.target.value,end)}/></label>{' '}
-      <label>até <input type="date" value={end} onChange={ev=>changeDates(start,ev.target.value)}/></label>
-      <small style={{display:'block'}}>Use as datas escolhidas na Amazon. A Amazon avisa "Dados atualizados em": o fim do período não deve passar dessa data.</small>
+      <legend>Período do relatório (a Amazon não grava as datas no arquivo; o sistema sugere ao escolher o arquivo)</legend>
+      <label>De <input type="date" value={start} onChange={ev=>{setStart(ev.target.value);setHint('');}}/></label>{' '}
+      <label>até <input type="date" value={end} onChange={ev=>{setEnd(ev.target.value);setHint('');}}/></label>
+      <small style={{display:'block'}}>{hint||'Escolha o arquivo e o sistema sugere o período.'} Use as datas escolhidas na Amazon. A Amazon avisa "Dados atualizados em": o fim do período não deve passar dessa data.</small>
     </fieldset>
     <label className="shopee-ads-drop">Selecionar relatório (.xlsx)
       <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={busy} onChange={choose}/>
-      <small>{file?.name||'Escolha as datas e depois o arquivo.'}</small>
+      <small>{file?.name||'Nenhum arquivo escolhido.'}</small>
     </label>
     {busy&&<p role="status">Conferindo ou importando relatório…</p>}
     {error&&<p className="shopee-ads-error" role="alert">{error}</p>}
     {parsed&&<div className="shopee-ads-preview">
       <h4>Conferência antes da importação</h4>
       <div className="shopee-ads-facts">
-        <span><small>Período</small><strong>{date(parsed.report.start)} a {date(parsed.report.end)} ({num(parsed.days)} dias)</strong></span>
+        <span><small>Período</small><strong>{start&&end?date(start)+' a '+date(end):'confirme as datas acima'}</strong></span>
         <span><small>Produtos no arquivo</small><strong>{num(parsed.totals.rows)}</strong></span>
         <span><small>Sessões</small><strong>{num(parsed.totals.sessions)}</strong></span>
         <span><small>Unidades pedidas</small><strong>{num(parsed.totals.units)}</strong></span>
