@@ -29,3 +29,10 @@ test('lista de anúncios: coluna Funil Shopee só para Shopee e busca o relatór
   assert.match(ui,/item\.source==='SHOPEE'\?funnelFor\(/);
   assert.match(ui,/<th title="[^"]*">Funil Shopee<\/th>/);
 });
+
+test('Desempenho: colunas opcionais Impressões, CTR e Pedidos no seletor "+ Colunas"',()=>{
+  const ui=readFileSync(new URL('../src/ga/commerce-dashboard.jsx',import.meta.url),'utf8');
+  assert.match(ui,/\['impr','Impressões'\],\['ctr','CTR'\],\['orders','Pedidos'\]/);
+  assert.match(ui,/pf\.clicks\/pf\.impressions\*100/); // CTR = cliques ÷ impressões, recalculado
+  assert.match(ui,/showImpr&&<th/);assert.match(ui,/showCtr&&<td/);assert.match(ui,/showOrders&&<td/);
+});
