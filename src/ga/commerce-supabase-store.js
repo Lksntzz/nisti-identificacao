@@ -1324,6 +1324,17 @@ export async function commerceAppendSalesImportSummary(env, batchId, rows = []) 
   }, { timeoutMs: 8000 }) || 0);
 }
 
+// Refaz o cache das vendas diárias (migração 20261202210000). Segurança: o banco só usa o cache quando ele bate com os dados;
+// se esta chamada falhar, as telas continuam corretas (calculam ao vivo, só mais devagar). Nunca derruba a importação.
+export async function commerceRefreshSalesDailyCache(env) {
+  try {
+    return await supabaseRpc(env, 'commerce_sales_daily_cache_refresh_v1', {}, { timeoutMs: 15000 });
+  } catch (error) {
+    console.error('[Commerce] Cache de vendas diárias não atualizado:', String(error?.message || error));
+    return null;
+  }
+}
+
 export async function commerceCommitSalesImport(env, batchId) {
   const id = cleanId(batchId);
   if (!id) throw new Error('batch_id de vendas inválido.');
@@ -1333,6 +1344,7 @@ export async function commerceCommitSalesImport(env, batchId) {
   }, { timeoutMs: 20000 });
   if (String(result?.status||'').toUpperCase()==='COMMITTED') {
     await refreshShopeeYearAliases(env);
+    await commerceRefreshSalesDailyCache(env);
     try {
       const finance=await supabaseRpc(env,'commerce_activate_shopee_finance_v2',{
         p_batch_id:id
