@@ -664,3 +664,6 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 
 ## GA — Coluna lateral do Dashboard x Lista de anúncios (02/12/2026)
 - Cartões ABC, Em alta e "Muita visita, pouca venda" aparecem só no modo Dashboard (`mode==='overview'`). Na Lista de anúncios (`mode==='explorer'`) a coluna lateral fica só com "Vendas por mês (unidades)"; o filtro de classe A/B/C continua dentro da própria lista. Dados dos cartões carregam nos dois modos; mudou só onde aparecem.
+
+## GA — Lista de anúncios sem coluna lateral (02/12/2026)
+- A coluna lateral (`<aside className="ndb-right">`) é desenhada só no modo Dashboard. Na Lista de anúncios (`mode==='explorer'`) saiu o cartão "Vendas por mês (unidades)" (o Dashboard já tem o seu) e a tabela ocupa a largura toda (`.ndb-root.is-explorer .ndb-main{grid-template-columns:minmax(0,1fr)}`). Para filtrar por mês na lista, use o seletor de período do cabeçalho.
