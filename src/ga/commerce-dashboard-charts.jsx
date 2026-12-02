@@ -15,8 +15,8 @@ export const PLATS=[['SHOPEE','Shopee','shopee','units_shopee','prev_shopee','pr
   ['ML_ANTIGO','ML Antigo','ml_antigo','units_ml_antigo','prev_ml_antigo','prev_units_ml_antigo','#2a78d6'],
   ['ML_NOVO','ML Novo','ml_novo','units_ml_novo','prev_ml_novo','prev_units_ml_novo','#7b4fd4'],
   ['AMAZON','Amazon','amazon','units_amazon','prev_amazon','prev_units_amazon','#d98a00']];
-// Consolidado = só as 3 plataformas de sempre; a Amazon só aparece quando escolhida.
-const visible=(platform,code)=>platform==='TODAS'?code!=='AMAZON':platform===code;
+// Consolidado = todas as plataformas, Amazon inclusa; uma plataforma escolhida mostra só ela.
+const visible=(platform,code)=>platform==='TODAS'||platform===code;
 
 // Largura real do quadro do gráfico: o desenho usa o tamanho verdadeiro (texto e barras não "esticam" em monitor grande).
 function useBoxWidth(){
