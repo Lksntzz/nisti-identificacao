@@ -394,7 +394,7 @@ export async function commerceSalesDashboardMonthlyV1(env,filters={}) {
 export async function commerceListingCohortsV1(env,filters={}) {
   const platform=String(cleanText(filters.platform)||'TODAS').toUpperCase();
   const data=await supabaseRpc(env,'commerce_listing_cohorts_v5',{
-    p_platform:['SHOPEE','ML'].includes(platform)?platform:'TODAS',
+    p_platform:['SHOPEE','ML','AMAZON'].includes(platform)?platform:'TODAS',
     p_account:['ANTIGO','NOVO'].includes(String(filters.account||'').toUpperCase())?String(filters.account).toUpperCase():null
   },{timeoutMs:15000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:{months:[]};
