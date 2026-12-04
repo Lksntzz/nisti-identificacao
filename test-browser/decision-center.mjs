@@ -69,13 +69,13 @@ async function open(browser,{sim=createSimulator(),viewport={width:1365,height:1
   await page.goto(URL_VIEW,{waitUntil:'domcontentloaded'});
   return {page,context,sim,errors};
 }
-const pick=(page,id)=>page.locator('[aria-label="Conta"] button',{hasText:NAME[id]});
+const pick=(page,id)=>page.locator('[aria-label="Plataforma"] [role="radio"]',{hasText:NAME[id]});
 const body=page=>page.locator('[data-testid="decision-center"]').evaluate(e=>e.textContent);
 const ready=(page,id)=>page.waitForFunction(n=>document.querySelector('[data-testid="decision-center"] tbody')?.textContent.includes(n),'Caderno '+NAME[id]);
 
 test('três contas: faixas, contagens, só GET, sem termos financeiros e capturas',async b=>{
   const {page,sim,context,errors}=await open(b);
-  const labels=await page.locator('[aria-label="Conta"] button').allInnerTexts();
+  const labels=await page.locator('[aria-label="Plataforma"] [role="radio"]').allInnerTexts();
   assert.deepEqual(labels.map(s=>s.trim()),['Shopee','ML Antigo','ML Novo','Amazon']);
   for(const id of ['SHOPEE','ML_ANTIGO','ML_NOVO']){
     await pick(page,id).click();await ready(page,id);
@@ -131,7 +131,7 @@ test('troca rápida de conta: resposta lenta da conta anterior nunca aparece na 
 test('troca rápida de período: resposta de 7 dias não aparece sob 30 dias',async b=>{
   const sim=createSimulator();sim.hold('SHOPEE',7);
   const {page,context}=await open(b,{sim});
-  await page.locator('[aria-label="Período"] button',{hasText:'30 dias'}).click();
+  await page.locator('.ndb-dd-btn',{hasText:'Período'}).click();await page.locator('[role="option"]',{hasText:'30 dias'}).click();
   await ready(page,'SHOPEE');
   sim.release('SHOPEE',7);await page.waitForTimeout(400);
   assert.match(await body(page),/anterior 25\/09\/2026 a 24\/10\/2026/);

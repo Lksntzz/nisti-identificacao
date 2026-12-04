@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
+import './commerce-dashboard.css';
 
 // Seletor suave do GA (usado no Dashboard e na barra padrão das telas). Vive aqui para as telas não importarem o Dashboard.
 export function Dropdown({label,value,options,onChange}){
