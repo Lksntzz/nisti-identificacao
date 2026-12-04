@@ -726,3 +726,6 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - `PlatformSelector` aceita `options` (padrão = `SCOPE_PLATFORMS`, Dashboard intacto). `Dropdown` passou para `commerce-dropdown.jsx` (o Dashboard reexporta, nada muda para quem importa).
 - Teste de preservação (`commerce-abc-ui`) liberou `commerce-decision-center.*` e `commerce-abc-evolution.*` (autorizado pelo Lucas em 04/12/2026).
 - Falta padronizar: Produtos (cadastro), Importações, Qualidade, Lista/Ficha e Diagnóstico de anúncios (etapas seguintes).
+
+## GA-027 — Texto explicativo da faixa vai para o ícone ⓘ (04/12/2026)
+- `ScreenBar` ganhou a prop `info`: o texto explicativo da tela ("somente leitura…") abre num ícone ⓘ ao lado do período, em vez de ficar como linha solta. Aplicado na Central de decisões e na Evolução ABC. As demais linhas (datas, fontes, notas de cobertura) seguem como estavam.
