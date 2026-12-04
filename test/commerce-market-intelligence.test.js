@@ -40,7 +40,8 @@ test('destinos parciais não viram vendas zero e precisam conciliar com o total 
  assert.equal(marketRegionUnits(partial,'33'),null);
  assert.equal(marketRegionUnits(partial,''),100);
  const full=normalizeMarketRegions({national:100,identified:100,unidentified:0,states:{35:100}});
- assert.equal(marketRegionUnits(full,'33'),0);
+ assert.equal(marketRegionUnits(full,'33'),null);
+ assert.equal(marketRegionUnits(full,'33',true),0);
  assert.equal(normalizeMarketRegions({national:100,identified:100,unidentified:0,states:{35:101}}),null);
  assert.equal(normalizeMarketRegions({national:100,identified:80,unidentified:0,states:{35:80}}),null);
  assert.equal(normalizeMarketRegions({national:100,identified:100,unidentified:0,states:{99:100}}),null);
