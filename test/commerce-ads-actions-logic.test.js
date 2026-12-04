@@ -59,3 +59,26 @@ test('CSV em português: cabeçalho, ; como separador, aspas escapadas, vírgula
   assert.match(line, /"Caderno ""Top""; azul"/);
   assert.match(line, /1234,50/); assert.match(line, /-41,2/); assert.match(line, /Melhorar anúncio/);
 });
+
+test('GA-022: matriz mês a mês por variação, com "sem variação" e total do anúncio', async () => {
+  const { monthMatrix, variationRows } = await import('../src/ga/commerce-ads-actions-logic.js');
+  const row = { platform: 'SHOPEE', external_listing_id: '1' };
+  const rows = [
+    { platform: 'SHOPEE', external_listing_id: '1', variation_id: 'a', variation_name: 'Rosa' },
+    { platform: 'SHOPEE', external_listing_id: '1', variation_id: 'b', variation_name: 'Azul' },
+    { platform: 'SHOPEE', external_listing_id: '1', variation_id: null, variation_name: 'Sem variação identificada' },
+    { platform: 'SHOPEE', external_listing_id: '2', variation_id: 'c', variation_name: 'Outro anúncio' },
+    { platform: 'AMAZON', external_listing_id: '1', variation_id: null, variation_name: null }
+  ];
+  const sib = variationRows({ rows }, row);
+  assert.equal(sib.length, 3);
+  const mx = monthMatrix(sib, {
+    variations: { a: [{ month: '2026-10', units: 5 }, { month: '2026-11', units: 7 }], b: [{ month: '2026-11', units: 2 }] },
+    listing: [{ month: '2026-10', units: 5 }, { month: '2026-11', units: 12 }]
+  });
+  assert.deepEqual(mx.yms, ['2026-10', '2026-11']);
+  assert.deepEqual(mx.lines.map(l => [l.name, l.vals]), [['Rosa', [5, 7]], ['Azul', [0, 2]]]);
+  assert.deepEqual(mx.total, [5, 12]);
+  assert.deepEqual(mx.resid, [0, 3]);
+  assert.equal(monthMatrix(sib, { variations: { a: [{ month: '2026-10', units: 5 }], b: [] }, listing: [{ month: '2026-10', units: 5 }] }).resid, null);
+});

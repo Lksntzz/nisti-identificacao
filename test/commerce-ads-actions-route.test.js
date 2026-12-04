@@ -34,3 +34,12 @@ test('GA-019: rota /ads-actions/ml-funnel valida o id e usa a função SQL só d
   assert.match(sql, /revoke all on function public\.commerce_ml_listing_funnel_v1\(text\) from public, anon, authenticated/);
   assert.match(sql, /grant execute on function public\.commerce_ml_listing_funnel_v1\(text\) to service_role/);
 });
+
+test('GA-022: rota /ads-actions/variation-months valida o id; SQL só de leitura com revoke/grant', () => {
+  const router = readFileSync(new URL('../src/ga/commerce-admin-router.js', import.meta.url), 'utf8');
+  const store = readFileSync(new URL('../src/ga/commerce-supabase-store.js', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/20261204170000_commerce_shopee_variation_months_v1.sql', import.meta.url), 'utf8');
+  assert.match(router, /\/ads-actions\/variation-months/); assert.match(store, /commerce_shopee_variation_months_v1/);
+  assert.match(sql, /stable/); assert.match(sql, /revoke all on function public\.commerce_shopee_variation_months_v1\(text\) from public, anon, authenticated/);
+  assert.match(sql, /grant execute on function public\.commerce_shopee_variation_months_v1\(text\) to service_role/);
+});

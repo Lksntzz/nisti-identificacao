@@ -170,3 +170,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Visual Diagnóstico (04/12/2026): faixa de resumo, chips com cor, barra de situação por linha. Só CSS/JSX. Ver MAPA-GA (GA-020).
 
 - Diagnóstico (04/12/2026): dois índices — Anúncios (`listings`, bate com Dashboard) e Variações (`rows`). Nunca somar um com o outro. Ver MAPA-GA (GA-021).
+
+- Variações (04/12/2026): gaveta mostra dados e mês a mês de cada variação via `/ads-actions/variation-months`. `fetchCommercialManager` já devolve JSON: nunca chamar `.json()` no resultado (bug do painel ML corrigido). Janela/aviso do Diagnóstico ficam no ícone ⓘ. Ver MAPA-GA (GA-022).

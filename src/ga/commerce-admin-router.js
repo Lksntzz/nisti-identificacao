@@ -63,6 +63,7 @@ import {
   commerceProblemGroups,
   commerceAdsActions,
   commerceMlListingFunnel,
+  commerceShopeeVariationMonths,
   commerceProblemPlatforms,
   commerceSalesDashboardMonthlyV1,
   commerceSalesDashboardMonthSeriesV1,
@@ -584,6 +585,11 @@ async function handleCommerceAdminRequestUncached(request, env) {
       const id=String(query(url,'id')||'').replace(/\D/g,'');
       if(!/^\d{6,14}$/.test(id))return json({error:'Anúncio inválido.'},400);
       return json(await commerceMlListingFunnel(env,{id}));
+    }
+    if(method==='GET'&&pathname===BASE_PATH+'/ads-actions/variation-months'){
+      const id=String(query(url,'id')||'').replace(/\D/g,'');
+      if(!/^\d{6,20}$/.test(id))return json({error:'Anúncio inválido.'},400);
+      return json(await commerceShopeeVariationMonths(env,{id}));
     }
     if(method==='GET'&&pathname===BASE_PATH+'/ads-actions'){
       const days=Number(query(url,'days')||30);

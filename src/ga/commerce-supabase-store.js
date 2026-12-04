@@ -299,6 +299,13 @@ export async function commerceMlListingFunnel(env,{id=''}={}) {
   return {reports:Array.isArray(data)?data:[]};
 }
 
+export async function commerceShopeeVariationMonths(env,{id=''}={}) {
+  const digits=String(id||'').replace(/\D/g,'');
+  if(!/^\d{6,20}$/.test(digits))throw Object.assign(new Error('Anúncio inválido.'),{status:400});
+  const data=await supabaseRpc(env,'commerce_shopee_variation_months_v1',{p_external_listing_id:digits},{timeoutMs:8000});
+  return {variations:data?.variations&&typeof data.variations==='object'?data.variations:{},listing:Array.isArray(data?.listing)?data.listing:[]};
+}
+
 export async function commerceAnnualCoverage(env) {
   const coverage=await supabaseRpc(env,'commerce_annual_compare_coverage_v1',{},{timeoutMs:10000});
   return {coverage:Array.isArray(coverage)?coverage:[]};
