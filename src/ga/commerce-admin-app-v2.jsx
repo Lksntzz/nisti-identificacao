@@ -8,6 +8,7 @@ import CommerceProductsView from './commerce-products-view.jsx';
 import CommerceDashboard from './commerce-dashboard.jsx';
 import CommerceImportHistory from './commerce-import-history.jsx';
 import CommerceDataQuality from './commerce-data-quality.jsx';
+import CommerceMarketIntelligence from './commerce-market-intelligence.jsx';
 import CommerceStrategicView from './commerce-strategic-view.jsx';
 import CommerceStrategicNew from './commerce-strategic-new.jsx';
 import {isNewLayout} from './commerce-strategic-headline-logic.js';
@@ -35,7 +36,8 @@ const NAV_ITEMS = Object.freeze([
   { id: 'catalog', label: 'Ficha dos anúncios', icon: 'grid' },
   { id: 'planning', label: 'Produtos (cadastro)', icon: 'package' },
   { id: 'imports', label: 'Histórico de importações', icon: 'upload' },
-  { id: 'quality', label: 'Qualidade dos dados', icon: 'shield' }
+  { id: 'quality', label: 'Qualidade dos dados', icon: 'shield' },
+  { id: 'marketIntelligence', label: 'Inteligência de Mercado', icon: 'target' }
 ]);
 
 const COMMERCIAL_SUBITEMS = Object.freeze([
@@ -45,13 +47,14 @@ const COMMERCIAL_SUBITEMS = Object.freeze([
 
 // Grupos do menu e frase de cada tela (aparece embaixo do título e ao passar o mouse). 'categories' é a visão de categorias da Ficha dos anúncios.
 const MENU_GROUPS = Object.freeze([
-  { title: 'VENDAS', ids: ['dashboard', 'categories'] },
+  { title: 'VENDAS', ids: ['dashboard', 'categories', 'marketIntelligence'] },
   { title: 'AÇÃO', ids: ['adsActions', 'decisions'] },
   { title: 'CATÁLOGO', ids: ['catalog', 'planning'] },
   { title: 'DADOS', ids: ['imports', 'quality'] }
 ]);
 const VIEW_HINTS = Object.freeze({
   dashboard: 'Totais, gráficos, curva ABC e anúncios em alta.',
+  marketIntelligence: 'Público potencial, indicadores externos e alcance comercial.',
   categories: 'Vendas por coleção e categoria, mês a mês.',
   abcEvolution: 'Como cada produto (SKU) sobe ou desce na curva ABC.',
   adsActions: 'Cada anúncio e variação, com o que fazer e o histórico de vendas.',
@@ -67,6 +70,7 @@ const HIDDEN_FROM_MENU = Object.freeze(['strategic', 'why', 'abcEvolution']);
 
 const VIEW_TITLES = Object.freeze({
   dashboard: 'Resumo de vendas',
+  marketIntelligence: 'Inteligência de Mercado',
   strategic: 'Vendas: subiu ou caiu?',
   decisions: 'Prioridades por conta',
   abcEvolution: 'Curva ABC por produto',
@@ -459,6 +463,7 @@ export default function CommerceAdminAppV2() {
             {activeView === 'abcEvolution' && <CommerceAbcEvolution />}
             {activeView === 'adsActions' && <CommerceAdsActions />}
             {activeView === 'quality' && <CommerceDataQuality />}
+            {activeView === 'marketIntelligence' && <CommerceMarketIntelligence />}
             {activeView === 'why' && <CommerceProblems key={problemsFilter?.nonce || 'menu'} initialFilter={problemsFilter} />}
           </div>
         </main>
