@@ -85,9 +85,10 @@ test('GA-022: leituras usam o JSON já pronto de fetchCommercialManager (nunca .
 test('GA-022: aviso e janela saem do topo e ficam no ícone ⓘ; gaveta mostra dados de cada variação', () => {
   assert.match(ui, /className=\{'naa-info'/); assert.match(ui, /aria-label="Sobre o período e a comparação"/);
   assert.doesNotMatch(ui, /<p className="naa-muted">Janela/); assert.doesNotMatch(ui, /<p className="naa-warn">\{warn\}<\/p>:null\}\n      \{error/);
-  assert.match(ui, /<VariationsPanel row=\{row\}/); assert.match(ui, /Histórico mês a mês desta variação/);
+  assert.match(ui, /<VariationsPanel row=\{row\} data=\{data\} onPick=\{onPick\}/); assert.match(ui, /Histórico mês a mês desta variação/);
   const vars = read('src/ga/commerce-ads-variations.jsx');
-  for (const t of ['Dados de cada variação', 'Vendas por mês de cada variação', 'Total do anúncio', 'Sem variação identificada']) assert.ok(vars.includes(t), t);
+  for (const t of ['Variações deste anúncio', 'Clique numa variação para ver os dados só dela']) assert.ok(vars.includes(t), t);
+  assert.doesNotMatch(vars, /naa-matrix|monthMatrix/);
 });
 
 test('GA-023: histórico mês a mês da gaveta em páginas de 6 meses; outras telas seguem sem páginas', () => {
@@ -97,4 +98,13 @@ test('GA-023: histórico mês a mês da gaveta em páginas de 6 meses; outras te
   assert.match(sb, /const pages=pageSize\?/); assert.match(sb, /Meses mais antigos/); assert.match(sb, /Meses mais recentes/);
   assert.match(sb, /const prev=months\[i-1\]/); // variação mensal usa o histórico inteiro, não a página
   for (const f of ['src/ga/commerce-dashboard.jsx', 'src/ga/commerce-ad-manager.jsx']) assert.doesNotMatch(read(f), /pageSize=/);
+});
+
+test('GA-025: clicar numa variação abre a página dela, com botão para voltar ao anúncio', () => {
+  const vars = read('src/ga/commerce-ads-variations.jsx');
+  assert.match(vars, /onClick=\{\(\)=>onPick\(s\)\}/);
+  assert.match(ui, /onPick=\{setSel\}/);
+  assert.match(ui, /← Voltar ao anúncio/);
+  assert.match(ui, /<Drawer key=\{sel\.platform\+sel\.external_listing_id\+\(sel\.variation_id\|\|sel\.variation_name\|\|''\)\}/);
+  assert.match(ui, /useVariationMonths\(row\.external_listing_id,ownVar\)/);
 });

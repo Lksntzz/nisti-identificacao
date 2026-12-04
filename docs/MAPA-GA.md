@@ -715,3 +715,7 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 
 ## GA-024 — "Curva ABC por produto" sai do menu (04/12/2026)
 - Pedido do Lucas. `abcEvolution` entrou em `HIDDEN_FROM_MENU` e saiu de `MENU_GROUPS` (grupo VENDAS fica com Resumo de vendas e Vendas por categoria). Nada foi apagado: a tela `CommerceAbcEvolution`, as rotas e as funções SQL da curva ABC continuam, e nenhuma outra tela tinha atalho para ela. Para voltar, tirar `'abcEvolution'` de `HIDDEN_FROM_MENU` e recolocar em `MENU_GROUPS`.
+
+## GA-025 — Clicar numa variação abre a página dela (04/12/2026)
+- Substitui, na gaveta do Diagnóstico, a tabela "Dados de cada variação" e a matriz mês a mês do GA-022 (saíram; Lucas não quis dados misturados). Agora "Variações deste anúncio" é uma lista simples e clicável (nome, SKU, vendas, variação % e situação). Clicar numa variação troca a gaveta para a página dela: situação, vendas/faturamento/vs base, vendas por semana e "Histórico mês a mês desta variação" (`/ads-actions/variation-months`, só chamado nessa página). Botão **← Voltar ao anúncio** (usa `listings` de `commerce_ads_actions_v1`). A gaveta remonta (`key` por anúncio+variação), então volta ao topo.
+- Rota e SQL `commerce_shopee_variation_months_v1` do GA-022 seguem; `monthMatrix` foi removida. Visitas e conversão continuam sendo do anúncio inteiro (a Shopee não separa por variação).
