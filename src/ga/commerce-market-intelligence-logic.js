@@ -70,3 +70,25 @@ export function marketPeriod(year,month=''){
 export function observedMarketRatio(units,population,records){
   return Number.isInteger(records)&&records>0?marketRatio(units,population,true):null;
 }
+
+export function validateSinascYear(payload){
+  const {year,rows}=payload||{};
+  if(!Number.isInteger(year)||year<2000||year>2099||!Array.isArray(rows)||rows.length!==672)return false;
+  const validUfs=new Set('11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53'.split(' '));
+  const keys=new Set(), groups=new Map();
+  for(const row of rows){
+    if(!row||!['F','M'].includes(row.sex)||!['brasil','uf'].includes(row.level)||
+      typeof row.period!=='string'||!new RegExp('^'+year+'-(0[1-9]|1[0-2])-01$').test(row.period)||
+      !['preliminar','definitivo'].includes(row.status)||!Number.isSafeInteger(row.value)||row.value<0||row.value>10000000||
+      (row.level==='brasil'?row.uf!=='':!validUfs.has(row.uf)))return false;
+    const group=row.period+'|'+row.sex,key=group+'|'+row.level+'|'+row.uf;
+    if(keys.has(key))return false;
+    keys.add(key);
+    const g=groups.get(group)||{national:null,sum:0,count:0,status:row.status};
+    if(g.status!==row.status)return false;
+    if(row.level==='brasil')g.national=row.value;
+    else {g.sum+=row.value;g.count++;}
+    groups.set(group,g);
+  }
+  return groups.size===24&&[...groups.values()].every(g=>g.count===27&&g.national!==null&&g.sum===g.national);
+}
