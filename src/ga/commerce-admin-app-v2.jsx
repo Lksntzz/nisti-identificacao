@@ -43,6 +43,9 @@ const COMMERCIAL_SUBITEMS = Object.freeze([
   { id: 'why', label: 'Anúncios com problema', icon: 'alert', view: 'why' }
 ]);
 
+// Telas que a nova "Anúncios: o que fazer" substituiu: saem do menu, mas o código e os atalhos (ex.: cartões do Resumo) continuam.
+const HIDDEN_FROM_MENU = Object.freeze(['strategic', 'why']);
+
 const VIEW_TITLES = Object.freeze({
   dashboard: 'Resumo de vendas',
   strategic: 'Vendas: subiu ou caiu?',
@@ -228,7 +231,7 @@ function CommerceSidebar({ activeView, onViewChange, sidebarOpen, onCloseSidebar
           <div className="sidebar-section">
             <span className="sidebar-section-title">COMERCIAL</span>
             <ul className="sidebar-section-list">
-              {NAV_ITEMS.map(item => (
+              {NAV_ITEMS.filter(item => !HIDDEN_FROM_MENU.includes(item.id)).map(item => (
                 <li key={item.id}>
                   <button
                     type="button"
@@ -244,7 +247,7 @@ function CommerceSidebar({ activeView, onViewChange, sidebarOpen, onCloseSidebar
                   </button>
                   {item.id === 'catalog' && (
                     <ul className="sidebar-sublist" aria-label="Lista de anúncios">
-                      {COMMERCIAL_SUBITEMS.map(sub => (
+                      {COMMERCIAL_SUBITEMS.filter(sub => !HIDDEN_FROM_MENU.includes(sub.id)).map(sub => (
                         <li key={sub.id}>
                           <button
                             type="button"

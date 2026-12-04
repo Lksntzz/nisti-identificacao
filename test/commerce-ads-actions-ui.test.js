@@ -43,3 +43,11 @@ test('painel lateral: Criado em e Melhor mês do anúncio', () => {
   assert.match(ui, /bestMonth\(sm\.months,sm\.last_day\)/);
   assert.match(ui, /Criado em/); assert.match(ui, /Melhor mês/); assert.match(ui, /row\.created_on/);
 });
+
+test('menu: "Vendas: subiu ou caiu?" e "Anúncios com problema" saem do menu, mas as telas continuam acessíveis por atalho', () => {
+  assert.match(app, /HIDDEN_FROM_MENU = Object\.freeze\(\['strategic', 'why'\]\)/);
+  assert.match(app, /NAV_ITEMS\.filter\(item => !HIDDEN_FROM_MENU\.includes\(item\.id\)\)/);
+  assert.match(app, /COMMERCIAL_SUBITEMS\.filter\(sub => !HIDDEN_FROM_MENU\.includes\(sub\.id\)\)/);
+  assert.match(app, /activeView === 'why' && <CommerceProblems/);
+  assert.match(app, /activeView === 'strategic' &&/);
+});

@@ -680,3 +680,6 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 
 ## GA-017 — Criado em e Melhor mês no painel de "Anúncios: o que fazer" (04/12/2026)
 - `commerce_ads_actions_v1` devolve também `created_on` (migração `20261204110000`; left join em `commerce_listing_creation_v1` por plataforma+anúncio, ML Antigo/Novo = `ML`; vazio quando o anúncio não está cadastrado ali — hoje só parte dos anúncios da Shopee tem data). O painel mostra "Criado em" ("não informado" se vazio) e "Melhor mês" (mês com mais unidades, de `bestMonth` sobre o histórico mensal do anúncio). Linhas e totais não mudaram.
+
+## GA-017 — Menu limpo (04/12/2026)
+- Lucas aprovou "Anúncios: o que fazer". "Vendas: subiu ou caiu?" (`strategic`) e "Anúncios com problema" (`why`) saíram do menu lateral (`HIDDEN_FROM_MENU` em `commerce-admin-app-v2.jsx`). O código, as rotas e os atalhos continuam: os cartões do Resumo ainda abrem "Anúncios com problema". "Lista de anúncios" fica (tem Finanças, Ads e Pós-venda). Para voltar um item ao menu, basta tirá-lo de `HIDDEN_FROM_MENU`.

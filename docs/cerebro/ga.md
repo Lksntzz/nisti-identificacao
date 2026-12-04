@@ -160,3 +160,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Tela "Anúncios: o que fazer" (GA-017, 02/12/2026): uma linha por anúncio+variação, função SQL `commerce_ads_actions_v1`, rota `/ads-actions`. Soma das variações nunca passa do total do anúncio (a view de vendas manda). Telas antigas seguem até o Lucas aprovar. Ver MAPA-GA.
 
 - Anúncios: o que fazer, painel lateral (04/12/2026): tem "Histórico mês a mês" reaproveitando `MonthsPanelRow`; é por anúncio, não por variação. Ver MAPA-GA.
+
+- Menu (04/12/2026): strategic e why escondidos do menu por HIDDEN_FROM_MENU; telas e atalhos seguem no código. Ver MAPA-GA.
