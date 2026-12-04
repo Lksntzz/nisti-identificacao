@@ -87,8 +87,8 @@ export default function CommerceDecisionCenter(){
     <ScreenBar periodText={v?.window?'Analisado: atual '+rg(v.window.analyzed.current)+' · anterior '+rg(v.window.analyzed.previous)+' (mesmo tamanho, sem sobreposição)':''}
       importedText={v?.window?.last_import_day?'Dados até '+br(v.window.last_import_day):''}
       controls={[{label:'Período',value:days,options:DECISION_DAYS.map(d=>[d,'Últimos '+d+' dias']),onChange:setDays}]}
+      info={<>Prioridades por conta, ordenadas pelo impacto em <b>unidades</b>. Somente leitura: o GA não altera anúncios.</>}
       platform={platform} onPlatform={setPlatform} platforms={DECISION_PLATFORMS}/>
-    <p className="ndc-muted">Prioridades por conta, ordenadas pelo impacto em <b>unidades</b>. Somente leitura: o GA não altera anúncios.</p>
     {loading&&!v&&<p className="ndc-loading" role="status">Carregando…</p>}
     {error&&<p className="ndc-error" role="alert">{error} <button type="button" className="ndc-link" onClick={()=>setTick(x=>x+1)}>Tentar de novo</button></p>}
     {wrong&&<p className="ndc-error" role="alert">A resposta recebida não é da conta ou do período escolhidos e foi descartada.</p>}

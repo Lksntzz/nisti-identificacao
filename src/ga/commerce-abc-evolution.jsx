@@ -245,8 +245,8 @@ export default function CommerceAbcEvolution(){
       controls={[{label:'Comparação',value:mode,options:MODES.map(m=>[m.id,m.label]),onChange:setMode}]}
       extra={monthOn&&<label className="nsb-month">Mês <select value={month} aria-label="Mês" onChange={e=>setMonth(e.target.value)}><option value="">Mês corrente</option>
         {months.slice().reverse().map(h=><option key={h.key} value={h.key}>{mesPt(h.key)}{h.incomplete?' (incompleto)':''}</option>)}</select></label>}
+      info={<>Curva ABC por <b>unidades vendidas</b> em cada conta, por SKU. Somente leitura. A Curva ABC do Dashboard continua como está.</>}
       platform={platform} onPlatform={setPlatform} platforms={PLATFORMS}/>
-    <p className="nae-muted">Curva ABC por <b>unidades vendidas</b> em cada conta, por SKU. Somente leitura. A Curva ABC do Dashboard continua como está.</p>
     {loading&&!v&&<p className="nae-loading" role="status">Carregando…</p>}
     {error&&<p className="nae-error" role="alert">{error} <button type="button" className="nae-link" onClick={()=>setTick(x=>x+1)}>Tentar de novo</button></p>}
     {wrong&&<p className="nae-error" role="alert">A resposta recebida não é da conta ou da comparação escolhidas e foi descartada.</p>}

@@ -9,3 +9,9 @@
 @media (max-width:700px){.nsb-right{justify-content:flex-start}}
 html.ga-dark .nsb-period{color:#9aa6c4}html.ga-dark .nsb-imported{color:#8794b3}
 html.ga-dark .nsb-month select{background:#131a30;border-color:#2a3558;color:#e5ebfa}
+.nsb-info{display:inline-block;position:relative;margin-left:8px;vertical-align:middle}
+.nsb-info summary{list-style:none;cursor:pointer;width:18px;height:18px;border-radius:50%;border:1px solid #9fb0cc;color:#52637b;font:700 11px/16px Inter,system-ui,sans-serif;text-align:center;font-style:italic}
+.nsb-info summary::-webkit-details-marker{display:none}
+.nsb-info[open] summary,.nsb-info summary:hover{border-color:#1d5fd1;color:#1d5fd1}
+.nsb-info>div{position:absolute;z-index:20;left:0;top:26px;width:min(360px,80vw);padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #dbe2ee;box-shadow:0 8px 24px rgba(15,27,61,.14);font-size:12.5px;line-height:1.45;color:#334155;font-style:normal}
+html.ga-dark .nsb-info>div{background:#131a30;border-color:#2a3558;color:#cfd8ef}html.ga-dark .nsb-info summary{border-color:#4a5a85;color:#9aa6c4}
