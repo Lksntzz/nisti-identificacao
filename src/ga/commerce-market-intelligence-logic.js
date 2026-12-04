@@ -92,3 +92,21 @@ export function validateSinascYear(payload){
   }
   return groups.size===24&&[...groups.values()].every(g=>g.count===27&&g.national!==null&&g.sum===g.national);
 }
+
+export function normalizeMarketRegions(payload){
+  if(!payload||typeof payload!=='object'||Array.isArray(payload))return null;
+  const ufs=new Set('11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53'.split(' '));
+  const {national,identified,unidentified,states}=payload;
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  if(!count(identified)||!states||typeof states!=='object'||Array.isArray(states)||!Object.entries(states).every(([k,v])=>ufs.has(k)&&count(v)))return null;
+  if(Object.values(states).reduce((a,b)=>a+b,0)!==identified)return null;
+  if(national===null){return identified===0&&unidentified===null?{national:null,identified,unidentified:null,states:{},complete:false,coverage:null}:null;}
+  if(!count(national)||!count(unidentified)||identified+unidentified!==national)return null;
+  return {national,identified,unidentified,states,complete:identified===national,coverage:national>0?100*identified/national:null};
+}
+
+export function marketRegionUnits(regions,uf){
+  if(!regions||regions.national===null)return null;
+  if(!uf)return regions.national;
+  return Object.hasOwn(regions.states,uf)?regions.states[uf]:regions.complete?0:null;
+}
