@@ -1,5 +1,5 @@
 import React,{useMemo,useState,useRef,useEffect} from 'react';
-import {parseSinascCsv,summarizeMarket,prepareSinascYear,marketPeriod,marketRatio,observedMarketRatio} from './commerce-market-intelligence-logic.js';
+import {parseSinascCsv,summarizeMarket,prepareSinascYear,marketPeriod,marketRatio,marketRegionUnits} from './commerce-market-intelligence-logic.js';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 const API='/api/admin/commerce/market-intelligence';
 import './commerce-dashboard.css';
@@ -40,7 +40,7 @@ export default function CommerceMarketIntelligence(){
   },[]);
   useEffect(()=>{
     setSalesResult(null);setSalesError('');
-    if(!marketPeriod(year,month)||uf)return;
+    if(!marketPeriod(year,month))return;
     const controller=new AbortController();
     const params=new URLSearchParams({year,sex});
     if(month)params.set('month',month);
@@ -48,7 +48,7 @@ export default function CommerceMarketIntelligence(){
       if(!controller.signal.aborted)setSalesResult({key:salesKey,data});
     }).catch(err=>{if(!controller.signal.aborted)setSalesError('Consulta de vendas indisponível.');});
     return ()=>controller.abort();
-  },[year,month,sex,uf]);
+  },[year,month,sex]);
   async function save(){
     if(!dataset||dataset.persisted||saving||busy)return;
     setSaving(true);setError('');
@@ -87,13 +87,21 @@ export default function CommerceMarketIntelligence(){
   },[dataset,year,month,sex,uf]);
   const peak=summary?.monthly.filter(r=>r.value!==null).sort((a,b)=>b.value-a.value)[0];
   const show=v=>v===null||v===undefined?'—':fmt.format(v);
-  const currentSales=!uf&&salesResult?.key===salesKey?salesResult.data:null;
-  const units=currentSales?.units??(currentSales?.coverage_complete?0:null);
-  const verified=marketRatio(units,summary?.selected.value,currentSales?.coverage_complete===true);
-  const reference=observedMarketRatio(units,summary?.selected.value,currentSales?.records);
+  const currentSales=salesResult?.key===salesKey?salesResult.data:null;
+  const regions=currentSales?.regions;
+  const units=marketRegionUnits(regions,uf);
+  const geoComplete=regions?.complete===true;
+  const covered=currentSales?.coverage_complete===true&&(!uf||geoComplete);
+  const verified=marketRatio(units,summary?.selected.value,covered);
+  const reference=marketRatio(units,summary?.selected.value,units!==null&&(!uf||geoComplete||units>0));
   const ratio=verified??reference;
-  const ratioText=ratio===null?'—':ratio.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:3})+'%';
-  const salesStatus=uf?'Destino estadual pendente':currentSales?(currentSales.coverage_complete?'Cobertura comprovada':'Histórico não verificado'):salesError||'Consultando Shopee…';
+  const pct=v=>v===null||v===undefined?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:3})+'%';
+  const ratioText=pct(ratio);
+  const salesStatus=currentSales?(uf&&!geoComplete?'Destinos parciais':currentSales.coverage_complete?'Cobertura temporal comprovada':'Histórico não verificado'):salesError||'Consultando Shopee…';
+  const regionRows=(summary?.byUf||[]).map(r=>{
+    const units=marketRegionUnits(regions,r.code);
+    return {...r,units,index:marketRatio(units,r.value,units!==null&&(geoComplete||units>0))};
+  });
   return <section className="ndb-root ga-market">
     <div className="ndb-head"><div><h2>Alcance de mercado</h2><p>Público potencial por categoria e região.</p></div><span className="ndb-chip tone-neutral">{dataset?.persisted?'Base do GA':'Conferência local'}</span></div>
     <div className="ndb-panel">
@@ -119,13 +127,14 @@ export default function CommerceMarketIntelligence(){
     <div className="ndb-kpis">
       <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Público potencial</span><div className="ndb-kpi-row"><strong>{show(summary.selected.value)}</strong></div><small>{sex==='F'?'Meninas':'Meninos'} nascidos · {summary.selected.months}/{summary.selected.expected} meses presentes</small></div></div>
       <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Nossas vendas</span><div className="ndb-kpi-row"><strong>{show(units)}</strong></div><small>{salesStatus}</small></div></div>
-      <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Índice de alcance</span><div className="ndb-kpi-row"><strong>{ratioText}</strong></div><small>{uf?'Vendas por UF pendentes':verified!==null?'Vendas / nascimentos · cobertura comprovada':reference!==null?'Referência histórica não verificada':'Sem recorte comparável'}</small></div></div>
+      <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Índice de alcance</span><div className="ndb-kpi-row"><strong>{ratioText}</strong></div><small>{verified!==null?'Vendas / nascimentos · cobertura comprovada':reference!==null?(uf&&!geoComplete?'Índice observado · destinos parciais':'Referência histórica não verificada'):'Sem recorte comparável'}</small></div></div>
       <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Situação da fonte</span><div className="ndb-kpi-row"><strong>{summary.selected.status||'Sem dados'}</strong></div><small>SINASC · {uf?UF_NAMES[uf]:'Brasil'}</small></div></div>
     </div>
     <div className="ndb-panel"><h3>Diagnóstico da base</h3><p>{summary.selected.value===null?'Período incompleto: o total e o índice ficam indisponíveis.':fmt.format(summary.selected.value)+' nascimentos no recorte selecionado.'} {peak?'Maior volume mensal observado no ano: '+peak.label+' ('+fmt.format(peak.value)+').':''}</p><p className="ndb-note">Índice de unidades vendidas por nascimento, não participação comprovada nem quantidade de mães atendidas. O recorte histórico não verificado é apresentado como referência, nunca como resultado definitivo.</p></div>
+    <div className="ndb-panel"><h3>Cobertura dos destinos Shopee</h3><p>{regions?.national==null?'Sem total nacional conciliado.':show(regions.identified)+' de '+show(regions.national)+' unidades com UF identificada · '+pct(regions.coverage)}</p><p className="ndb-note">A conciliação geográfica mede apenas os registros importados. Ela não comprova que todos os pedidos do marketplace foram importados. UF ausente não significa zero quando os destinos estão incompletos.</p></div>
     <div className="ndb-row r-half">
       <section className="ndb-panel"><h3>Nascimentos por mês · {year}</h3><div className="ndb-scroll"><table className="ndb-table"><thead><tr><th>Mês</th><th className="num">Nascimentos</th></tr></thead><tbody>{summary.monthly.map(r=><tr key={r.label}><td>{r.label}</td><td className="num">{show(r.value)}</td></tr>)}</tbody></table></div></section>
-      <section className="ndb-panel"><h3>Nascimentos por estado</h3><div className="ndb-scroll"><table className="ndb-table"><thead><tr><th>Estado</th><th className="num">Nascimentos</th></tr></thead><tbody>{summary.byUf.map(r=><tr key={r.code}><td>{r.name}</td><td className="num">{show(r.value)}</td></tr>)}</tbody></table></div></section>
+      <section className="ndb-panel"><h3>Alcance por estado</h3><p className="ndb-note">{!currentSales?'Aguardando vendas.':currentSales.coverage_complete&&geoComplete?'Cobertura temporal e geográfica comprovadas na base importada.':'Índices de referência, não participação comprovada.'}</p><div className="ndb-scroll"><table className="ndb-table"><thead><tr><th>Estado</th><th className="num">Nascimentos</th><th className="num">Vendas identificadas</th><th className="num">Índice</th></tr></thead><tbody>{regionRows.map(r=><tr key={r.code}><td>{r.name}</td><td className="num">{show(r.value)}</td><td className="num">{show(r.units)}</td><td className="num">{pct(r.index)}</td></tr>)}</tbody></table></div></section>
     </div></>:<div className="ndb-panel"><h3>Comece pela fonte oficial</h3><p>Selecione a base agregada do SINASC para conferir o público potencial. Outros indicadores serão conectados nas próximas etapas.</p></div>}
   </section>;
 }
