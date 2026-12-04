@@ -33,7 +33,7 @@ test('menu: item "Anúncios: o que fazer" abre a tela nova e as telas antigas co
 test('painel lateral: histórico mês a mês do anúncio (mesma tabela da Lista de anúncios)', () => {
   assert.match(ui, /import \{useSalesMonths,MonthsPanelRow\} from '\.\/commerce-sales-breakdown\.jsx'/);
   assert.match(ui, /useSalesMonths\(\[\{id:row\.listing_id\}\]\)/);
-  assert.match(ui, /<MonthsPanelRow listingId=\{row\.listing_id\} data=\{sm\} colSpan=\{1\}\/>/);
+  assert.match(ui, /<MonthsPanelRow listingId=\{row\.listing_id\} data=\{sm\} colSpan=\{1\} pageSize=\{6\}\/>/);
   assert.match(ui, /Histórico mês a mês/);
   assert.match(ui, /histórico é do anúncio inteiro/);
 });
@@ -88,4 +88,13 @@ test('GA-022: aviso e janela saem do topo e ficam no ícone ⓘ; gaveta mostra d
   assert.match(ui, /<VariationsPanel row=\{row\}/); assert.match(ui, /Histórico mês a mês desta variação/);
   const vars = read('src/ga/commerce-ads-variations.jsx');
   for (const t of ['Dados de cada variação', 'Vendas por mês de cada variação', 'Total do anúncio', 'Sem variação identificada']) assert.ok(vars.includes(t), t);
+});
+
+test('GA-023: histórico mês a mês da gaveta em páginas de 6 meses; outras telas seguem sem páginas', () => {
+  const sb = read('src/ga/commerce-sales-breakdown.jsx');
+  assert.match(ui, /colSpan=\{1\} pageSize=\{6\}/);
+  assert.match(sb, /export function MonthsPanelRow\(\{listingId,data,colSpan,pageSize\}\)/);
+  assert.match(sb, /const pages=pageSize\?/); assert.match(sb, /Meses mais antigos/); assert.match(sb, /Meses mais recentes/);
+  assert.match(sb, /const prev=months\[i-1\]/); // variação mensal usa o histórico inteiro, não a página
+  for (const f of ['src/ga/commerce-dashboard.jsx', 'src/ga/commerce-ad-manager.jsx']) assert.doesNotMatch(read(f), /pageSize=/);
 });
