@@ -1,0 +1,54 @@
+export function parseSinascCsv(text) {
+  const header='nivel;ano;mes;sexo;nascimentos;indicador;fonte;situacao;codigo_uf;codigo_municipio_sinasc';
+  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(line=>line.trim()!=='');
+  if(lines.shift()!==header) throw Error('Cabeçalho SINASC inválido. Use o CSV agregado.');
+  const records=[], keys=new Set(), national=new Map(), states=new Map(), municipal=new Map();
+  const ufs=new Set('11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53'.split(' '));
+  const add=(map,k,v)=>map.set(k,(map.get(k)||0)+v);
+  for (let i=0;i<lines.length;i++){
+    const fields=lines[i].split(';');
+    const [nivel,ano,mes,sexo,raw,indicador,fonte,situacao,uf,municipio]=fields;
+    const value=Number(raw);
+    const valid=fields.length===10 && ['brasil','uf','municipio'].includes(nivel) &&
+      /^20\d{2}$/.test(ano) && /^(?:[1-9]|1[0-2])$/.test(mes) && ['F','M'].includes(sexo) &&
+      /^\d+$/.test(raw) && Number.isSafeInteger(value) && indicador==='nascidos_vivos' &&
+      fonte==='SINASC' && ['preliminar','definitivo'].includes(situacao) &&
+      (nivel==='brasil'?uf===''&&municipio==='':ufs.has(uf)&&(nivel==='uf'?municipio==='':/^\d{6}$/.test(municipio)&&municipio.startsWith(uf)));
+    if(!valid) throw Error(`Registro inválido na linha ${i+2}.`);
+    const period=`${ano}-${mes.padStart(2,'0')}-${sexo}`;
+    const key=[period,nivel,uf,municipio].join('|');
+    if(keys.has(key)) throw Error(`Registro duplicado na linha ${i+2}.`);
+    keys.add(key);
+    records.push({source:fonte,indicator:indicador,period:`${ano}-${mes.padStart(2,'0')}-01`,sex:sexo,level:nivel,uf,municipality:municipio,status:situacao,value});
+    if(nivel==='brasil')national.set(period,{value,status:situacao});
+    if(nivel==='uf')states.set(`${period}|${uf}`,{value,status:situacao});
+    if(nivel==='municipio')add(municipal,`${period}|${uf}`,value);
+  }
+  if(!records.length||!national.size)throw Error('Arquivo sem totais nacionais.');
+  for(const row of records){
+    const k=row.period.slice(0,7)+'-'+row.sex;
+    if(national.get(k)?.status!==row.status)throw Error(`Situação ou período inconsistente: ${k}.`);
+  }
+  for(const [key,row] of national){
+    let sum=0;
+    for(const uf of ufs){
+      const k=`${key}|${uf}`,state=states.get(k);
+      if(!state)throw Error(`UF ausente: ${k}.`);
+      if((municipal.get(k)||0)!==state.value)throw Error(`Total municipal divergente: ${k}.`);
+      sum+=state.value;
+    }
+    if(sum!==row.value)throw Error(`Total nacional divergente: ${key}.`);
+  }
+  return records;
+}
+
+export function summarizeMarket(records,{year,month=null,sex,level='brasil',uf='',municipality=''}) {
+  const rows=records.filter(r=>r.level===level&&r.period.slice(0,4)===String(year)&&(!month||Number(r.period.slice(5,7))===Number(month))&&r.sex===sex&&r.uf===uf&&r.municipality===municipality);
+  const total=rows.reduce((sum,r)=>sum+r.value,0), expected=month?1:12;
+  return {value:rows.length===expected?total:null,observed:total,months:rows.length,expected,status:rows.some(r=>r.status==='preliminar')?'preliminar':rows.length?'definitivo':null};
+}
+
+export function marketRatio(units,population,coverageComplete){
+  if(!coverageComplete||!Number.isFinite(units)||units<0||!Number.isFinite(population)||population<=0)return null;
+  return 100*units/population;
+}
