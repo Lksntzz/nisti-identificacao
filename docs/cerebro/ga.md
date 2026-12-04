@@ -178,3 +178,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Menu (04/12/2026): Curva ABC por produto (abcEvolution) escondida do menu; código e SQL intactos. Ver MAPA-GA (GA-024).
 
 - Variação (04/12/2026): gaveta com lista clicável; clicar abre a página da variação (mês a mês próprio) e há "Voltar ao anúncio". Ver MAPA-GA (GA-025).
+
+- Cabeçalho padrão (04/12/2026): `ScreenBar` (`commerce-screen-bar.jsx`) = período + dados até + seletores + barra de contas, sem título no corpo. Já em Central de decisões e Evolução ABC; demais telas pendentes. Ver MAPA-GA (GA-026).

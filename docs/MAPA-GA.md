@@ -719,3 +719,10 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 ## GA-025 — Clicar numa variação abre a página dela (04/12/2026)
 - Substitui, na gaveta do Diagnóstico, a tabela "Dados de cada variação" e a matriz mês a mês do GA-022 (saíram; Lucas não quis dados misturados). Agora "Variações deste anúncio" é uma lista simples e clicável (nome, SKU, vendas, variação % e situação). Clicar numa variação troca a gaveta para a página dela: situação, vendas/faturamento/vs base, vendas por semana e "Histórico mês a mês desta variação" (`/ads-actions/variation-months`, só chamado nessa página). Botão **← Voltar ao anúncio** (usa `listings` de `commerce_ads_actions_v1`). A gaveta remonta (`key` por anúncio+variação), então volta ao topo.
 - Rota e SQL `commerce_shopee_variation_months_v1` do GA-022 seguem; `monthMatrix` foi removida. Visitas e conversão continuam sendo do anúncio inteiro (a Shopee não separa por variação).
+
+## GA-026 — Faixa padrão no cabeçalho das telas (04/12/2026)
+- Novo `src/ga/commerce-screen-bar.jsx` (+ `.css`): período em texto à esquerda, "Dados até" e seletores (`Dropdown`) à direita, barra de contas (`PlatformSelector`) abaixo. Mesma aparência da faixa do Dashboard. Sem título: o nome da tela é só o do topo do sistema (menu).
+- Aplicada em **Central de decisões** (Período 7/30 dias; contas Shopee, ML Antigo, ML Novo, Amazon) e **Evolução ABC** (Comparação 7d/30d/Mensal/Anual + Mês; mesmas contas). Os títulos internos ("Central de decisões", "Evolução ABC por produto") saíram; a frase "somente leitura" virou linha de texto pequena.
+- `PlatformSelector` aceita `options` (padrão = `SCOPE_PLATFORMS`, Dashboard intacto). `Dropdown` passou para `commerce-dropdown.jsx` (o Dashboard reexporta, nada muda para quem importa).
+- Teste de preservação (`commerce-abc-ui`) liberou `commerce-decision-center.*` e `commerce-abc-evolution.*` (autorizado pelo Lucas em 04/12/2026).
+- Falta padronizar: Produtos (cadastro), Importações, Qualidade, Lista/Ficha e Diagnóstico de anúncios (etapas seguintes).

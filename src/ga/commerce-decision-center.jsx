@@ -2,6 +2,7 @@ import React,{useEffect,useState} from 'react';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 import {DECISION_PLATFORMS,DECISION_DAYS} from './commerce-decision-logic.js';
 import {scopeKey,isCurrentScope,matchesPlatform} from './commerce-platform-scope-logic.js';
+import ScreenBar from './commerce-screen-bar.jsx';
 import './commerce-decision-center.css';
 
 // GA-014 — Central de decisões comerciais (SOMENTE LEITURA). Só unidades; nenhum botão altera anúncio.
@@ -83,21 +84,16 @@ export default function CommerceDecisionCenter(){
   const essential=(v?.notices||[]).filter(n=>n.essential);
   const down=v?Object.entries(v.parts||{}).filter(([,s])=>s==='INDISPONIVEL'||s==='RESPOSTA_INVALIDA'):[];
   return <div className="ndc" data-testid="decision-center">
-    <header className="ndc-head">
-      <div><h1>Central de decisões</h1><p>Prioridades por conta, ordenadas pelo impacto em <b>unidades</b>. Somente leitura: o GA não altera anúncios.</p></div>
-      <div className="ndc-controls">
-        <div className="ndc-seg" role="group" aria-label="Conta">{DECISION_PLATFORMS.map(p=><button key={p.id} type="button" aria-pressed={platform===p.id}
-          className={platform===p.id?'is-active':''} onClick={()=>setPlatform(p.id)}>{p.label}</button>)}</div>
-        <div className="ndc-seg" role="group" aria-label="Período">{DECISION_DAYS.map(d=><button key={d} type="button" aria-pressed={days===d}
-          className={days===d?'is-active':''} onClick={()=>setDays(d)}>{d} dias</button>)}</div>
-      </div>
-    </header>
+    <ScreenBar periodText={v?.window?'Analisado: atual '+rg(v.window.analyzed.current)+' · anterior '+rg(v.window.analyzed.previous)+' (mesmo tamanho, sem sobreposição)':''}
+      importedText={v?.window?.last_import_day?'Dados até '+br(v.window.last_import_day):''}
+      controls={[{label:'Período',value:days,options:DECISION_DAYS.map(d=>[d,'Últimos '+d+' dias']),onChange:setDays}]}
+      platform={platform} onPlatform={setPlatform} platforms={DECISION_PLATFORMS}/>
+    <p className="ndc-muted">Prioridades por conta, ordenadas pelo impacto em <b>unidades</b>. Somente leitura: o GA não altera anúncios.</p>
     {loading&&!v&&<p className="ndc-loading" role="status">Carregando…</p>}
     {error&&<p className="ndc-error" role="alert">{error} <button type="button" className="ndc-link" onClick={()=>setTick(x=>x+1)}>Tentar de novo</button></p>}
     {wrong&&<p className="ndc-error" role="alert">A resposta recebida não é da conta ou do período escolhidos e foi descartada.</p>}
     {v&&<>
       <div className="ndc-periods" data-testid="periods">{v.window?<>
-        <p>Analisado: atual {rg(v.window.analyzed.current)} · anterior {rg(v.window.analyzed.previous)} <small>(mesmo tamanho, sem sobreposição)</small></p>
         <p className="ndc-muted" data-testid="window-dates">Última data importada: {br(v.window.last_import_day)} · último dia completo comprovado: {v.window.last_complete_day?br(v.window.last_complete_day):'nenhum'}
           {v.window.skipped?.length>0&&<> · fora da análise por não estarem completos: {v.window.skipped.map(x=>br(x.day)+' ('+({PARCIAL:'parcial',COM_REGISTROS:'só com registros',SEM_INFORMACAO:'sem informação'}[x.state]||x.state)+')').join(', ')}</>}</p></>:<p>Períodos indisponíveis</p>}</div>
       <ul className="ndc-sources" aria-label="Fontes">{(v.sources||[]).map(s=><li key={s.name} className={'is-'+String(s.state).toLowerCase()}><b>{s.label}</b>

@@ -1,0 +1,20 @@
+import React from 'react';
+import PlatformSelector from './commerce-platform-selector.jsx';
+import {Dropdown} from './commerce-dropdown.jsx';
+import './commerce-screen-bar.css';
+
+// GA-026 — faixa padrão das telas do GA (a mesma do Dashboard): período em texto à esquerda, "dados até" e seletores à direita,
+// e a barra de contas logo abaixo. O título da tela fica só no topo do sistema; aqui não há título.
+export default function ScreenBar({periodText,importedText,controls=[],platform,onPlatform,platforms,extra=null}){
+  return <div className="nsb" data-testid="screen-bar">
+    <div className="nsb-top">
+      <p className="nsb-period">{periodText||''}</p>
+      <div className="nsb-right">
+        {importedText&&<small className="nsb-imported">{importedText}</small>}
+        {extra}
+        {controls.map(c=><Dropdown key={c.label} label={c.label} value={c.value} options={c.options} onChange={c.onChange}/>)}
+      </div>
+    </div>
+    {platform!=null&&<PlatformSelector value={platform} onChange={onPlatform} options={platforms}/>}
+  </div>;
+}
