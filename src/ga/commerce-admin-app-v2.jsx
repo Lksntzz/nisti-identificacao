@@ -29,11 +29,11 @@ if (IS_GA && typeof document !== 'undefined') document.title = 'GA - Gestor de A
 const NAV_ITEMS = Object.freeze([
   { id: 'dashboard', label: 'Resumo de vendas', icon: 'chart' },
   { id: 'strategic', label: 'Vendas: subiu ou caiu?', icon: 'trend' },
-  { id: 'decisions', label: 'O que fazer agora', icon: 'checklist' },
-  { id: 'abcEvolution', label: 'Curva ABC dos anúncios', icon: 'bars' },
-  { id: 'adsActions', label: 'Anúncios: o que fazer', icon: 'target' },
-  { id: 'catalog', label: 'Lista de anúncios', icon: 'grid' },
-  { id: 'planning', label: 'Planejamento de Produtos', icon: 'package' },
+  { id: 'decisions', label: 'Prioridades por conta', icon: 'checklist' },
+  { id: 'abcEvolution', label: 'Curva ABC por produto', icon: 'bars' },
+  { id: 'adsActions', label: 'Diagnóstico de anúncios', icon: 'target' },
+  { id: 'catalog', label: 'Ficha dos anúncios', icon: 'grid' },
+  { id: 'planning', label: 'Produtos (cadastro)', icon: 'package' },
   { id: 'imports', label: 'Histórico de importações', icon: 'upload' },
   { id: 'quality', label: 'Qualidade dos dados', icon: 'shield' }
 ]);
@@ -43,18 +43,37 @@ const COMMERCIAL_SUBITEMS = Object.freeze([
   { id: 'why', label: 'Anúncios com problema', icon: 'alert', view: 'why' }
 ]);
 
+// Grupos do menu e frase de cada tela (aparece embaixo do título e ao passar o mouse). 'categories' é a visão de categorias da Ficha dos anúncios.
+const MENU_GROUPS = Object.freeze([
+  { title: 'VENDAS', ids: ['dashboard', 'categories', 'abcEvolution'] },
+  { title: 'AÇÃO', ids: ['adsActions', 'decisions'] },
+  { title: 'CATÁLOGO', ids: ['catalog', 'planning'] },
+  { title: 'DADOS', ids: ['imports', 'quality'] }
+]);
+const VIEW_HINTS = Object.freeze({
+  dashboard: 'Totais, gráficos, curva ABC e anúncios em alta.',
+  categories: 'Vendas por coleção e categoria, mês a mês.',
+  abcEvolution: 'Como cada produto (SKU) sobe ou desce na curva ABC.',
+  adsActions: 'Cada anúncio e variação, com o que fazer e o histórico de vendas.',
+  decisions: 'Onde está o maior impacto em unidades, por conta.',
+  catalog: 'Preço, finanças, Ads e pós-venda de cada anúncio.',
+  planning: 'Produtos mestre e SKUs.',
+  imports: 'Planilhas enviadas e quando.',
+  quality: 'Lacunas e inconsistências nos dados.'
+});
+
 // Telas que a nova "Anúncios: o que fazer" substituiu: saem do menu, mas o código e os atalhos (ex.: cartões do Resumo) continuam.
 const HIDDEN_FROM_MENU = Object.freeze(['strategic', 'why']);
 
 const VIEW_TITLES = Object.freeze({
   dashboard: 'Resumo de vendas',
   strategic: 'Vendas: subiu ou caiu?',
-  decisions: 'O que fazer agora',
-  abcEvolution: 'Curva ABC dos anúncios',
-  adsActions: 'Anúncios: o que fazer',
-  catalog: 'Lista de anúncios',
-  planning: 'Planejamento de Produtos NISTI',
-  sales: 'Lista de anúncios',
+  decisions: 'Prioridades por conta',
+  abcEvolution: 'Curva ABC por produto',
+  adsActions: 'Diagnóstico de anúncios',
+  catalog: 'Ficha dos anúncios',
+  planning: 'Produtos (cadastro)',
+  sales: 'Ficha dos anúncios',
   imports: 'Histórico de importações',
   quality: 'Qualidade dos dados',
   why: 'Anúncios com problema'
@@ -228,48 +247,38 @@ function CommerceSidebar({ activeView, onViewChange, sidebarOpen, onCloseSidebar
         </div>}
 
         <nav className="sidebar-nav">
-          <div className="sidebar-section">
-            <span className="sidebar-section-title">COMERCIAL</span>
-            <ul className="sidebar-section-list">
-              {NAV_ITEMS.filter(item => !HIDDEN_FROM_MENU.includes(item.id)).map(item => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={`sidebar-nav-item ${activeView === item.id && (item.id !== 'catalog' || commercialView === 'ads') ? 'active' : ''}`}
-                    onClick={() => {
-                      if (item.id === 'catalog') onCommercialView('ads');
-                      onViewChange(item.id);
-                      onCloseSidebar();
-                    }}
-                  >
-                    <SidebarIcon name={item.icon} />
-                    <span className="sidebar-item-label">{item.label}</span>
-                  </button>
-                  {item.id === 'catalog' && (
-                    <ul className="sidebar-sublist" aria-label="Lista de anúncios">
-                      {COMMERCIAL_SUBITEMS.filter(sub => !HIDDEN_FROM_MENU.includes(sub.id)).map(sub => (
-                        <li key={sub.id}>
-                          <button
-                            type="button"
-                            className={`sidebar-nav-item sidebar-subitem ${(sub.view ? activeView === sub.view : activeView === 'catalog' && commercialView === sub.id) ? 'active' : ''}`}
-                            onClick={() => {
-                              if (sub.view) { onViewChange(sub.view); onCloseSidebar(); return; }
-                              onCommercialView(sub.id);
-                              onViewChange('catalog');
-                              onCloseSidebar();
-                            }}
-                          >
-                            <SidebarIcon name={sub.icon} />
-                            <span className="sidebar-item-label">{sub.label}</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {MENU_GROUPS.map(group => (
+            <div className="sidebar-section" key={group.title}>
+              <span className="sidebar-section-title">{group.title}</span>
+              <ul className="sidebar-section-list">
+                {group.ids.filter(id => !HIDDEN_FROM_MENU.includes(id)).map(id => {
+                  const isCategories = id === 'categories';
+                  const item = isCategories ? COMMERCIAL_SUBITEMS.find(sub => sub.id === 'categories') : NAV_ITEMS.find(entry => entry.id === id);
+                  const isActive = isCategories
+                    ? activeView === 'catalog' && commercialView === 'categories'
+                    : activeView === id && (id !== 'catalog' || commercialView === 'ads');
+                  return (
+                    <li key={id}>
+                      <button
+                        type="button"
+                        title={VIEW_HINTS[id]}
+                        className={`sidebar-nav-item ${isActive ? 'active' : ''}`}
+                        onClick={() => {
+                          if (isCategories) { onCommercialView('categories'); onViewChange('catalog'); onCloseSidebar(); return; }
+                          if (id === 'catalog') onCommercialView('ads');
+                          onViewChange(id);
+                          onCloseSidebar();
+                        }}
+                      >
+                        <SidebarIcon name={item.icon} />
+                        <span className="sidebar-item-label">{item.label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
 
         <div className="sidebar-footer">
@@ -382,7 +391,10 @@ export default function CommerceAdminAppV2() {
                 <line x1="3" y1="18" x2="21" y2="18" />
               </svg>
             </button>
-            <h1 className="admin-page-title">{IS_GA ? (activeView === 'catalog' && commercialView === 'categories' ? 'Vendas por categoria' : activeView === 'why' ? VIEW_TITLES.why : (VIEW_TITLES[activeItem.id] || activeItem.label)) : 'Catálogo Comercial'}</h1>
+            <div className="admin-page-heading">
+              <h1 className="admin-page-title">{IS_GA ? (activeView === 'catalog' && commercialView === 'categories' ? 'Vendas por categoria' : activeView === 'why' ? VIEW_TITLES.why : (VIEW_TITLES[activeItem.id] || activeItem.label)) : 'Catálogo Comercial'}</h1>
+              {IS_GA && VIEW_HINTS[activeView === 'catalog' && commercialView === 'categories' ? 'categories' : activeView] && <p className="admin-page-hint">{VIEW_HINTS[activeView === 'catalog' && commercialView === 'categories' ? 'categories' : activeView]}</p>}
+            </div>
           </div>
 
           <div className="topbar-right">

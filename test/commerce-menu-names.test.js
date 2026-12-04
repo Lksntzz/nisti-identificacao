@@ -9,11 +9,11 @@ const items = (b) => [...b.matchAll(/\{ id: '([^']+)', label: '([^']+)'(?:, icon
 const NOVOS = {
   dashboard: 'Resumo de vendas',
   strategic: 'Vendas: subiu ou caiu?',
-  decisions: 'O que fazer agora',
-  abcEvolution: 'Curva ABC dos anúncios',
-  adsActions: 'Anúncios: o que fazer',
-  catalog: 'Lista de anúncios',
-  planning: 'Planejamento de Produtos',
+  decisions: 'Prioridades por conta',
+  abcEvolution: 'Curva ABC por produto',
+  adsActions: 'Diagnóstico de anúncios',
+  catalog: 'Ficha dos anúncios',
+  planning: 'Produtos (cadastro)',
   imports: 'Histórico de importações',
   quality: 'Qualidade dos dados'
 };
@@ -39,7 +39,7 @@ test('menu: todo item e subitem tem ícone próprio, definido em SidebarIcon', (
   assert.equal(new Set(icons).size, 11, 'ícones repetidos');
   // 'grid' é o desenho padrão (último return de SidebarIcon); os demais têm ramo próprio.
   for (const name of icons.filter((n) => n !== 'grid')) assert.ok(app.includes(`name === '${name}'`), `ícone sem desenho: ${name}`);
-  assert.match(app, /<SidebarIcon name=\{sub\.icon\}/);
+  assert.match(app, /<SidebarIcon name=\{item\.icon\}/);
 });
 
 test('menu: títulos das telas usam os mesmos nomes do menu', () => {
@@ -48,10 +48,21 @@ test('menu: títulos das telas usam os mesmos nomes do menu', () => {
     if (id === 'planning') continue;
     assert.ok(titles.includes(`${id}: '${label}'`), `título de ${id}`);
   }
-  assert.ok(titles.includes("sales: 'Lista de anúncios'"));
+  assert.ok(titles.includes("sales: 'Ficha dos anúncios'"));
 });
 
 test('menu recolhido: subitens sem marcador e sem recuo, para o ícone ficar na mesma coluna dos outros', () => {
   const css = readFileSync(new URL('../src/ga/commerce-admin.css', import.meta.url), 'utf8');
   assert.match(css, /\.admin-sidebar \.sidebar-sublist\{[^}]*list-style:none[^}]*margin:0[^}]*padding:0/);
+});
+
+test('menu em 4 grupos (Vendas, Ação, Catálogo, Dados) e frase de cada tela', () => {
+  assert.match(app, /title: 'VENDAS', ids: \['dashboard', 'categories', 'abcEvolution'\]/);
+  assert.match(app, /title: 'AÇÃO', ids: \['adsActions', 'decisions'\]/);
+  assert.match(app, /title: 'CATÁLOGO', ids: \['catalog', 'planning'\]/);
+  assert.match(app, /title: 'DADOS', ids: \['imports', 'quality'\]/);
+  for (const id of ['dashboard', 'categories', 'abcEvolution', 'adsActions', 'decisions', 'catalog', 'planning', 'imports', 'quality']) {
+    assert.match(app, new RegExp(`  ${id}: '[^']+\\.',?\\n`), `frase de ${id}`);
+  }
+  assert.match(app, /className="admin-page-hint"/);
 });

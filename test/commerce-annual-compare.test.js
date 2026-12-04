@@ -22,7 +22,7 @@ test('SQL do comparativo anual e somente leitura e restrito ao service_role', ()
 
 test('Painel Comercial tem submenu com Categorias', () => {
   const p = fs.readFileSync('src/ga/commerce-admin-app-v2.jsx', 'utf8');
-  for (const l of ['Lista de anúncios', 'Vendas por categoria']) assert.ok(p.includes(l));
+  for (const l of ['Ficha dos anúncios', 'Vendas por categoria']) assert.ok(p.includes(l));
 });
 
 import { indexOf, weekHighlights } from '../src/ga/commerce-annual-compare-helpers.js';
