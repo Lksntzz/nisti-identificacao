@@ -1,0 +1,40 @@
+name: GA Market Intelligence validation
+on:
+  push:
+    branches: ['ga/inteligencia-mercado-fase-1']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/ga/inteligencia-mercado-fase-1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      pg:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Validate SQL in disposable PostgreSQL
+        env:
+          PG_CONTAINER: ${{ job.services.pg.id }}
+        run: |
+          set -euo pipefail
+          for file in test/db/market-intelligence-fixture.sql docs/ga-market-intelligence-schema-draft.sql docs/ga-market-intelligence-smoke-draft.sql test/db/market-intelligence-regions-smoke.sql; do
+            echo "Testing $file"
+            docker exec -i "$PG_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 < "$file"
+          done
