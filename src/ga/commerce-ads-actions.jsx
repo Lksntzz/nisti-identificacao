@@ -1,6 +1,7 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 import {listingUrl} from './commerce-dashboard.jsx';
+import {useSalesMonths,MonthsPanelRow} from './commerce-sales-breakdown.jsx';
 import {maskMoney} from './commerce-privacy.js';
 import {PLATFORM_LABEL,windowWarning} from './commerce-problems-logic.js';
 import {CHIPS,actionFor,chipCounts,filterRows,sortRows,groupByListing,summarize,toCsv} from './commerce-ads-actions-logic.js';
@@ -35,6 +36,7 @@ function Drawer({row,data,onClose}){
   const a=actionFor(row,data.store_conv_pct),url=listingUrl(row.platform,row.external_listing_id);
   const siblings=(data.rows||[]).filter(r=>r.platform===row.platform&&r.external_listing_id===row.external_listing_id);
   const shopee=row.platform==='SHOPEE';
+  const months=useSalesMonths([{id:row.listing_id}]),sm=months[String(row.listing_id)];
   return <aside className="naa-drawer" aria-label="Detalhe do anúncio">
     <div className="naa-drawer-head">
       <div><small>{PLATFORM_LABEL[row.platform]||row.platform} · anúncio {row.external_listing_id}{row.variation_name?' · '+row.variation_name:''}</small>
@@ -53,6 +55,9 @@ function Drawer({row,data,onClose}){
       <div><small>Conversão</small><b>{row.conv_pct==null?'—':String(row.conv_pct).replace('.',',')+'%'}</b><span>loja: {data.store_conv_pct==null?'—':String(data.store_conv_pct).replace('.',',')+'%'}</span></div>
     </div>
     <section><h4>Vendas por semana (13 semanas)</h4><Bars weekly={row.weekly}/></section>
+    <section><h4>Histórico mês a mês</h4>
+      {sm?<div className="naa-months"><table><tbody><MonthsPanelRow listingId={row.listing_id} data={sm} colSpan={1}/></tbody></table></div>:<p className="naa-muted">Carregando histórico…</p>}
+      <p className="naa-muted">O histórico é do anúncio inteiro (todas as variações somadas). Clique num mês para ver os dias.</p></section>
     {shopee&&row.impressions!=null?<section><h4>Funil do anúncio (último relatório)</h4>
       <p className="naa-funnel"><span>Impressões <b>{num(row.impressions)}</b></span><span>Visitas <b>{num(row.visitors)}</b></span><span>Conversão <b>{row.conv_pct==null?'—':String(row.conv_pct).replace('.',',')+'%'}</b></span></p></section>:null}
     {siblings.length>1?<section><h4>Variações deste anúncio</h4>

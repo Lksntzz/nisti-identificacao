@@ -1,5 +1,5 @@
 .naa-root{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-.naa-root.has-drawer{grid-template-columns:minmax(0,1fr) minmax(320px,420px)}
+.naa-root.has-drawer{grid-template-columns:minmax(0,1fr) minmax(380px,520px)}
 .naa-main{display:flex;flex-direction:column;gap:12px;min-width:0}
 .naa-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .naa-filters input[type=search],.naa-filters select,.naa-filters button{font:inherit;font-size:13px;padding:7px 10px;border:1px solid #cdd7e6;border-radius:8px;background:#fff;color:#0f1b3d}
@@ -54,3 +54,5 @@
 .ga-dark .tone-red{color:#f87171}.ga-dark .tone-amber{color:#fbbf24}.ga-dark .tone-green{color:#34d399}.ga-dark .tone-gray{color:#9fb0cc}
 .ga-dark .naa-badge{background:#252c42}.ga-dark .naa-badge.tone-red{background:#3d1519}.ga-dark .naa-badge.tone-amber{background:#3a2a0c}.ga-dark .naa-badge.tone-green{background:#0f3a2a}
 .ga-dark .naa-check,.ga-dark .naa-todo strong{color:#e5ecf7}
+
+.naa-months{overflow-x:auto}.naa-months table{width:100%;border-collapse:collapse}.naa-months .ndb-months-table{font-size:12px}
