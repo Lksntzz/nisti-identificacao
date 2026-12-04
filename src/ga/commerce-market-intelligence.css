@@ -1,0 +1,5 @@
+.ga-market .ga-market-filters{display:flex;flex-direction:row;flex-wrap:wrap;gap:12px}
+.ga-market-filters label,.ga-market-upload{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;min-width:140px}
+.ga-market-filters select,.ga-market-upload input{font:inherit;color:inherit;background:transparent;border:1px solid #94a3b8;border-radius:8px;padding:8px;max-width:100%}
+.ga-market .ndb-kpi-row strong{white-space:normal;overflow-wrap:anywhere}
+.ga-market .ndb-panel p{margin:0;line-height:1.5}
