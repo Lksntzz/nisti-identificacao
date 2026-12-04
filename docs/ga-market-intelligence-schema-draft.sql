@@ -114,4 +114,47 @@ returns jsonb language sql stable security invoker set search_path='' as $$
 $$;
 revoke all on function public.commerce_market_import_sinasc_v1(integer,jsonb,text,text),public.commerce_market_read_sinasc_v1(integer),public.commerce_market_shopee_sales_v1(date,date,text) from public,anon,authenticated;
 grant execute on function public.commerce_market_import_sinasc_v1(integer,jsonb,text,text),public.commerce_market_read_sinasc_v1(integer),public.commerce_market_shopee_sales_v1(date,date,text) to service_role;
+
+-- UF: usa os mesmos lotes/snapshots da view canônica; extras ausentes ou inconsistentes não viram zero.
+create function public.commerce_market_shopee_regions_v1(p_start date,p_end date,p_sex text)
+returns jsonb language sql stable security invoker set search_path='' as $
+with uf_codes(name,code) as (values ('Rondônia','11'),('Acre','12'),('Amazonas','13'),('Roraima','14'),('Pará','15'),('Amapá','16'),('Tocantins','17'),('Maranhão','21'),('Piauí','22'),('Ceará','23'),('Rio Grande do Norte','24'),('Paraíba','25'),('Pernambuco','26'),('Alagoas','27'),('Sergipe','28'),('Bahia','29'),('Minas Gerais','31'),('Espírito Santo','32'),('Rio de Janeiro','33'),('São Paulo','35'),('Paraná','41'),('Santa Catarina','42'),('Rio Grande do Sul','43'),('Mato Grosso do Sul','50'),('Mato Grosso','51'),('Goiás','52'),('Distrito Federal','53')),
+native_days as (
+ select distinct b.id batch_id,d.sale_date,coalesce(b.snapshot_id,0) snapshot_id
+ from public.commerce_sales_import_batches b join public.commerce_sales_import_stage_summary s on s.batch_id=b.id and s.period_start=s.period_end
+ join public.commerce_sales_listing_daily_v1 d on d.batch_id=b.id and d.sale_date=s.period_start
+ where b.platform_code='SHOPEE' and b.status='COMMITTED' and d.sale_date between p_start and p_end
+), native_selected as (
+ select batch_id,sale_date from (select *,max(snapshot_id) over(partition by sale_date) top from native_days) x where snapshot_id=top
+), raw_days as (
+ select distinct b.id batch_id,d.sale_date,coalesce(b.snapshot_id,0) snapshot_id
+ from public.commerce_sales_import_batches b join public.commerce_shopee_sales_sku_daily_v1 d on d.batch_id=b.id
+ where b.platform_code='SHOPEE' and b.status='COMMITTED' and d.sale_date between p_start and p_end
+ and not exists(select 1 from native_selected n where n.sale_date=d.sale_date)
+), selected as (
+ select * from native_selected union all select batch_id,sale_date from (select *,max(snapshot_id) over(partition by sale_date) top from raw_days) x where snapshot_id=top
+), owner_map as (
+ select source_sku_norm,min(canonical_sku_norm) canonical from public.commerce_shopee_sku_owner_reviewed_v1 group by 1 having count(*)=1
+), canonical as (
+ select sale_date,sku_norm,sum(units)::bigint units from public.commerce_current_sales_listing_daily_v1 where platform_code='SHOPEE' and sale_date between p_start and p_end and sku_norm like (case p_sex when 'F' then 'VACMNA%' when 'M' then 'VACMNO%' end) group by 1,2
+), extras as (
+ select e.sale_date,coalesce(o.canonical,e.sku_norm) sku,e.units,e.uf_units
+ from selected s join public.commerce_shopee_order_extras_daily_v1 e on e.batch_id=s.batch_id and e.sale_date=s.sale_date
+ left join owner_map o on o.source_sku_norm=e.sku_norm
+ where coalesce(o.canonical,e.sku_norm) like (case p_sex when 'F' then 'VACMNA%' when 'M' then 'VACMNO%' end)
+), good as (
+ select e.*,g.total
+ from extras e cross join lateral (select sum(case when value ~ '^[0-9]{1,9} then value::bigint end) total,count(*) filter(where value is null or value !~ '^[0-9]{1,9}) invalid from jsonb_each_text(case when jsonb_typeof(e.uf_units)='object' then e.uf_units else '{}'::jsonb end)) g
+ where g.invalid=0 and g.total between 0 and e.units
+), matched as (
+ select g.sale_date,g.sku from good g join canonical c on c.sale_date=g.sale_date and c.sku_norm=g.sku group by 1,2 having sum(g.units)<=max(c.units)
+), regional as (
+ select u.code,sum(j.value::bigint) units from good g join matched m on m.sale_date=g.sale_date and m.sku=g.sku cross join lateral jsonb_each_text(g.uf_units) j join uf_codes u on u.name=j.key group by 1
+), totals as (
+ select (select sum(units) from canonical) national,(select coalesce(sum(units),0) from regional) identified
+)
+select jsonb_build_object('national',national,'identified',identified,'unidentified',case when national is not null then national-identified end,'states',coalesce((select jsonb_object_agg(code,units) from regional),'{}'::jsonb)) from totals
+$;
+revoke all on function public.commerce_market_shopee_regions_v1(date,date,text) from public,anon,authenticated;
+grant execute on function public.commerce_market_shopee_regions_v1(date,date,text) to service_role;
 commit;
