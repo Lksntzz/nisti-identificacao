@@ -712,3 +712,6 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 
 ## GA-023 — Histórico mês a mês em páginas na gaveta do Diagnóstico (04/12/2026)
 - `MonthsPanelRow` (`commerce-sales-breakdown.jsx`) ganhou o parâmetro opcional `pageSize`. Na gaveta do Diagnóstico vale 6: mostra 6 meses por vez, abrindo nos mais recentes, com botões "Meses mais antigos / Meses mais recentes" e o intervalo ("mai/26 a out/26 · página 4 de 4"). Melhor mês (★) e "vs. mês anterior" continuam calculados sobre o histórico inteiro, não sobre a página. Sem `pageSize` (Dashboard, Ficha dos anúncios) a tabela segue completa, como antes.
+
+## GA-024 — "Curva ABC por produto" sai do menu (04/12/2026)
+- Pedido do Lucas. `abcEvolution` entrou em `HIDDEN_FROM_MENU` e saiu de `MENU_GROUPS` (grupo VENDAS fica com Resumo de vendas e Vendas por categoria). Nada foi apagado: a tela `CommerceAbcEvolution`, as rotas e as funções SQL da curva ABC continuam, e nenhuma outra tela tinha atalho para ela. Para voltar, tirar `'abcEvolution'` de `HIDDEN_FROM_MENU` e recolocar em `MENU_GROUPS`.

@@ -174,3 +174,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Variações (04/12/2026): gaveta mostra dados e mês a mês de cada variação via `/ads-actions/variation-months`. `fetchCommercialManager` já devolve JSON: nunca chamar `.json()` no resultado (bug do painel ML corrigido). Janela/aviso do Diagnóstico ficam no ícone ⓘ. Ver MAPA-GA (GA-022).
 
 - Histórico em páginas (04/12/2026): `MonthsPanelRow pageSize={6}` só na gaveta do Diagnóstico; outras telas sem página. Ver MAPA-GA (GA-023).
+
+- Menu (04/12/2026): Curva ABC por produto (abcEvolution) escondida do menu; código e SQL intactos. Ver MAPA-GA (GA-024).

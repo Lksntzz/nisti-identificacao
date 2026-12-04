@@ -45,7 +45,7 @@ const COMMERCIAL_SUBITEMS = Object.freeze([
 
 // Grupos do menu e frase de cada tela (aparece embaixo do título e ao passar o mouse). 'categories' é a visão de categorias da Ficha dos anúncios.
 const MENU_GROUPS = Object.freeze([
-  { title: 'VENDAS', ids: ['dashboard', 'categories', 'abcEvolution'] },
+  { title: 'VENDAS', ids: ['dashboard', 'categories'] },
   { title: 'AÇÃO', ids: ['adsActions', 'decisions'] },
   { title: 'CATÁLOGO', ids: ['catalog', 'planning'] },
   { title: 'DADOS', ids: ['imports', 'quality'] }
@@ -63,7 +63,7 @@ const VIEW_HINTS = Object.freeze({
 });
 
 // Telas que a nova "Anúncios: o que fazer" substituiu: saem do menu, mas o código e os atalhos (ex.: cartões do Resumo) continuam.
-const HIDDEN_FROM_MENU = Object.freeze(['strategic', 'why']);
+const HIDDEN_FROM_MENU = Object.freeze(['strategic', 'why', 'abcEvolution']);
 
 const VIEW_TITLES = Object.freeze({
   dashboard: 'Resumo de vendas',
