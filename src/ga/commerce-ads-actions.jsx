@@ -125,16 +125,17 @@ export default function CommerceAdsActions(){
   const list=useMemo(()=>sortRows(filterRows(scoped,{chip}),sort),[scoped,chip,sort]);
   const view=useMemo(()=>grouped?sortRows(groupByListing(list),sort):list,[grouped,list,sort]);
   const sum=useMemo(()=>summarize(scoped),[scoped]);
+  const lostBy=useMemo(()=>{const o={};for(const r of scoped)if(r.group==='PAROU'||r.group==='QUEDA')o[r.group]=(o[r.group]||0)+(Number(r.lost_revenue)||0);return o;},[scoped]);
   const warn=windowWarning(data?.window);
   const platforms=Object.keys(data?.per_platform||{});
   const exportCsv=()=>{const b=new Blob(['﻿'+toCsv(list,store)],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='anuncios-o-que-fazer.csv';a.click();URL.revokeObjectURL(u);};
   const pick=r=>setSel(sel===r?null:r);
   const line=(r,child)=>{const a=actionFor(r,store);
-    return <li key={(r.platform)+r.external_listing_id+(r.variation_id||r.variation_name||'')} className={'naa-row'+(sel===r?' is-sel':'')+(child?' is-child':'')}>
+    return <li key={(r.platform)+r.external_listing_id+(r.variation_id||r.variation_name||'')} className={'naa-row sev-'+a.tone+(sel===r?' is-sel':'')+(child?' is-child':'')}>
       <button type="button" className="naa-line" onClick={()=>pick(r)} aria-pressed={sel===r}>
-        <span className="naa-ad"><b>{r.title}</b><small>{(PLATFORM_LABEL[r.platform]||r.platform)+(r.variation_name?' · '+r.variation_name:'')+(r.sku?' · '+r.sku:'')}</small></span>
+        <span className="naa-ad"><b>{r.title}</b><small><i className={'naa-plat plat-'+String(r.platform).toLowerCase()}>{PLATFORM_LABEL[r.platform]||r.platform}</i>{(r.variation_name?' · '+r.variation_name:'')+(r.sku?' · '+r.sku:'')}</small></span>
         <span className="naa-sales"><Spark weekly={r.weekly} tone={a.tone}/><b>{num(r.units_cur)} un</b></span>
-        <span className={'naa-delta tone-'+a.tone}>{r.group==='PAROU'?'Parou':pct(r.delta_pct)}</span>
+        <span><em className={'naa-delta tone-'+a.tone}>{r.group==='PAROU'?'Parou':pct(r.delta_pct)}</em></span>
         <span>{money(r.revenue_cur)}</span>
         <span className="naa-funnel-cell"><small>{r.visitors==null?'—':num(r.visitors)+' visitas'}</small> <b>{r.conv_pct==null?'':String(r.conv_pct).replace('.',',')+'%'}</b></span>
         <span className="naa-act"><em className={'naa-badge tone-'+a.tone}>{a.label}</em><small>{a.reason}</small></span>
@@ -154,8 +155,12 @@ export default function CommerceAdsActions(){
       {error?<div className="naa-error" role="alert">{error} <button type="button" onClick={()=>setRetry(n=>n+1)}>Tentar de novo</button></div>:null}
       {loading&&!data?<p className="naa-muted">Carregando…</p>:null}
       {data?<>
-        <div className="naa-strip"><span>Dinheiro em jogo <b>{money(sum.lost)}</b> <small>a menos que a base, em {num(sum.acao)} linhas ({num(sum.listings)} anúncios) que pedem ação</small></span></div>
-        <div className="naa-chips" role="group" aria-label="Situação">{CHIPS.map(([k,l])=><button key={k} type="button" className={k===chip?'is-on':''} onClick={()=>setChip(k)}>{l} · {num(counts[k])}</button>)}</div>
+        <div className="naa-strip">
+          <div className="naa-strip-main"><small>Dinheiro em jogo</small><b>{money(sum.lost)}</b>
+            <span>a menos que a base, em {num(sum.acao)} linhas ({num(sum.listings)} anúncios) que pedem ação</span></div>
+          <dl className="naa-strip-split">{[['PAROU','Parou'],['QUEDA','Em queda']].map(([k,l])=><div key={k} data-chip={k}><dt>{l}</dt><dd>{money(lostBy[k]||0)}</dd><small>{num(counts[k])} linhas</small></div>)}</dl>
+        </div>
+        <div className="naa-chips" role="group" aria-label="Situação">{CHIPS.map(([k,l])=><button key={k} type="button" data-chip={k} className={k===chip?'is-on':''} onClick={()=>setChip(k)}>{l} <b>{num(counts[k])}</b></button>)}</div>
         <ul className="naa-table">
           <li className="naa-head"><span>Anúncio · variação</span><span>Vendas ({days} dias)</span><span>vs base</span><span>Faturamento</span><span>Visitas · conversão</span><span>O que fazer</span></li>
           {view.slice(0,limit).map(r=>grouped?<React.Fragment key={r.platform+r.external_listing_id}>
