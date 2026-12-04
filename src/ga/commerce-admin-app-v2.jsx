@@ -37,7 +37,7 @@ const NAV_ITEMS = Object.freeze([
   { id: 'planning', label: 'Produtos (cadastro)', icon: 'package' },
   { id: 'imports', label: 'Histórico de importações', icon: 'upload' },
   { id: 'quality', label: 'Qualidade dos dados', icon: 'shield' },
-  { id: 'marketIntelligence', label: 'Inteligência de Mercado', icon: 'target' }
+  { id: 'marketIntelligence', label: 'Inteligência de Mercado', icon: 'market' }
 ]);
 
 const COMMERCIAL_SUBITEMS = Object.freeze([
@@ -145,6 +145,9 @@ function SidebarIcon({ name }) {
     );
   }
 
+  if (name === 'market') {
+    return <svg {...props}><circle cx="10" cy="10" r="6"/><path d="m14.5 14.5 5 5M7 10l2 2 4-4"/></svg>;
+  }
   if (name === 'target') {
     return (
       <svg {...props}>
