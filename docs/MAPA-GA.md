@@ -738,3 +738,6 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - **Diagnóstico de anúncios** (`commerce-ads-actions.jsx`): período (Últimos 30/60/90 dias) e barra de contas (Consolidado/Shopee/ML Antigo/ML Novo/Amazon) agora vêm do `ScreenBar`; o ⓘ de janela/aviso passou para a faixa (`info`, âmbar com `infoWarn` quando há aviso). Nível (Anúncios/Variações), busca, ordenar, agrupar e Exportar CSV continuam numa linha de ferramentas abaixo. O valor de plataforma 'TODAS' continua o mesmo.
 - **Produtos (cadastro)** (`commerce-products-view.jsx`): saiu o título "Produtos Mestre" de dentro da tela; a frase virou ⓘ na faixa. Filtros e busca do cadastro não mudaram.
 - Ainda sem a faixa: Ficha dos anúncios, Vendas por categoria, Histórico de importações e Qualidade dos dados (têm filtros próprios; avaliar caso a caso).
+
+## GA-030 — Diagnóstico: contas e ferramentas na mesma linha (04/12/2026)
+- `ScreenBar` ganhou `tools`: o bloco de ferramentas (Anúncios/Variações, busca, Ordenar por, Exportar CSV) fica na mesma linha da barra de contas (`.nsb-row`), sem a caixa própria. Em tela estreita as ferramentas descem para a linha de baixo.

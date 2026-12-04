@@ -18,3 +18,8 @@ html.ga-dark .nsb-info>div{background:#131a30;border-color:#2a3558;color:#cfd8ef
 .nsb-data{margin-left:0}.nsb-data>div{left:auto;right:0;width:min(520px,86vw);display:flex;flex-direction:column;gap:8px}
 .nsb-data>div p,.nsb-data>div ul{margin:0}.nsb-data>div ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .nsb-info.is-warn summary,.nsb-data.is-warn summary{border-color:#d98a00;color:#b45309;background:#fff7ed}
+.nsb-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;width:100%}
+.nsb-row>.naa-filters{flex:1 1 420px;justify-content:flex-end}
+.nsb .naa-filters{padding:0;border:0;background:transparent}
+html.ga-dark .nsb .naa-filters,.ga-dark .nsb .naa-filters{background:transparent;border:0}
+@media (max-width:900px){.nsb-row>.naa-filters{justify-content:flex-start}}
