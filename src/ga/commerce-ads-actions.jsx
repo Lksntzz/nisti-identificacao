@@ -108,7 +108,7 @@ function Drawer({row,data,onClose}){
 
 export default function CommerceAdsActions(){
   const [days,setDays]=useState(30),[platform,setPlatform]=useState('TODAS'),[chip,setChip]=useState('ACAO');
-  const [search,setSearch]=useState(''),[sort,setSort]=useState('lost'),[grouped,setGrouped]=useState(false);
+  const [search,setSearch]=useState(''),[sort,setSort]=useState('lost'),[grouped,setGrouped]=useState(false),[level,setLevel]=useState('ANUNCIO');
   const [limit,setLimit]=useState(PAGE),[sel,setSel]=useState(null),[open,setOpen]=useState({});
   const [data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0);
   useEffect(()=>{
@@ -118,12 +118,14 @@ export default function CommerceAdsActions(){
       .finally(()=>{if(!c.signal.aborted)setLoading(false);});
     return ()=>c.abort();
   },[days,retry]);
-  useEffect(()=>{setLimit(PAGE);setSel(null);},[days,platform,chip,search,sort,grouped]);
-  const rows=data?.rows||[],store=data?.store_conv_pct;
+  useEffect(()=>{setLimit(PAGE);setSel(null);},[days,platform,chip,search,sort,grouped,level]);
+  const byAd=level==='ANUNCIO',store=data?.store_conv_pct;
+  // Dois índices separados: "Anúncios" usa o total do anúncio (bate com o Dashboard); "Variações" usa uma linha por variação.
+  const rows=useMemo(()=>byAd?(data?.listings||[]):(data?.rows||[]).filter(r=>r.variation_name!=null),[data,byAd]);
   const scoped=useMemo(()=>filterRows(rows,{chip:'TODOS',platform,search}),[rows,platform,search]);
   const counts=useMemo(()=>chipCounts(scoped),[scoped]);
   const list=useMemo(()=>sortRows(filterRows(scoped,{chip}),sort),[scoped,chip,sort]);
-  const view=useMemo(()=>grouped?sortRows(groupByListing(list),sort):list,[grouped,list,sort]);
+  const view=useMemo(()=>grouped&&!byAd?sortRows(groupByListing(list),sort):list,[grouped,byAd,list,sort]);
   const sum=useMemo(()=>summarize(scoped),[scoped]);
   const lostBy=useMemo(()=>{const o={};for(const r of scoped)if(r.group==='PAROU'||r.group==='QUEDA')o[r.group]=(o[r.group]||0)+(Number(r.lost_revenue)||0);return o;},[scoped]);
   const warn=windowWarning(data?.window);
@@ -133,7 +135,7 @@ export default function CommerceAdsActions(){
   const line=(r,child)=>{const a=actionFor(r,store);
     return <li key={(r.platform)+r.external_listing_id+(r.variation_id||r.variation_name||'')} className={'naa-row sev-'+a.tone+(sel===r?' is-sel':'')+(child?' is-child':'')}>
       <button type="button" className="naa-line" onClick={()=>pick(r)} aria-pressed={sel===r}>
-        <span className="naa-ad"><b>{r.title}</b><small><i className={'naa-plat plat-'+String(r.platform).toLowerCase()}>{PLATFORM_LABEL[r.platform]||r.platform}</i>{(r.variation_name?' · '+r.variation_name:'')+(r.sku?' · '+r.sku:'')}</small></span>
+        <span className="naa-ad"><b>{r.title}</b><small><i className={'naa-plat plat-'+String(r.platform).toLowerCase()}>{PLATFORM_LABEL[r.platform]||r.platform}</i>{(r.variation_name?' · '+r.variation_name:'')+(r.n_variations>1?' · '+r.n_variations+' variações':'')+(r.sku?' · '+r.sku:'')}</small></span>
         <span className="naa-sales"><Spark weekly={r.weekly} tone={a.tone}/><b>{num(r.units_cur)} un</b></span>
         <span><em className={'naa-delta tone-'+a.tone}>{r.group==='PAROU'?'Parou':pct(r.delta_pct)}</em></span>
         <span>{money(r.revenue_cur)}</span>
@@ -143,22 +145,23 @@ export default function CommerceAdsActions(){
   return <div className={'naa-root'+(sel?' has-drawer':'')}>
     <div className="naa-main">
       <div className="naa-filters">
+        <div className="naa-seg" role="group" aria-label="Nível">{[['ANUNCIO','Anúncios'],['VARIACAO','Variações']].map(([k,l])=><button key={k} type="button" className={k===level?'is-on':''} onClick={()=>{setLevel(k);setChip('ACAO');}}>{l}</button>)}</div>
         <div className="naa-seg" role="group" aria-label="Período">{DAYS.map(d=><button key={d} type="button" className={d===days?'is-on':''} onClick={()=>setDays(d)}>{d} dias</button>)}</div>
         <label>Plataforma <select value={platform} onChange={e=>setPlatform(e.target.value)}><option value="TODAS">Todas</option>{platforms.map(p=><option key={p} value={p}>{PLATFORM_LABEL[p]||p}</option>)}</select></label>
         <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar nome, SKU ou código do anúncio" aria-label="Buscar"/>
         <label>Ordenar por <select value={sort} onChange={e=>setSort(e.target.value)}>{SORTS.map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>
-        <label className="naa-check-lbl"><input type="checkbox" checked={grouped} onChange={e=>setGrouped(e.target.checked)}/> Agrupar por anúncio</label>
+        {byAd?null:<label className="naa-check-lbl"><input type="checkbox" checked={grouped} onChange={e=>setGrouped(e.target.checked)}/> Agrupar por anúncio</label>}
         <button type="button" onClick={exportCsv} disabled={!list.length}>Exportar CSV</button>
       </div>
-      {data?.window?<p className="naa-muted">Janela {dmy(data.window.start)} a {dmy(data.window.end)} comparada com a média por dia de {dmy(data.window.base_start)} a {dmy(data.window.base_end)}. Cada linha é um anúncio + variação (Shopee) ou um anúncio (demais plataformas).</p>:null}
+      {data?.window?<p className="naa-muted">Janela {dmy(data.window.start)} a {dmy(data.window.end)} comparada com a média por dia de {dmy(data.window.base_start)} a {dmy(data.window.base_end)}. {byAd?'Cada linha é um anúncio inteiro (mesma conta do Dashboard). Ao abrir, você vê as variações.':'Cada linha é uma variação da Shopee. Mercado Livre e Amazon não têm variação nas vendas: veja em Anúncios.'}</p>:null}
       {warn?<p className="naa-warn">{warn}</p>:null}
       {error?<div className="naa-error" role="alert">{error} <button type="button" onClick={()=>setRetry(n=>n+1)}>Tentar de novo</button></div>:null}
       {loading&&!data?<p className="naa-muted">Carregando…</p>:null}
       {data?<>
         <div className="naa-strip">
           <div className="naa-strip-main"><small>Dinheiro em jogo</small><b>{money(sum.lost)}</b>
-            <span>a menos que a base, em {num(sum.acao)} linhas ({num(sum.listings)} anúncios) que pedem ação</span></div>
-          <dl className="naa-strip-split">{[['PAROU','Parou'],['QUEDA','Em queda']].map(([k,l])=><div key={k} data-chip={k}><dt>{l}</dt><dd>{money(lostBy[k]||0)}</dd><small>{num(counts[k])} linhas</small></div>)}</dl>
+            <span>a menos que a base, em {byAd?num(sum.acao)+' anúncios':num(sum.acao)+' variações ('+num(sum.listings)+' anúncios)'} que pedem ação</span></div>
+          <dl className="naa-strip-split">{[['PAROU','Parou'],['QUEDA','Em queda']].map(([k,l])=><div key={k} data-chip={k}><dt>{l}</dt><dd>{money(lostBy[k]||0)}</dd><small>{num(counts[k])} {byAd?'anúncios':'variações'}</small></div>)}</dl>
         </div>
         <div className="naa-chips" role="group" aria-label="Situação">{CHIPS.map(([k,l])=><button key={k} type="button" data-chip={k} className={k===chip?'is-on':''} onClick={()=>setChip(k)}>{l} <b>{num(counts[k])}</b></button>)}</div>
         <ul className="naa-table">

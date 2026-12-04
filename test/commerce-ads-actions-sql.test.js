@@ -35,3 +35,11 @@ test('migração created_on: só acrescenta o campo e um left join, sem apagar n
   assert.match(m, /commerce_listing_creation_v1/); assert.match(m, /created_on/);
   assert.doesNotMatch(m, /\b(drop |delete from|truncate|insert into)\b/i);
 });
+
+test('GA-021: migração acrescenta listings (nível anúncio) sem mexer em rows', () => {
+  const sql = readFileSync(new URL('../supabase/migrations/20261204150000_commerce_ads_actions_listings_v1.sql', import.meta.url), 'utf8');
+  assert.match(sql, /lbase as/); assert.match(sql, /lgrp as/); assert.match(sql, /''listings'',coalesce/);
+  assert.match(sql, /b\.active and b\.u_all>0 and b\.u_cur<0\.5 then ''PAROU''/);
+  assert.match(sql, /b\.u_cur<=0\.7\*\(b\.u_base::numeric\/b\.base_days\*p_days\) then ''QUEDA''/);
+  assert.match(sql, /raise exception 'substituição não aplicada'/);
+});

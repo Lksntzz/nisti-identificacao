@@ -696,3 +696,9 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 
 ## GA-020 — Visual do Diagnóstico de anúncios (04/12/2026)
 - Só visual (`commerce-ads-actions.jsx` + `.css`), sem mudança de dados, rota ou SQL. Faixa de resumo única (`.naa-strip`: "Dinheiro em jogo" grande + valor em R$ de Parou e Em queda, soma de `lost_revenue` por grupo); filtros de situação com ponto colorido e contagem em negrito (`data-chip`); cada linha com barra lateral pela situação (`sev-red/amber/green`), plataforma como etiqueta (`.naa-plat`), variação em etiqueta (`.naa-delta`) e frase de "O que fazer" limitada a 2 linhas. Modo escuro coberto por regras `.ga-dark`.
+
+## GA-021 — Diagnóstico com dois índices separados: Anúncios e Variações (04/12/2026)
+- Pedido do Lucas: o Dashboard dizia 36 anúncios em queda (Shopee, 90 dias) e o Diagnóstico mostrava 61, porque contava linhas (anúncio + variação). Agora há um seletor **Anúncios | Variações** no topo da tela, e os dois índices nunca se misturam.
+- **Anúncios** (padrão): usa `listings` de `commerce_ads_actions_v1` (migração `20261204150000`, aplicada): uma linha por anúncio, grupo calculado sobre o TOTAL do anúncio com a mesma régua de `commerce_problem_groups_v1`. Conferido em 90 dias: Shopee Parou 74, Em queda 36, Converte mal 22, Nunca vendeu 22; Amazon 63/22; ML Novo 97/14; ML Antigo 41/14 — idêntico ao Dashboard. Ao abrir o anúncio, a gaveta lista as variações.
+- **Variações**: usa `rows` (inalterado, conferido por md5 antes/depois): uma linha por variação da Shopee (inclui "Sem variação identificada"). ML e Amazon não têm variação nas vendas, então não aparecem aqui. A caixa "Agrupar por anúncio" só existe neste nível.
+- Trocar de nível volta o filtro para "Precisa de ação". A função passou a levar ~2,1 s e devolver ~1,1 MB (90 dias); continua dentro do limite de 15 s e do cache de 5 min.
