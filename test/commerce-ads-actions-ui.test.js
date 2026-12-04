@@ -29,3 +29,11 @@ test('menu: item "Anúncios: o que fazer" abre a tela nova e as telas antigas co
   assert.match(app, /activeView === 'adsActions' && <CommerceAdsActions \/>/);
   assert.match(app, /id: 'strategic'/); assert.match(app, /id: 'catalog'/); assert.match(app, /id: 'why'/);
 });
+
+test('painel lateral: histórico mês a mês do anúncio (mesma tabela da Lista de anúncios)', () => {
+  assert.match(ui, /import \{useSalesMonths,MonthsPanelRow\} from '\.\/commerce-sales-breakdown\.jsx'/);
+  assert.match(ui, /useSalesMonths\(\[\{id:row\.listing_id\}\]\)/);
+  assert.match(ui, /<MonthsPanelRow listingId=\{row\.listing_id\} data=\{sm\} colSpan=\{1\}\/>/);
+  assert.match(ui, /Histórico mês a mês/);
+  assert.match(ui, /histórico é do anúncio inteiro/);
+});
