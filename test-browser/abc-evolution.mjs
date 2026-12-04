@@ -85,6 +85,7 @@ async function open(browser,{sim=createSimulator(),viewport={width:1365,height:1
   await context.route('**/api/**',sim.handler);
   const page=await context.newPage();const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{const go=()=>{if(!document.getElementById('t-open')){const st=document.createElement('style');st.id='t-open';st.textContent='.nsb-info>div{position:static!important;width:auto!important;box-shadow:none!important}';document.head&&document.head.appendChild(st);}document.querySelectorAll('details.nsb-data:not([data-t])').forEach(d=>{d.open=true;d.dataset.t='1';});};new MutationObserver(go).observe(document,{childList:true,subtree:true});});
   await page.goto(URL_VIEW,{waitUntil:'domcontentloaded'});
   return {page,context,sim,errors};
 }
@@ -298,7 +299,7 @@ test('GA-P01: indicadores aparecem sem pedir histórico; histórico só por cliq
   assert.equal(histCalls(sim).length,0,'nenhum pedido de histórico ao abrir');
   assert.equal(await page.locator('[data-testid="history-idle"]').count(),1);
   assert.equal(await page.locator('[data-testid="history-table"]').count(),0);
-  assert.match(await page.locator('[data-testid="periods"]').innerText(),/17\/11\/2026 a 23\/11\/2026/);
+  assert.match(await page.locator('[data-testid="screen-bar"]').innerText(),/17\/11\/2026 a 23\/11\/2026/);
   await page.locator('[data-testid="history-load"]').dblclick();
   await page.waitForFunction(()=>document.querySelector('[data-testid="history-table"]'));
   assert.equal(histCalls(sim).length,1,'sem requisição duplicada');

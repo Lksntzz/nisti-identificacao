@@ -729,3 +729,7 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 
 ## GA-027 — Texto explicativo da faixa vai para o ícone ⓘ (04/12/2026)
 - `ScreenBar` ganhou a prop `info`: o texto explicativo da tela ("somente leitura…") abre num ícone ⓘ ao lado do período, em vez de ficar como linha solta. Aplicado na Central de decisões e na Evolução ABC. As demais linhas (datas, fontes, notas de cobertura) seguem como estavam.
+
+## GA-028 — Datas e fontes também no ícone ⓘ (04/12/2026)
+- `ScreenBar` ganhou `dataInfo` e `dataWarn`: segundo ícone "Dados e fontes" ao lado de "Dados até". Central de decisões: última data importada, dia completo comprovado, dias fora da análise e chips de fontes. Evolução ABC: mesmas datas, lista Atual/Anterior com selos e a nota de cobertura. O ícone fica âmbar quando alguma fonte está indisponível/desatualizada (decisões) ou o período não está conciliado (Evolução). Avisos essenciais (`notice-*`, `plan-note`, `parts-down`) continuam visíveis.
+- Testes de navegador abrem esse ícone sozinhos (init script) para ler o conteúdo.
