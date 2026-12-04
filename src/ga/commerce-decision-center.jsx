@@ -83,22 +83,26 @@ export default function CommerceDecisionCenter(){
   const active=TIERS.find(t=>t.id===tier);
   const essential=(v?.notices||[]).filter(n=>n.essential);
   const down=v?Object.entries(v.parts||{}).filter(([,s])=>s==='INDISPONIVEL'||s==='RESPOSTA_INVALIDA'):[];
-  return <div className="ndc" data-testid="decision-center">
-    <ScreenBar periodText={v?.window?'Analisado: atual '+rg(v.window.analyzed.current)+' · anterior '+rg(v.window.analyzed.previous)+' (mesmo tamanho, sem sobreposição)':''}
-      importedText={v?.window?.last_import_day?'Dados até '+br(v.window.last_import_day):''}
-      controls={[{label:'Período',value:days,options:DECISION_DAYS.map(d=>[d,'Últimos '+d+' dias']),onChange:setDays}]}
-      info={<>Prioridades por conta, ordenadas pelo impacto em <b>unidades</b>. Somente leitura: o GA não altera anúncios.</>}
-      platform={platform} onPlatform={setPlatform} platforms={DECISION_PLATFORMS}/>
-    {loading&&!v&&<p className="ndc-loading" role="status">Carregando…</p>}
-    {error&&<p className="ndc-error" role="alert">{error} <button type="button" className="ndc-link" onClick={()=>setTick(x=>x+1)}>Tentar de novo</button></p>}
-    {wrong&&<p className="ndc-error" role="alert">A resposta recebida não é da conta ou do período escolhidos e foi descartada.</p>}
-    {v&&<>
+  const dataInfo=v?<>
       <div className="ndc-periods" data-testid="periods">{v.window?<>
         <p className="ndc-muted" data-testid="window-dates">Última data importada: {br(v.window.last_import_day)} · último dia completo comprovado: {v.window.last_complete_day?br(v.window.last_complete_day):'nenhum'}
           {v.window.skipped?.length>0&&<> · fora da análise por não estarem completos: {v.window.skipped.map(x=>br(x.day)+' ('+({PARCIAL:'parcial',COM_REGISTROS:'só com registros',SEM_INFORMACAO:'sem informação'}[x.state]||x.state)+')').join(', ')}</>}</p></>:<p>Períodos indisponíveis</p>}</div>
       <ul className="ndc-sources" aria-label="Fontes">{(v.sources||[]).map(s=><li key={s.name} className={'is-'+String(s.state).toLowerCase()}><b>{s.label}</b>
         {s.until&&<> até {s.until}</>}{s.period&&<> {s.period.start} a {s.period.end}</>}{s.current&&<> · atual {s.current==='COMPROVADA'?'comprovada':'não comprovada'}, anterior {s.previous==='COMPROVADA'?'comprovada':'não comprovada'}</>}
         <small> {SRC_STATE[s.state]||s.state}</small></li>)}</ul>
+  </>:null;
+  const dataWarn=Boolean(v&&(v.sources||[]).some(x=>['INDISPONIVEL','DESATUALIZADO','RESPOSTA_INVALIDA'].includes(String(x.state))));
+  return <div className="ndc" data-testid="decision-center">
+    <ScreenBar periodText={v?.window?'Analisado: atual '+rg(v.window.analyzed.current)+' · anterior '+rg(v.window.analyzed.previous)+' (mesmo tamanho, sem sobreposição)':''}
+      importedText={v?.window?.last_import_day?'Dados até '+br(v.window.last_import_day):''}
+      controls={[{label:'Período',value:days,options:DECISION_DAYS.map(d=>[d,'Últimos '+d+' dias']),onChange:setDays}]}
+      dataInfo={dataInfo} dataWarn={dataWarn}
+      info={<>Prioridades por conta, ordenadas pelo impacto em <b>unidades</b>. Somente leitura: o GA não altera anúncios.</>}
+      platform={platform} onPlatform={setPlatform} platforms={DECISION_PLATFORMS}/>
+    {loading&&!v&&<p className="ndc-loading" role="status">Carregando…</p>}
+    {error&&<p className="ndc-error" role="alert">{error} <button type="button" className="ndc-link" onClick={()=>setTick(x=>x+1)}>Tentar de novo</button></p>}
+    {wrong&&<p className="ndc-error" role="alert">A resposta recebida não é da conta ou do período escolhidos e foi descartada.</p>}
+    {v&&<>
       {essential.map(n=><p key={n.kind} className="ndc-notice" role="status" data-testid={'notice-'+n.kind}>{n.text}</p>)}
       {down.length>0&&<p className="ndc-error" role="status" data-testid="parts-down">Consulta indisponível: {down.map(([k])=>PART_PT[k]||k).join(', ')}. Isto não significa que não existam anúncios.</p>}
       {v.status==='OK'&&<>

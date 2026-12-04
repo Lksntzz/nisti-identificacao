@@ -239,12 +239,20 @@ export default function CommerceAbcEvolution(){
   };
   const withHist=histData&&okData?{...okData,history:histData.history,sku_history:histData.sku_history}:null;
   const months=okData?(okData.history_months||okData.history||[]):[];
+  const dataInfo=v&&v.status==='OK'?<>
+        <p data-testid="window-dates">Último dia completo comprovado: <b>{br(v.last_complete_day)}</b>{v.window?.last_import_day&&<> · última data importada: {br(v.window.last_import_day)}</>}
+          {v.window?.skipped?.length>0&&<> · fora da análise por não estarem completos: {v.window.skipped.map(x=>br(x.day)+' ('+({PARCIAL:'parcial',COM_REGISTROS:'só com registros',SEM_INFORMACAO:'sem informação'}[x.state]||x.state)+')').join(', ')}</>}</p>
+        <ul className="nae-plist"><PeriodLine label="Atual" p={v.current} tid="period-current"/><PeriodLine label="Anterior" p={v.previous} tid="period-previous"/></ul>
+        <p className="nae-muted" data-testid="coverage-note">Só os períodos com cobertura de vendas comprovada (GA-018) e conciliados (GA-019/GA-021) têm classe confirmada. Histórico sem essa prova é histórico importado, não verificado: nunca vira classe C nem "zero vendas".</p>
+  </>:null;
+  const dataWarn=Boolean(v&&v.status==='OK'&&[v.current,v.previous].some(p=>p&&p.reconciliation?.status!=='CONCILIADO'));
   return <div className="nae" data-testid="abc-evolution">
     <ScreenBar periodText={v&&v.status==='OK'&&v.current&&v.previous?'Atual '+rg(v.current)+' · anterior '+rg(v.previous):''}
       importedText={v?.status==='OK'&&v.window?.last_import_day?'Dados até '+br(v.window.last_import_day):''}
       controls={[{label:'Comparação',value:mode,options:MODES.map(m=>[m.id,m.label]),onChange:setMode}]}
       extra={monthOn&&<label className="nsb-month">Mês <select value={month} aria-label="Mês" onChange={e=>setMonth(e.target.value)}><option value="">Mês corrente</option>
         {months.slice().reverse().map(h=><option key={h.key} value={h.key}>{mesPt(h.key)}{h.incomplete?' (incompleto)':''}</option>)}</select></label>}
+      dataInfo={dataInfo} dataWarn={dataWarn}
       info={<>Curva ABC por <b>unidades vendidas</b> em cada conta, por SKU. Somente leitura. A Curva ABC do Dashboard continua como está.</>}
       platform={platform} onPlatform={setPlatform} platforms={PLATFORMS}/>
     {loading&&!v&&<p className="nae-loading" role="status">Carregando…</p>}
@@ -253,11 +261,7 @@ export default function CommerceAbcEvolution(){
     {v&&v.status!=='OK'&&<p className="nae-error" role="status" data-testid="unavailable">Evolução indisponível agora ({v.reason==='SEM_ULTIMO_DIA_COMPLETO'?'não há dia completo comprovado pela cobertura de vendas':v.reason==='JANELA_INDISPONIVEL'?'a cobertura de vendas não respondeu':v.reason==='MES_SEM_DADOS_COMPLETOS'?'esse mês ainda não tem dias completos':v.status==='VERSAO_INDISPONIVEL'?'não foi possível confirmar a versão dos dados; sem essa conferência nenhum número é mostrado':v.reason==='IMPORTACAO_DURANTE_CONSULTA'?'houve uma importação durante a consulta e a resposta foi descartada para não misturar versões dos dados; tente de novo':v.reason}). Isto não significa que não houve vendas. <button type="button" className="nae-link" data-testid="unavailable-retry" onClick={()=>{versionRetry.current.n=0;setTick(x=>x+1);}}>Tentar de novo</button></p>}
     {v&&v.status==='OK'&&<>
       <div className="nae-periods" data-testid="periods">
-        <p data-testid="window-dates">Último dia completo comprovado: <b>{br(v.last_complete_day)}</b>{v.window?.last_import_day&&<> · última data importada: {br(v.window.last_import_day)}</>}
-          {v.window?.skipped?.length>0&&<> · fora da análise por não estarem completos: {v.window.skipped.map(x=>br(x.day)+' ('+({PARCIAL:'parcial',COM_REGISTROS:'só com registros',SEM_INFORMACAO:'sem informação'}[x.state]||x.state)+')').join(', ')}</>}</p>
-        <ul className="nae-plist"><PeriodLine label="Atual" p={v.current} tid="period-current"/><PeriodLine label="Anterior" p={v.previous} tid="period-previous"/></ul>
         {v.note&&<p className="nae-notice" role="status" data-testid="plan-note">{v.note}</p>}
-        <p className="nae-muted" data-testid="coverage-note">Só os períodos com cobertura de vendas comprovada (GA-018) e conciliados (GA-019/GA-021) têm classe confirmada. Histórico sem essa prova é histórico importado, não verificado: nunca vira classe C nem "zero vendas".</p>
       </div>
       {v.failed?.filter(f=>f!=='names').length>0&&<p className="nae-error" role="status" data-testid="parts-down">Consulta indisponível: {v.failed.filter(f=>f!=='names').map(f=>({units:'unidades por SKU',source:'fonte diária de vendas',quality:'cobertura de vendas',split:'divisão por SKU',window:'último dia completo',version:'versão dos dados'}[f]||f)).join(', ')}. Isto não significa que não existam vendas.</p>}
       {v.names_state==='INDISPONIVEL'&&<p className="nae-muted" role="status" data-testid="names-down">Nomes dos produtos indisponíveis agora: aparecem só os códigos. Nada foi inventado.</p>}
