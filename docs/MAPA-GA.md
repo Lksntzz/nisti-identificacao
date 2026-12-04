@@ -733,3 +733,8 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 ## GA-028 — Datas e fontes também no ícone ⓘ (04/12/2026)
 - `ScreenBar` ganhou `dataInfo` e `dataWarn`: segundo ícone "Dados e fontes" ao lado de "Dados até". Central de decisões: última data importada, dia completo comprovado, dias fora da análise e chips de fontes. Evolução ABC: mesmas datas, lista Atual/Anterior com selos e a nota de cobertura. O ícone fica âmbar quando alguma fonte está indisponível/desatualizada (decisões) ou o período não está conciliado (Evolução). Avisos essenciais (`notice-*`, `plan-note`, `parts-down`) continuam visíveis.
 - Testes de navegador abrem esse ícone sozinhos (init script) para ler o conteúdo.
+
+## GA-029 — Faixa padrão em Diagnóstico de anúncios e Produtos (04/12/2026)
+- **Diagnóstico de anúncios** (`commerce-ads-actions.jsx`): período (Últimos 30/60/90 dias) e barra de contas (Consolidado/Shopee/ML Antigo/ML Novo/Amazon) agora vêm do `ScreenBar`; o ⓘ de janela/aviso passou para a faixa (`info`, âmbar com `infoWarn` quando há aviso). Nível (Anúncios/Variações), busca, ordenar, agrupar e Exportar CSV continuam numa linha de ferramentas abaixo. O valor de plataforma 'TODAS' continua o mesmo.
+- **Produtos (cadastro)** (`commerce-products-view.jsx`): saiu o título "Produtos Mestre" de dentro da tela; a frase virou ⓘ na faixa. Filtros e busca do cadastro não mudaram.
+- Ainda sem a faixa: Ficha dos anúncios, Vendas por categoria, Histórico de importações e Qualidade dos dados (têm filtros próprios; avaliar caso a caso).

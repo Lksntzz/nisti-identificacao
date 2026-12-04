@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import ScreenBar from './commerce-screen-bar.jsx';
 import { commerceApi } from './commerce-admin-api.js';
 import {
   COMMERCE_MARKETPLACES,
@@ -541,10 +542,7 @@ export default function CommerceProductsView() {
   return (
     <section className="commerce-panel">
       <div className="commerce-panel-header commerce-panel-header-stack">
-        <div>
-          <h2>Produtos Mestre</h2>
-          <p>Visão central por produto. A tag mostra se ele é exclusivo de uma plataforma ou está publicado em múltiplas plataformas.</p>
-        </div>
+        <ScreenBar info={<>Visão central por produto (produtos mestre). A tag mostra se ele é exclusivo de uma plataforma ou está publicado em múltiplas plataformas.</>}/>
         <div className="commerce-filter-row nisti-planning-filters">
           <form onSubmit={event => { event.preventDefault(); load(0); }}>
             <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Buscar nome ou SKU" />

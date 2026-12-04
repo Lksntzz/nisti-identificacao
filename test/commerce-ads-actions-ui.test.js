@@ -83,7 +83,7 @@ test('GA-022: leituras usam o JSON já pronto de fetchCommercialManager (nunca .
 });
 
 test('GA-022: aviso e janela saem do topo e ficam no ícone ⓘ; gaveta mostra dados de cada variação', () => {
-  assert.match(ui, /className=\{'naa-info'/); assert.match(ui, /aria-label="Sobre o período e a comparação"/);
+  assert.match(ui, /<ScreenBar/); assert.match(ui, /infoWarn=\{Boolean\(warn\)\}/);
   assert.doesNotMatch(ui, /<p className="naa-muted">Janela/); assert.doesNotMatch(ui, /<p className="naa-warn">\{warn\}<\/p>:null\}\n      \{error/);
   assert.match(ui, /<VariationsPanel row=\{row\} data=\{data\} onPick=\{onPick\}/); assert.match(ui, /Histórico mês a mês desta variação/);
   const vars = read('src/ga/commerce-ads-variations.jsx');
