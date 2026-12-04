@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 import {listingUrl} from './commerce-dashboard.jsx';
 import {useSalesMonths,MonthsPanelRow} from './commerce-sales-breakdown.jsx';
+import {bestMonth,monthLabel} from './commerce-sales-breakdown-helpers.js';
 import {maskMoney} from './commerce-privacy.js';
 import {PLATFORM_LABEL,windowWarning} from './commerce-problems-logic.js';
 import {CHIPS,actionFor,chipCounts,filterRows,sortRows,groupByListing,summarize,toCsv} from './commerce-ads-actions-logic.js';
@@ -37,6 +38,7 @@ function Drawer({row,data,onClose}){
   const siblings=(data.rows||[]).filter(r=>r.platform===row.platform&&r.external_listing_id===row.external_listing_id);
   const shopee=row.platform==='SHOPEE';
   const months=useSalesMonths([{id:row.listing_id}]),sm=months[String(row.listing_id)];
+  const best=sm?bestMonth(sm.months,sm.last_day):null;
   return <aside className="naa-drawer" aria-label="Detalhe do anúncio">
     <div className="naa-drawer-head">
       <div><small>{PLATFORM_LABEL[row.platform]||row.platform} · anúncio {row.external_listing_id}{row.variation_name?' · '+row.variation_name:''}</small>
@@ -54,6 +56,8 @@ function Drawer({row,data,onClose}){
       <div><small>Visitas</small><b>{num(row.visitors)}</b><span>{shopee?'do anúncio':'sem dado'}</span></div>
       <div><small>Conversão</small><b>{row.conv_pct==null?'—':String(row.conv_pct).replace('.',',')+'%'}</b><span>loja: {data.store_conv_pct==null?'—':String(data.store_conv_pct).replace('.',',')+'%'}</span></div>
     </div>
+    <p className="naa-facts"><span>Criado em <b>{row.created_on?dmy(row.created_on):'não informado'}</b></span>
+      <span>Melhor mês <b>{best?monthLabel(best.month)+' · '+num(best.units)+' un.'+(best.ongoing?' (em andamento)':''):'—'}</b></span></p>
     <section><h4>Vendas por semana (13 semanas)</h4><Bars weekly={row.weekly}/></section>
     <section><h4>Histórico mês a mês</h4>
       {sm?<div className="naa-months"><table><tbody><MonthsPanelRow listingId={row.listing_id} data={sm} colSpan={1}/></tbody></table></div>:<p className="naa-muted">Carregando histórico…</p>}

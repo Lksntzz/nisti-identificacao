@@ -677,3 +677,6 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 
 ## GA-017 — Histórico mês a mês no painel de "Anúncios: o que fazer" (04/12/2026)
 - O painel lateral da tela nova ganhou a seção "Histórico mês a mês": a mesma tabela da Lista de anúncios (mês, unidades, faturamento, vs. mês anterior, dias com venda, melhor dia, ★ mais vendido; clicar no mês mostra os dias). Reaproveita `useSalesMonths` + `MonthsPanelRow` de `commerce-sales-breakdown.jsx` (rota existente `/listings/manager/sales-months`, função SQL `commerce_listing_sales_months_v1`); nada novo no banco. O histórico é do anúncio inteiro (variações somadas); por variação exigiria função SQL nova.
+
+## GA-017 — Criado em e Melhor mês no painel de "Anúncios: o que fazer" (04/12/2026)
+- `commerce_ads_actions_v1` devolve também `created_on` (migração `20261204110000`; left join em `commerce_listing_creation_v1` por plataforma+anúncio, ML Antigo/Novo = `ML`; vazio quando o anúncio não está cadastrado ali — hoje só parte dos anúncios da Shopee tem data). O painel mostra "Criado em" ("não informado" se vazio) e "Melhor mês" (mês com mais unidades, de `bestMonth` sobre o histórico mensal do anúncio). Linhas e totais não mudaram.

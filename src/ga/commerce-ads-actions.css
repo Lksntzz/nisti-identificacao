@@ -56,3 +56,4 @@
 .ga-dark .naa-check,.ga-dark .naa-todo strong{color:#e5ecf7}
 
 .naa-months{overflow-x:auto}.naa-months table{width:100%;border-collapse:collapse}.naa-months .ndb-months-table{font-size:12px}
+.naa-facts{display:flex;gap:16px;flex-wrap:wrap;margin:0;font-size:12.5px;color:#52637b}.naa-facts b{color:#0f1b3d}.ga-dark .naa-facts b{color:#e5ecf7}

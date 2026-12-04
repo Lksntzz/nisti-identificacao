@@ -37,3 +37,9 @@ test('painel lateral: histórico mês a mês do anúncio (mesma tabela da Lista 
   assert.match(ui, /Histórico mês a mês/);
   assert.match(ui, /histórico é do anúncio inteiro/);
 });
+
+test('painel lateral: Criado em e Melhor mês do anúncio', () => {
+  assert.match(ui, /import \{bestMonth,monthLabel\} from '\.\/commerce-sales-breakdown-helpers\.js'/);
+  assert.match(ui, /bestMonth\(sm\.months,sm\.last_day\)/);
+  assert.match(ui, /Criado em/); assert.match(ui, /Melhor mês/); assert.match(ui, /row\.created_on/);
+});
