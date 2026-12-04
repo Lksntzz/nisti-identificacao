@@ -29,3 +29,9 @@ test('commerce_ads_actions_v1: mesma régua de Anúncios com problema (70% da ba
   assert.match(sql, /1\.3\*/);
   assert.match(sql, /'PAROU'.*'QUEDA'.*'PIOR'.*'NUNCA'.*'SOBE'.*'INATIVO'/s);
 });
+
+test('migração created_on: só acrescenta o campo e um left join, sem apagar nada', () => {
+  const m = readFileSync(new URL('../supabase/migrations/20261204110000_commerce_ads_actions_created_on_v1.sql', import.meta.url), 'utf8');
+  assert.match(m, /commerce_listing_creation_v1/); assert.match(m, /created_on/);
+  assert.doesNotMatch(m, /\b(drop |delete from|truncate|insert into)\b/i);
+});
