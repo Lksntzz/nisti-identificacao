@@ -52,3 +52,21 @@ export function marketRatio(units,population,coverageComplete){
   if(!coverageComplete||!Number.isFinite(units)||units<0||!Number.isFinite(population)||population<=0)return null;
   return 100*units/population;
 }
+
+export function prepareSinascYear(records,year){
+  const y=Number(year);
+  if(!Number.isInteger(y)||y<2000||y>2099)throw Error('Ano inválido.');
+  const rows=records.filter(r=>r.period.slice(0,4)===String(y)&&['brasil','uf'].includes(r.level)).map(({period,sex,level,uf,status,value})=>({period,sex,level,uf,status,value}));
+  if(rows.length!==672)throw Error('A gravação desta etapa exige 12 meses, ambos os sexos e todas as UFs.');
+  return {year:y,rows};
+}
+
+export function marketPeriod(year,month=''){
+  if(!/^20\d{2}$/.test(String(year))||(month!==''&&!/^(?:[1-9]|1[0-2])$/.test(String(month))))return null;
+  const y=Number(year),m=month===''?0:Number(month);
+  return {start:`${y}-${String(m||1).padStart(2,'0')}-01`,end:new Date(Date.UTC(y,m||12,0)).toISOString().slice(0,10)};
+}
+
+export function observedMarketRatio(units,population,records){
+  return Number.isInteger(records)&&records>0?marketRatio(units,population,true):null;
+}
