@@ -741,3 +741,7 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 
 ## GA-030 — Diagnóstico: contas e ferramentas na mesma linha (04/12/2026)
 - `ScreenBar` ganhou `tools`: o bloco de ferramentas (Anúncios/Variações, busca, Ordenar por, Exportar CSV) fica na mesma linha da barra de contas (`.nsb-row`), sem a caixa própria. Em tela estreita as ferramentas descem para a linha de baixo.
+
+
+## Inteligência de Mercado — fase 1A (em desenvolvimento, não publicada)
+`src/ga/commerce-market-intelligence.jsx` (+ CSS), lógica `commerce-market-intelligence-logic.js` e testes `test/commerce-market-intelligence.test.js`. Nova entrada em VENDAS. Recebe exclusivamente CSV agregado SINASC em memória local, sem enviar ao servidor. Valida cabeçalho, chaves duplicadas, mês/sexo, códigos de UF/município, situação da fonte e conciliação município → UF → Brasil por mês/sexo. Filtros por ano, mês, sexo e UF; ano incompleto exibe total indisponível. Reimportação substitui a base local; erro preserva a última base válida. Vendas e índice permanecem indisponíveis nesta etapa. Não persiste dados nem altera a view central de vendas. Próximas etapas: importador persistente com validação no servidor, vínculo de indicadores às categorias, leitura Shopee com cobertura comprovada; município de vendas só com origem validada. Não publicar antes dos testes completos e aprovação.
