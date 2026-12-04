@@ -93,7 +93,7 @@ function Drawer({row,data,onClose}){
     {ownVar?<section><h4>Histórico mês a mês desta variação</h4><VariationOwnMonths row={row} months={vmonths}/>
       <p className="naa-muted">Só as vendas desta variação. O anúncio inteiro aparece ao fechar e abrir o anúncio na lista.</p></section>
     :<section><h4>Histórico mês a mês</h4>
-      {sm?<div className="naa-months"><table><tbody><MonthsPanelRow listingId={row.listing_id} data={sm} colSpan={1}/></tbody></table></div>:<p className="naa-muted">Carregando histórico…</p>}
+      {sm?<div className="naa-months"><table><tbody><MonthsPanelRow listingId={row.listing_id} data={sm} colSpan={1} pageSize={6}/></tbody></table></div>:<p className="naa-muted">Carregando histórico…</p>}
       <p className="naa-muted">O histórico é do anúncio inteiro (todas as variações somadas). Clique num mês para ver os dias.</p></section>}
     {shopee&&row.impressions!=null?<section><h4>Funil do anúncio (último relatório)</h4>
       <p className="naa-funnel"><span>Impressões <b>{num(row.impressions)}</b></span><span>Visitas <b>{num(row.visitors)}</b></span><span>Conversão <b>{row.conv_pct==null?'—':String(row.conv_pct).replace('.',',')+'%'}</b></span></p></section>:null}

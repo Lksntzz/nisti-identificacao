@@ -99,10 +99,17 @@ export function BestMonthBadge({data,open,onToggle}){
 }
 
 // Comparacao mes a mes + melhor dia de cada mes; clicar no mes mostra todos os dias dele.
-export function MonthsPanelRow({listingId,data,colSpan}){
+// pageSize (opcional): mostra só N meses por vez, começando pelos mais recentes. Melhor mês e "vs. mês anterior" sempre usam o histórico inteiro.
+export function MonthsPanelRow({listingId,data,colSpan,pageSize}){
   const months=data?.months||[];
   const best=bestMonth(months,data?.last_day);
   const [selected,setSelected]=useState(null);
+  const [back,setBack]=useState(0);
+  const pages=pageSize?Math.max(1,Math.ceil(months.length/pageSize)):1;
+  const cur=Math.min(back,pages-1);
+  const to=pageSize?months.length-cur*pageSize:months.length,from=pageSize?Math.max(0,to-pageSize):0;
+  const shown=months.slice(from,to);
+  const go=n=>{setBack(n);setSelected(null);};
   const [daily,setDaily]=useState(null);
   const [failed,setFailed]=useState(false);
   useEffect(()=>{
@@ -116,7 +123,7 @@ export function MonthsPanelRow({listingId,data,colSpan}){
   const peak=monthDays.reduce((m,d)=>Math.max(m,Number(d.units)),0);
   return <tr className="ndb-sb-daily-row ndb-months-row"><td colSpan={colSpan}>
     <table className="ndb-months-table"><thead><tr><th>Mês</th><th className="num">Unidades</th><th className="num">Faturamento</th><th className="num">vs. mês anterior</th><th className="num">Dias com venda</th><th>Melhor dia</th></tr></thead><tbody>
-      {months.map((m,i)=>{const prev=months[i-1];const d=prev?deltaPct(m.units,prev.units):null;const isBest=best&&best.month===m.month;
+      {shown.map((m,k)=>{const i=from+k;const prev=months[i-1];const d=prev?deltaPct(m.units,prev.units):null;const isBest=best&&best.month===m.month;
         const ongoing=data?.last_day&&String(data.last_day).slice(0,7)===m.month;
         return <tr key={m.month} className={(isBest?'is-best ':'')+(selected===m.month?'is-selected':'')} onClick={()=>setSelected(selected===m.month?null:m.month)} title="Clique para ver todos os dias deste mês">
           <td><b>{monthLabel(m.month)}</b>{isBest&&<span className="ndb-best-tag">★ mais vendido</span>}{ongoing&&<small className="ndb-note"> até {dm(data.last_day)}</small>}</td>
@@ -124,6 +131,10 @@ export function MonthsPanelRow({listingId,data,colSpan}){
           <td className={'num tone-'+tone(d)}>{pctText(d)}</td><td className="num">{num(m.active_days)}</td>
           <td>{dm(m.best_day)} · {num(m.best_units)} un.</td></tr>;})}
     </tbody></table>
+    {pageSize&&pages>1?<div className="ndb-months-pager" role="group" aria-label="Páginas do histórico">
+      <button type="button" disabled={cur>=pages-1} onClick={()=>go(cur+1)}>‹ Meses mais antigos</button>
+      <span>{monthLabel(months[from].month)} a {monthLabel(months[to-1].month)} · página {pages-cur} de {pages}</span>
+      <button type="button" disabled={cur<=0} onClick={()=>go(cur-1)}>Meses mais recentes ›</button></div>:null}
     {selected&&<div className="ndb-month-days">
       <small className="ndb-note">Todos os dias de {monthLabel(selected)} (unidades por dia). O dia mais forte aparece em destaque.</small>
       {failed?<small className="ndb-note">Não foi possível carregar os dias agora.</small>:!daily?<small className="ndb-note">Carregando dias…</small>
