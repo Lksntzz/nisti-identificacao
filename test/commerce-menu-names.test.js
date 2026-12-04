@@ -57,7 +57,7 @@ test('menu recolhido: subitens sem marcador e sem recuo, para o ícone ficar na 
 });
 
 test('menu em 4 grupos (Vendas, Ação, Catálogo, Dados) e frase de cada tela', () => {
-  assert.match(app, /title: 'VENDAS', ids: \['dashboard', 'categories', 'abcEvolution'\]/);
+  assert.match(app, /title: 'VENDAS', ids: \['dashboard', 'categories'\]/);
   assert.match(app, /title: 'AÇÃO', ids: \['adsActions', 'decisions'\]/);
   assert.match(app, /title: 'CATÁLOGO', ids: \['catalog', 'planning'\]/);
   assert.match(app, /title: 'DADOS', ids: \['imports', 'quality'\]/);
@@ -65,4 +65,11 @@ test('menu em 4 grupos (Vendas, Ação, Catálogo, Dados) e frase de cada tela',
     assert.match(app, new RegExp(`  ${id}: '[^']+\\.',?\\n`), `frase de ${id}`);
   }
   assert.match(app, /className="admin-page-hint"/);
+});
+
+test('Curva ABC por produto saiu do menu, mas a tela e o código continuam guardados', () => {
+  assert.match(app, /HIDDEN_FROM_MENU = Object\.freeze\(\['strategic', 'why', 'abcEvolution'\]\)/);
+  const groups = app.slice(app.indexOf('MENU_GROUPS'), app.indexOf('VIEW_HINTS'));
+  assert.doesNotMatch(groups, /abcEvolution/);
+  assert.match(app, /activeView === 'abcEvolution' && <CommerceAbcEvolution \/>/);
 });
