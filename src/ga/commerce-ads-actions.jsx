@@ -62,13 +62,14 @@ function Bars({weekly}){
   </svg>;
 }
 
-function Drawer({row,data,onClose}){
+function Drawer({row,data,onClose,onPick}){
   const a=actionFor(row,data.store_conv_pct),url=listingUrl(row.platform,row.external_listing_id);
   const shopee=row.platform==='SHOPEE';
   const months=useSalesMonths([{id:row.listing_id}]),sm=months[String(row.listing_id)];
   const ml=String(row.platform||'').startsWith('ML'),mlf=useMlFunnel(row,ml);
-  const ownVar=shopee&&row.variation_name!=null,hasVars=shopee&&(ownVar||row.n_variations>1);
-  const vmonths=useVariationMonths(row.external_listing_id,hasVars);
+  const ownVar=shopee&&row.variation_name!=null;
+  const vmonths=useVariationMonths(row.external_listing_id,ownVar);
+  const parent=ownVar?(data.listings||[]).find(l=>l.platform===row.platform&&l.external_listing_id===row.external_listing_id):null;
   const best=sm?bestMonth(sm.months,sm.last_day):null;
   return <aside className="naa-drawer" aria-label="Detalhe do anúncio">
     <div className="naa-drawer-head">
@@ -80,6 +81,7 @@ function Drawer({row,data,onClose}){
         <button type="button" onClick={onClose} aria-label="Fechar">Fechar ✕</button>
       </div>
     </div>
+    {ownVar&&parent?<button type="button" className="naa-back" onClick={()=>onPick(parent)}>← Voltar ao anúncio</button>:null}
     <div className={'naa-todo tone-'+a.tone}><b>O QUE FAZER</b><strong>{a.label}</strong><p>{a.reason}</p></div>
     <div className="naa-kpis">
       <div><small>Vendas na janela</small><b>{num(row.units_cur)} un</b><span>{pct(row.delta_pct)} vs base</span></div>
@@ -98,7 +100,7 @@ function Drawer({row,data,onClose}){
     {shopee&&row.impressions!=null?<section><h4>Funil do anúncio (último relatório)</h4>
       <p className="naa-funnel"><span>Impressões <b>{num(row.impressions)}</b></span><span>Visitas <b>{num(row.visitors)}</b></span><span>Conversão <b>{row.conv_pct==null?'—':String(row.conv_pct).replace('.',',')+'%'}</b></span></p></section>:null}
     {ml?<section><h4>Visitas e conversão por relatório (Mercado Livre)</h4><MlFunnel state={mlf}/></section>:null}
-    {shopee?<VariationsPanel row={row} data={data} months={vmonths}/>:null}
+    {shopee?<VariationsPanel row={row} data={data} onPick={onPick}/>:null}
     <section><h4>O que conferir antes de mexer</h4>
       <ol className="naa-check"><li>Preço: comparar com os concorrentes que mais vendem.</li><li>Foto principal e título: começam pela palavra que o cliente busca?</li><li>Frete e prazo.</li><li>Estoque da variação.</li></ol></section>
     <p className="naa-muted">Visitas, impressões e conversão são do anúncio inteiro (a Shopee não separa por variação). As vendas são por variação.
@@ -180,6 +182,6 @@ export default function CommerceAdsActions(){
           {limit<view.length?<button type="button" onClick={()=>setLimit(n=>n+PAGE)}>Carregar mais {PAGE}</button>:null}</div>
       </>:null}
     </div>
-    {sel&&data?<Drawer row={sel} data={data} onClose={()=>setSel(null)}/>:null}
+    {sel&&data?<Drawer key={sel.platform+sel.external_listing_id+(sel.variation_id||sel.variation_name||'')} row={sel} data={data} onClose={()=>setSel(null)} onPick={setSel}/>:null}
   </div>;
 }

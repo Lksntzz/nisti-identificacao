@@ -176,3 +176,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Histórico em páginas (04/12/2026): `MonthsPanelRow pageSize={6}` só na gaveta do Diagnóstico; outras telas sem página. Ver MAPA-GA (GA-023).
 
 - Menu (04/12/2026): Curva ABC por produto (abcEvolution) escondida do menu; código e SQL intactos. Ver MAPA-GA (GA-024).
+
+- Variação (04/12/2026): gaveta com lista clicável; clicar abre a página da variação (mês a mês próprio) e há "Voltar ao anúncio". Ver MAPA-GA (GA-025).

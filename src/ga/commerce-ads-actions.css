@@ -118,13 +118,18 @@
 .ga-dark .naa-info summary{background:#111a2e;border-color:#25324d;color:#93b4f5}
 .ga-dark .naa-info[open] summary{background:#1d4ed8;color:#fff}
 .ga-dark .naa-info-pop{background:#111a2e;border-color:#25324d;color:#c4d0e4;box-shadow:none}
-.naa-sub{margin:12px 0 6px}
-.naa-vars td small{color:#52637b;font-size:11px}
-.naa-matrix{min-width:100%;white-space:nowrap}.naa-matrix th:first-child,.naa-matrix td:first-child{position:sticky;left:0;background:inherit;white-space:normal;min-width:110px}
-.naa-matrix td,.naa-matrix th{text-align:right}.naa-matrix td:first-child,.naa-matrix th:first-child{text-align:left}
-.naa-matrix tr.naa-total td{font-weight:700;border-top:2px solid #cdd7e6}
-.naa-matrix td:first-child,.naa-matrix th:first-child{background:#fff}.ga-dark .naa-matrix td:first-child,.ga-dark .naa-matrix th:first-child{background:#111a2e}
-.ga-dark .naa-vars td small{color:#9fb0cc}
+.naa-varlist{list-style:none;margin:0 0 6px;padding:0;border:1px solid #e3e9f3;border-radius:10px;overflow:hidden}
+.naa-varlist li+li{border-top:1px solid #eef2f9}
+.naa-varlist button{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;width:100%;padding:9px 12px;border:0;background:#fff;font:inherit;text-align:left;color:#0f1b3d;cursor:pointer}
+.naa-varlist button:hover{background:#f6f9ff}.naa-varlist button.is-self{background:#eef4ff}
+.naa-varlist button:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+.naa-var-name{display:flex;flex-direction:column;min-width:0}.naa-var-name b{font-size:13px}.naa-var-name small,.naa-var-num small{font-size:11px;color:#52637b}
+.naa-var-num{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.naa-back{align-self:flex-start;font:inherit;font-size:12.5px;padding:5px 10px;border:1px solid #cdd7e6;border-radius:8px;background:#fff;color:#1d4ed8;cursor:pointer}
+.ga-dark .naa-varlist{border-color:#25324d}.ga-dark .naa-varlist li+li{border-color:#25324d}
+.ga-dark .naa-varlist button{background:#111a2e;color:#e5ecf7}.ga-dark .naa-varlist button:hover{background:#16254a}.ga-dark .naa-varlist button.is-self{background:#16254a}
+.ga-dark .naa-var-name small,.ga-dark .naa-var-num small{color:#9fb0cc}
+.ga-dark .naa-back{background:#111a2e;border-color:#25324d;color:#93b4f5}
 
 /* GA-023 — histórico mês a mês em páginas */
 .ndb-months-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 4px;font-size:12px;color:#52637b}
