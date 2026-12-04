@@ -693,3 +693,6 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - Rota: GET `/api/admin/commerce/ads-actions/ml-funnel?id=<número do anúncio>` → `commerceMlListingFunnel` (`commerce-supabase-store.js`) → função SQL somente leitura `commerce_ml_listing_funnel_v1(text)` (migração `20261204130000`, aplicada). Sem cache de borda.
 - Regras: visitas = maior valor entre as linhas do anúncio (repetem por variação); vendas = soma das variações; conversão = vendas ÷ visitas únicas. Períodos acima de 45 dias (`ML_LONG_DAYS`) aparecem em cinza, como "total de N dias", e não valem como mês.
 - Não mexe em `commerce_ads_actions_v1`, no filtro "Converte mal" nem nas vendas. A lista continua só com visitas da Shopee.
+
+## GA-020 — Visual do Diagnóstico de anúncios (04/12/2026)
+- Só visual (`commerce-ads-actions.jsx` + `.css`), sem mudança de dados, rota ou SQL. Faixa de resumo única (`.naa-strip`: "Dinheiro em jogo" grande + valor em R$ de Parou e Em queda, soma de `lost_revenue` por grupo); filtros de situação com ponto colorido e contagem em negrito (`data-chip`); cada linha com barra lateral pela situação (`sev-red/amber/green`), plataforma como etiqueta (`.naa-plat`), variação em etiqueta (`.naa-delta`) e frase de "O que fazer" limitada a 2 linhas. Modo escuro coberto por regras `.ga-dark`.

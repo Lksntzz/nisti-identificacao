@@ -58,3 +58,11 @@ test('GA-019: anúncio do ML mostra visitas e conversão por relatório, sem som
   assert.match(ui, /ML_LONG_DAYS=45/);
   assert.match(ui, /não entram na comparação mês a mês/);
 });
+
+test('GA-020: visual do Diagnóstico — faixa de resumo, chips com cor, linha com barra de situação', () => {
+  const css = read('src/ga/commerce-ads-actions.css');
+  assert.match(ui, /naa-strip-main/); assert.match(ui, /naa-strip-split/); assert.match(ui, /data-chip=\{k\}/);
+  assert.match(ui, /'naa-row sev-'\+a\.tone/); assert.match(ui, /naa-plat plat-/);
+  assert.match(css, /\.naa-row\.sev-red \.naa-line/); assert.match(css, /-webkit-line-clamp:2/);
+  assert.match(css, /\.ga-dark \.naa-plat/);
+});
