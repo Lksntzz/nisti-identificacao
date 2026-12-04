@@ -22,3 +22,15 @@ test('cache de borda: /ads-actions é leitura cacheável (só GET)', () => {
   assert.equal(isCacheableViewPath('GET', '/api/admin/commerce/ads-actions', '/api/admin/commerce'), true);
   assert.equal(isCacheableViewPath('POST', '/api/admin/commerce/ads-actions', '/api/admin/commerce'), false);
 });
+
+test('GA-019: rota /ads-actions/ml-funnel valida o id e usa a função SQL só de leitura', () => {
+  const router = readFileSync(new URL('../src/ga/commerce-admin-router.js', import.meta.url), 'utf8');
+  const store = readFileSync(new URL('../src/ga/commerce-supabase-store.js', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/20261204130000_commerce_ml_listing_funnel_v1.sql', import.meta.url), 'utf8');
+  assert.match(router, /\/ads-actions\/ml-funnel/);
+  assert.match(router, /Anúncio inválido/);
+  assert.match(store, /commerce_ml_listing_funnel_v1/);
+  assert.match(sql, /stable/);
+  assert.match(sql, /revoke all on function public\.commerce_ml_listing_funnel_v1\(text\) from public, anon, authenticated/);
+  assert.match(sql, /grant execute on function public\.commerce_ml_listing_funnel_v1\(text\) to service_role/);
+});

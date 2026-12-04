@@ -164,3 +164,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Menu (04/12/2026): strategic e why escondidos do menu por HIDDEN_FROM_MENU; telas e atalhos seguem no código. Ver MAPA-GA.
 
 - Menu (04/12/2026): 4 grupos (MENU_GROUPS) e nomes novos; frase por tela em VIEW_HINTS. Títulos internos de Central de decisões e Evolução ABC ainda com nome antigo (teste de preservação). Ver MAPA-GA.
+
+- Visitas ML por relatório (04/12/2026): gaveta do Diagnóstico chama `/ads-actions/ml-funnel` → `commerce_ml_listing_funnel_v1`. Relatório ML é total do período: mês a mês exige um import por mês. Períodos >45 dias aparecem em cinza. Ver MAPA-GA.
