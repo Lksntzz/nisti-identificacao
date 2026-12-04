@@ -153,14 +153,16 @@ export default function CommerceAdsActions(){
         info={data?<><p>Janela {dmy(data.window?.start)} a {dmy(data.window?.end)} comparada com a média por dia de {dmy(data.window?.base_start)} a {dmy(data.window?.base_end)}.</p>
           <p>{byAd?'Cada linha é um anúncio inteiro (mesma conta do Dashboard). Ao abrir, você vê as variações.':'Cada linha é uma variação da Shopee. Mercado Livre e Amazon não têm variação nas vendas: veja em Anúncios.'}</p>
           {warn?<p className="naa-warn">{warn}</p>:null}</>:null} infoWarn={Boolean(warn)}
-        platform={platform} onPlatform={setPlatform}/>
-      <div className="naa-filters">
-        <div className="naa-seg" role="group" aria-label="Nível">{[['ANUNCIO','Anúncios'],['VARIACAO','Variações']].map(([k,l])=><button key={k} type="button" className={k===level?'is-on':''} onClick={()=>{setLevel(k);setChip('ACAO');}}>{l}</button>)}</div>
-        <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar nome, SKU ou código do anúncio" aria-label="Buscar"/>
-        <label>Ordenar por <select value={sort} onChange={e=>setSort(e.target.value)}>{SORTS.map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>
-        {byAd?null:<label className="naa-check-lbl"><input type="checkbox" checked={grouped} onChange={e=>setGrouped(e.target.checked)}/> Agrupar por anúncio</label>}
-        <button type="button" onClick={exportCsv} disabled={!list.length}>Exportar CSV</button>
-      </div>
+        platform={platform} onPlatform={setPlatform}
+        tools={(
+        <div className="naa-filters">
+          <div className="naa-seg" role="group" aria-label="Nível">{[['ANUNCIO','Anúncios'],['VARIACAO','Variações']].map(([k,l])=><button key={k} type="button" className={k===level?'is-on':''} onClick={()=>{setLevel(k);setChip('ACAO');}}>{l}</button>)}</div>
+          <input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Buscar nome, SKU ou código do anúncio" aria-label="Buscar"/>
+          <label>Ordenar por <select value={sort} onChange={e=>setSort(e.target.value)}>{SORTS.map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>
+          {byAd?null:<label className="naa-check-lbl"><input type="checkbox" checked={grouped} onChange={e=>setGrouped(e.target.checked)}/> Agrupar por anúncio</label>}
+          <button type="button" onClick={exportCsv} disabled={!list.length}>Exportar CSV</button>
+        </div>
+        )}/>
 
       {error?<div className="naa-error" role="alert">{error} <button type="button" onClick={()=>setRetry(n=>n+1)}>Tentar de novo</button></div>:null}
       {loading&&!data?<p className="naa-muted">Carregando…</p>:null}
