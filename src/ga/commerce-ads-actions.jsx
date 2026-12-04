@@ -5,6 +5,7 @@ import {useSalesMonths,MonthsPanelRow} from './commerce-sales-breakdown.jsx';
 import {bestMonth,monthLabel} from './commerce-sales-breakdown-helpers.js';
 import {maskMoney} from './commerce-privacy.js';
 import {PLATFORM_LABEL,windowWarning} from './commerce-problems-logic.js';
+import {VariationsPanel,VariationOwnMonths,useVariationMonths} from './commerce-ads-variations.jsx';
 import {CHIPS,actionFor,chipCounts,filterRows,sortRows,groupByListing,summarize,toCsv} from './commerce-ads-actions-logic.js';
 import './commerce-ads-actions.css';
 
@@ -24,8 +25,8 @@ function useMlFunnel(row,enabled){
     if(!enabled)return undefined;
     const c=new AbortController();
     fetchCommercialManager('/api/admin/commerce/ads-actions/ml-funnel?id='+encodeURIComponent(ext),{signal:c.signal})
-      .then(r=>r.json()).then(d=>setState({id:ext,reports:Array.isArray(d.reports)?d.reports:[],error:false}))
-      .catch(e=>{if(e?.name!=='AbortError')setState({id:ext,reports:null,error:true});});
+      .then(d=>{if(!c.signal.aborted)setState({id:ext,reports:Array.isArray(d?.reports)?d.reports:[],error:false});})
+      .catch(e=>{if(e?.name!=='AbortError'&&!c.signal.aborted)setState({id:ext,reports:null,error:true});});
     return ()=>c.abort();
   },[ext,enabled]);
   return state.id===ext?state:{id:ext,reports:null,error:false};
@@ -63,10 +64,11 @@ function Bars({weekly}){
 
 function Drawer({row,data,onClose}){
   const a=actionFor(row,data.store_conv_pct),url=listingUrl(row.platform,row.external_listing_id);
-  const siblings=(data.rows||[]).filter(r=>r.platform===row.platform&&r.external_listing_id===row.external_listing_id);
   const shopee=row.platform==='SHOPEE';
   const months=useSalesMonths([{id:row.listing_id}]),sm=months[String(row.listing_id)];
   const ml=String(row.platform||'').startsWith('ML'),mlf=useMlFunnel(row,ml);
+  const ownVar=shopee&&row.variation_name!=null,hasVars=shopee&&(ownVar||row.n_variations>1);
+  const vmonths=useVariationMonths(row.external_listing_id,hasVars);
   const best=sm?bestMonth(sm.months,sm.last_day):null;
   return <aside className="naa-drawer" aria-label="Detalhe do anúncio">
     <div className="naa-drawer-head">
@@ -88,17 +90,15 @@ function Drawer({row,data,onClose}){
     <p className="naa-facts"><span>Criado em <b>{row.created_on?dmy(row.created_on):'não informado'}</b></span>
       <span>Melhor mês <b>{best?monthLabel(best.month)+' · '+num(best.units)+' un.'+(best.ongoing?' (em andamento)':''):'—'}</b></span></p>
     <section><h4>Vendas por semana (13 semanas)</h4><Bars weekly={row.weekly}/></section>
-    <section><h4>Histórico mês a mês</h4>
+    {ownVar?<section><h4>Histórico mês a mês desta variação</h4><VariationOwnMonths row={row} months={vmonths}/>
+      <p className="naa-muted">Só as vendas desta variação. O anúncio inteiro aparece ao fechar e abrir o anúncio na lista.</p></section>
+    :<section><h4>Histórico mês a mês</h4>
       {sm?<div className="naa-months"><table><tbody><MonthsPanelRow listingId={row.listing_id} data={sm} colSpan={1}/></tbody></table></div>:<p className="naa-muted">Carregando histórico…</p>}
-      <p className="naa-muted">O histórico é do anúncio inteiro (todas as variações somadas). Clique num mês para ver os dias.</p></section>
+      <p className="naa-muted">O histórico é do anúncio inteiro (todas as variações somadas). Clique num mês para ver os dias.</p></section>}
     {shopee&&row.impressions!=null?<section><h4>Funil do anúncio (último relatório)</h4>
       <p className="naa-funnel"><span>Impressões <b>{num(row.impressions)}</b></span><span>Visitas <b>{num(row.visitors)}</b></span><span>Conversão <b>{row.conv_pct==null?'—':String(row.conv_pct).replace('.',',')+'%'}</b></span></p></section>:null}
     {ml?<section><h4>Visitas e conversão por relatório (Mercado Livre)</h4><MlFunnel state={mlf}/></section>:null}
-    {siblings.length>1?<section><h4>Variações deste anúncio</h4>
-      <table className="naa-mini"><thead><tr><th>Variação</th><th>Vendas</th><th>vs base</th><th>Situação</th></tr></thead><tbody>
-        {siblings.map((s,i)=><tr key={i} className={s.variation_id===row.variation_id&&s.variation_name===row.variation_name?'is-self':''}>
-          <td>{s.variation_name||'—'}</td><td>{num(s.units_cur)}</td><td>{pct(s.delta_pct)}</td><td>{actionFor(s,data.store_conv_pct).label}</td></tr>)}
-      </tbody></table></section>:null}
+    {shopee?<VariationsPanel row={row} data={data} months={vmonths}/>:null}
     <section><h4>O que conferir antes de mexer</h4>
       <ol className="naa-check"><li>Preço: comparar com os concorrentes que mais vendem.</li><li>Foto principal e título: começam pela palavra que o cliente busca?</li><li>Frete e prazo.</li><li>Estoque da variação.</li></ol></section>
     <p className="naa-muted">Visitas, impressões e conversão são do anúncio inteiro (a Shopee não separa por variação). As vendas são por variação.
@@ -152,9 +152,12 @@ export default function CommerceAdsActions(){
         <label>Ordenar por <select value={sort} onChange={e=>setSort(e.target.value)}>{SORTS.map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></label>
         {byAd?null:<label className="naa-check-lbl"><input type="checkbox" checked={grouped} onChange={e=>setGrouped(e.target.checked)}/> Agrupar por anúncio</label>}
         <button type="button" onClick={exportCsv} disabled={!list.length}>Exportar CSV</button>
+        {data?<details className={'naa-info'+(warn?' has-warn':'')}><summary aria-label="Sobre o período e a comparação" title="Sobre o período e a comparação">ⓘ</summary>
+          <div className="naa-info-pop"><p>Janela {dmy(data.window?.start)} a {dmy(data.window?.end)} comparada com a média por dia de {dmy(data.window?.base_start)} a {dmy(data.window?.base_end)}.</p>
+            <p>{byAd?'Cada linha é um anúncio inteiro (mesma conta do Dashboard). Ao abrir, você vê as variações.':'Cada linha é uma variação da Shopee. Mercado Livre e Amazon não têm variação nas vendas: veja em Anúncios.'}</p>
+            {warn?<p className="naa-warn">{warn}</p>:null}</div></details>:null}
       </div>
-      {data?.window?<p className="naa-muted">Janela {dmy(data.window.start)} a {dmy(data.window.end)} comparada com a média por dia de {dmy(data.window.base_start)} a {dmy(data.window.base_end)}. {byAd?'Cada linha é um anúncio inteiro (mesma conta do Dashboard). Ao abrir, você vê as variações.':'Cada linha é uma variação da Shopee. Mercado Livre e Amazon não têm variação nas vendas: veja em Anúncios.'}</p>:null}
-      {warn?<p className="naa-warn">{warn}</p>:null}
+
       {error?<div className="naa-error" role="alert">{error} <button type="button" onClick={()=>setRetry(n=>n+1)}>Tentar de novo</button></div>:null}
       {loading&&!data?<p className="naa-muted">Carregando…</p>:null}
       {data?<>

@@ -106,3 +106,22 @@
 .ga-dark .naa-kpis div{background:#0f1830}.ga-dark .naa-drawer{box-shadow:none}
 @media (max-width:900px){.naa-strip-split>div{border-left:0;border-top:1px solid #e3e9f3;flex:1}.naa-strip-split{width:100%}}
 .naa-strip-split [data-chip=PAROU] dt::before{background:#dc2626!important}.naa-strip-split [data-chip=QUEDA] dt::before{background:#d97706!important}
+
+/* GA-022 — info escondida no ícone ⓘ; dados por variação na gaveta */
+.naa-info{position:relative;margin-left:auto}
+.naa-info summary{list-style:none;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border:1px solid #cdd7e6;border-radius:50%;background:#fff;color:#1d4ed8;font-size:15px;user-select:none}
+.naa-info summary::-webkit-details-marker{display:none}
+.naa-info.has-warn summary{border-color:#e0a82e;color:#b45309}
+.naa-info[open] summary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.naa-info-pop{position:absolute;right:0;top:36px;z-index:20;width:min(420px,86vw);padding:12px 14px;border:1px solid #cdd7e6;border-radius:10px;background:#fff;box-shadow:0 10px 30px -12px rgba(15,27,61,.35);font-size:12.5px;color:#334155}
+.naa-info-pop p{margin:0 0 8px}.naa-info-pop p:last-child{margin:0}
+.ga-dark .naa-info summary{background:#111a2e;border-color:#25324d;color:#93b4f5}
+.ga-dark .naa-info[open] summary{background:#1d4ed8;color:#fff}
+.ga-dark .naa-info-pop{background:#111a2e;border-color:#25324d;color:#c4d0e4;box-shadow:none}
+.naa-sub{margin:12px 0 6px}
+.naa-vars td small{color:#52637b;font-size:11px}
+.naa-matrix{min-width:100%;white-space:nowrap}.naa-matrix th:first-child,.naa-matrix td:first-child{position:sticky;left:0;background:inherit;white-space:normal;min-width:110px}
+.naa-matrix td,.naa-matrix th{text-align:right}.naa-matrix td:first-child,.naa-matrix th:first-child{text-align:left}
+.naa-matrix tr.naa-total td{font-weight:700;border-top:2px solid #cdd7e6}
+.naa-matrix td:first-child,.naa-matrix th:first-child{background:#fff}.ga-dark .naa-matrix td:first-child,.ga-dark .naa-matrix th:first-child{background:#111a2e}
+.ga-dark .naa-vars td small{color:#9fb0cc}

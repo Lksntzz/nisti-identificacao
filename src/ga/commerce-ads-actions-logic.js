@@ -70,3 +70,19 @@ export function toCsv(rows,storeConv){
     return [r.platform,r.title,r.external_listing_id,r.variation_name,r.sku,r.units_cur,dec(r.units_base,1),dec(r.delta_pct,1),dec(r.revenue_cur),dec(r.lost_revenue),r.visitors,dec(r.conv_pct),a.label,a.reason].map(cell).join(';');});
   return [head.join(';'),...lines].join('\n');
 }
+
+export function variationRows(data,row){
+  return (data?.rows||[]).filter(r=>r.platform===row.platform&&r.external_listing_id===row.external_listing_id&&r.variation_name!=null);
+}
+
+// Matriz: uma linha por variação, uma coluna por mês (unidades). "Sem variação identificada" = anúncio menos as variações.
+export function monthMatrix(sib,months){
+  const mv=months?.variations||{},listing=Array.isArray(months?.listing)?months.listing:[];
+  const yms=[...new Set([...listing.map(x=>x.month),...Object.values(mv).flat().map(x=>x.month)])].sort().slice(-12);
+  const cell=(arr,ym)=>Number((arr||[]).find(x=>x.month===ym)?.units||0);
+  const lines=sib.filter(r=>r.variation_id).map(r=>({key:r.variation_id,name:r.variation_name,vals:yms.map(ym=>cell(mv[r.variation_id],ym))}));
+  const total=yms.map(ym=>cell(listing,ym));
+  const resid=yms.map((ym,i)=>Math.max(0,total[i]-lines.reduce((a,l)=>a+l.vals[i],0)));
+  return {yms,lines,total,resid:resid.some(v=>v>0)?resid:null};
+}
+

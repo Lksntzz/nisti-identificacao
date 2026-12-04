@@ -75,3 +75,17 @@ test('GA-021: Anúncios e Variações são índices separados e não se misturam
   assert.match(ui, /byAd\?null:<label/);
   assert.match(ui, /mesma conta do Dashboard/);
 });
+
+test('GA-022: leituras usam o JSON já pronto de fetchCommercialManager (nunca .json() de novo)', () => {
+  const vars = read('src/ga/commerce-ads-variations.jsx');
+  for (const src of [ui, vars]) assert.doesNotMatch(src, /\.then\(\s*\w+\s*=>\s*\w+\.json\(\)\s*\)/);
+  assert.match(ui, /ads-actions\/ml-funnel\?id=/); assert.match(vars, /ads-actions\/variation-months\?id=/);
+});
+
+test('GA-022: aviso e janela saem do topo e ficam no ícone ⓘ; gaveta mostra dados de cada variação', () => {
+  assert.match(ui, /className=\{'naa-info'/); assert.match(ui, /aria-label="Sobre o período e a comparação"/);
+  assert.doesNotMatch(ui, /<p className="naa-muted">Janela/); assert.doesNotMatch(ui, /<p className="naa-warn">\{warn\}<\/p>:null\}\n      \{error/);
+  assert.match(ui, /<VariationsPanel row=\{row\}/); assert.match(ui, /Histórico mês a mês desta variação/);
+  const vars = read('src/ga/commerce-ads-variations.jsx');
+  for (const t of ['Dados de cada variação', 'Vendas por mês de cada variação', 'Total do anúncio', 'Sem variação identificada']) assert.ok(vars.includes(t), t);
+});
