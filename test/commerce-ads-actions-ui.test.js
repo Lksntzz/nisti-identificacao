@@ -66,3 +66,12 @@ test('GA-020: visual do Diagnóstico — faixa de resumo, chips com cor, linha c
   assert.match(css, /\.naa-row\.sev-red \.naa-line/); assert.match(css, /-webkit-line-clamp:2/);
   assert.match(css, /\.ga-dark \.naa-plat/);
 });
+
+test('GA-021: Anúncios e Variações são índices separados e não se misturam', () => {
+  assert.match(ui, /\[level,setLevel\]=useState\('ANUNCIO'\)/);
+  assert.match(ui, /data\?\.listings/);
+  assert.match(ui, /filter\(r=>r\.variation_name!=null\)/);
+  assert.match(ui, /setLevel\(k\);setChip\('ACAO'\)/);
+  assert.match(ui, /byAd\?null:<label/);
+  assert.match(ui, /mesma conta do Dashboard/);
+});

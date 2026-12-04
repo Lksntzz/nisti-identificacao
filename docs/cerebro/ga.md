@@ -168,3 +168,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Visitas ML por relatório (04/12/2026): gaveta do Diagnóstico chama `/ads-actions/ml-funnel` → `commerce_ml_listing_funnel_v1`. Relatório ML é total do período: mês a mês exige um import por mês. Períodos >45 dias aparecem em cinza. Ver MAPA-GA.
 
 - Visual Diagnóstico (04/12/2026): faixa de resumo, chips com cor, barra de situação por linha. Só CSS/JSX. Ver MAPA-GA (GA-020).
+
+- Diagnóstico (04/12/2026): dois índices — Anúncios (`listings`, bate com Dashboard) e Variações (`rows`). Nunca somar um com o outro. Ver MAPA-GA (GA-021).
