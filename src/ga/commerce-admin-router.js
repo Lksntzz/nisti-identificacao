@@ -1,6 +1,6 @@
 import { cachedRead, isCacheableReadPath, isCacheableViewPath, isHealthyViewBody } from './commerce-read-cache.js';
 import {marketRead,marketImport,marketSales} from './commerce-market-intelligence-store.js';
-import {marketPeriod} from './commerce-market-intelligence-logic.js';
+import {marketPeriod,validateSinascYear} from './commerce-market-intelligence-logic.js';
 import { SupabaseReadError } from '../core/supabase-read-store.js';
 import { hashOrderRefs, orderKeySecret, OrderKeySecretError, ORDER_REF_MAX_BATCH } from './commerce-order-keys.js';
 import {
@@ -282,7 +282,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
       const raw=await request.text();
       if(raw.length>200000)return json({error:'Envie apenas os totais anuais de Brasil e UFs.'},400);
       let body;try{body=JSON.parse(raw);}catch{return json({error:'Arquivo inválido.'},400);}
-      if(!body||!Number.isInteger(body.year)||body.year<2000||body.year>2099||!Array.isArray(body.rows)||body.rows.length!==672||typeof body.filename!=='string'||!body.filename.trim())return json({error:'Informe uma base anual completa.'},400);
+      if(!validateSinascYear(body)||typeof body.filename!=='string'||!body.filename.trim())return json({error:'Informe uma base anual completa, sem duplicidades e com totais conciliados.'},400);
       return json(await marketImport(env,{year:body.year,rows:body.rows,filename:body.filename.trim().slice(0,200),actor:operatorName(request)}));
     }
     if(method==='GET'&&pathname===BASE_PATH+'/market-intelligence/sales'){
