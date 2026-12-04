@@ -105,8 +105,9 @@ export function normalizeMarketRegions(payload){
   return {national,identified,unidentified,states,complete:identified===national,coverage:national>0?100*identified/national:null};
 }
 
-export function marketRegionUnits(regions,uf){
+export function marketRegionUnits(regions,uf,coverageComplete=false){
   if(!regions||regions.national===null)return null;
-  if(!uf)return regions.national;
-  return Object.hasOwn(regions.states,uf)?regions.states[uf]:regions.complete?0:null;
+  if(!uf)return regions.national>0||coverageComplete?regions.national:null;
+  if(Object.hasOwn(regions.states,uf))return regions.states[uf]>0||coverageComplete?regions.states[uf]:null;
+  return regions.complete&&coverageComplete?0:null;
 }
