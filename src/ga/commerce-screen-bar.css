@@ -17,4 +17,4 @@ html.ga-dark .nsb-month select{background:#131a30;border-color:#2a3558;color:#e5
 html.ga-dark .nsb-info>div{background:#131a30;border-color:#2a3558;color:#cfd8ef}html.ga-dark .nsb-info summary{border-color:#4a5a85;color:#9aa6c4}
 .nsb-data{margin-left:0}.nsb-data>div{left:auto;right:0;width:min(520px,86vw);display:flex;flex-direction:column;gap:8px}
 .nsb-data>div p,.nsb-data>div ul{margin:0}.nsb-data>div ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.nsb-data.is-warn summary{border-color:#d98a00;color:#b45309;background:#fff7ed}
+.nsb-info.is-warn summary,.nsb-data.is-warn summary{border-color:#d98a00;color:#b45309;background:#fff7ed}
