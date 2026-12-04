@@ -1,0 +1,11 @@
+/* GA-026 — faixa padrão das telas (mesma aparência da faixa do Dashboard) */
+.nsb{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.nsb-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;width:100%}
+.nsb-period{margin:0;font-size:12.5px;color:#5b6b86}
+.nsb-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.nsb-imported{font-size:11px;color:#7a8aa3}
+.nsb-month{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:700;color:#7a8aa3}
+.nsb-month select{min-height:34px;border:1px solid #dbe2ee;border-radius:10px;background:#fff;padding:0 10px;font:inherit;font-size:12.5px;font-weight:800;color:#0f1b3d}
+@media (max-width:700px){.nsb-right{justify-content:flex-start}}
+html.ga-dark .nsb-period{color:#9aa6c4}html.ga-dark .nsb-imported{color:#8794b3}
+html.ga-dark .nsb-month select{background:#131a30;border-color:#2a3558;color:#e5ebfa}

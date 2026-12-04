@@ -1,11 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 import {scopeKey,isCurrentScope,matchesPlatform} from './commerce-platform-scope-logic.js';
+import ScreenBar from './commerce-screen-bar.jsx';
 import './commerce-abc-evolution.css';
 
 // GA-015 — Evolução da Curva ABC por produto/SKU (SOMENTE LEITURA, só unidades). Não substitui nem altera a Curva ABC do Dashboard.
 // A resposta é guardada com a chave conta|comparação|mês e descartada se conta, comparação ou mês não forem os escolhidos agora (GA-012).
-const PLATFORMS=[{id:'SHOPEE',label:'Shopee'},{id:'ML_ANTIGO',label:'ML Antigo'},{id:'ML_NOVO',label:'ML Novo'},{id:'AMAZON',label:'Amazon'}];
+const PLATFORMS=[{id:'SHOPEE',label:'Shopee',color:'#eb6834'},{id:'ML_ANTIGO',label:'ML Antigo',color:'#2a78d6'},{id:'ML_NOVO',label:'ML Novo',color:'#7b4fd4'},{id:'AMAZON',label:'Amazon',color:'#d98a00'}];
 const MODES=[{id:'7d',label:'7 dias'},{id:'30d',label:'30 dias'},{id:'mensal',label:'Mensal'},{id:'anual',label:'Anual'}];
 const nf=v=>v==null?'—':Number(v).toLocaleString('pt-BR');
 const sg=v=>v==null?'—':(v>0?'+':'')+nf(v);
@@ -239,15 +240,13 @@ export default function CommerceAbcEvolution(){
   const withHist=histData&&okData?{...okData,history:histData.history,sku_history:histData.sku_history}:null;
   const months=okData?(okData.history_months||okData.history||[]):[];
   return <div className="nae" data-testid="abc-evolution">
-    <header className="nae-head">
-      <div><h1>Evolução ABC por produto</h1><p>Curva ABC por <b>unidades vendidas</b> em cada conta, por SKU. Somente leitura. A Curva ABC do Dashboard continua como está.</p></div>
-      <div className="nae-controls">
-        <div className="nae-seg" role="group" aria-label="Conta">{PLATFORMS.map(p=><button key={p.id} type="button" aria-pressed={platform===p.id} className={platform===p.id?'is-active':''} onClick={()=>setPlatform(p.id)}>{p.label}</button>)}</div>
-        <div className="nae-seg" role="group" aria-label="Comparação">{MODES.map(m=><button key={m.id} type="button" aria-pressed={mode===m.id} className={mode===m.id?'is-active':''} onClick={()=>setMode(m.id)}>{m.label}</button>)}</div>
-        {monthOn&&<label className="nae-month">Mês <select value={month} aria-label="Mês" onChange={e=>setMonth(e.target.value)}><option value="">Mês corrente</option>
-          {months.slice().reverse().map(h=><option key={h.key} value={h.key}>{mesPt(h.key)}{h.incomplete?' (incompleto)':''}</option>)}</select></label>}
-      </div>
-    </header>
+    <ScreenBar periodText={v&&v.status==='OK'&&v.current&&v.previous?'Atual '+rg(v.current)+' · anterior '+rg(v.previous):''}
+      importedText={v?.status==='OK'&&v.window?.last_import_day?'Dados até '+br(v.window.last_import_day):''}
+      controls={[{label:'Comparação',value:mode,options:MODES.map(m=>[m.id,m.label]),onChange:setMode}]}
+      extra={monthOn&&<label className="nsb-month">Mês <select value={month} aria-label="Mês" onChange={e=>setMonth(e.target.value)}><option value="">Mês corrente</option>
+        {months.slice().reverse().map(h=><option key={h.key} value={h.key}>{mesPt(h.key)}{h.incomplete?' (incompleto)':''}</option>)}</select></label>}
+      platform={platform} onPlatform={setPlatform} platforms={PLATFORMS}/>
+    <p className="nae-muted">Curva ABC por <b>unidades vendidas</b> em cada conta, por SKU. Somente leitura. A Curva ABC do Dashboard continua como está.</p>
     {loading&&!v&&<p className="nae-loading" role="status">Carregando…</p>}
     {error&&<p className="nae-error" role="alert">{error} <button type="button" className="nae-link" onClick={()=>setTick(x=>x+1)}>Tentar de novo</button></p>}
     {wrong&&<p className="nae-error" role="alert">A resposta recebida não é da conta ou da comparação escolhidas e foi descartada.</p>}

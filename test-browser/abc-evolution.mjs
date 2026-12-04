@@ -88,8 +88,8 @@ async function open(browser,{sim=createSimulator(),viewport={width:1365,height:1
   await page.goto(URL_VIEW,{waitUntil:'domcontentloaded'});
   return {page,context,sim,errors};
 }
-const pick=(page,id)=>page.locator('[aria-label="Conta"] button',{hasText:NAME[id]});
-const mode=(page,t)=>page.locator('[aria-label="Comparação"] button',{hasText:t});
+const pick=(page,id)=>page.locator('[aria-label="Plataforma"] [role="radio"]',{hasText:NAME[id]});
+const modeOf=(page,t)=>({click:async()=>{await page.locator('.ndb-dd-btn',{hasText:'Comparação'}).click();await page.locator('[role="option"]',{hasText:t}).click();}});
 const body=page=>page.locator('[data-testid="abc-evolution"]').evaluate(e=>e.textContent);
 const ready=page=>page.waitForFunction(()=>document.querySelector('[data-testid="periods"]'));
 const loadHist=async page=>{await page.locator('[data-testid="history-load"]').click();await page.waitForFunction(()=>document.querySelector('[data-testid="history-table"]'));};
@@ -97,7 +97,7 @@ const loadHist=async page=>{await page.locator('[data-testid="history-load"]').c
 test('três contas, 7 dias: períodos, base, classes, concentração, só GET, sem termos financeiros',async b=>{
   const {page,sim,context,errors}=await open(b);
   for(const id of ['SHOPEE','ML_ANTIGO','ML_NOVO']){
-    await pick(page,id).click();await page.waitForFunction(n=>document.querySelector('[data-testid="abc-evolution"]')?.textContent.includes('Atual 17/11/2026 a 23/11/2026')&&document.querySelector('[aria-label="Conta"] [aria-pressed="true"]')?.textContent===n,NAME[id]);
+    await pick(page,id).click();await page.waitForFunction(n=>document.querySelector('[data-testid="abc-evolution"]')?.textContent.includes('Atual 17/11/2026 a 23/11/2026')&&document.querySelector('[aria-label="Plataforma"] [aria-checked="true"]')?.textContent===n,NAME[id]);
     const t=await body(page);
     assert.doesNotMatch(t,/faturamento|lucro|margem|ticket|R\$|receita/i);
     assert.match(t,/Anterior 10\/11\/2026 a 16\/11\/2026/);
@@ -164,7 +164,7 @@ test('SEM_INFORMACAO: produto ausente em período não comprovado não vira entr
 });
 
 test('mês incompleto: "mês até aqui" mostra mudanças provisórias à parte, sem migração confirmada',async b=>{
-  const {page,context}=await open(b);await mode(page,'Mensal').click();
+  const {page,context}=await open(b);await modeOf(page,'Mensal').click();
   await page.waitForFunction(()=>document.querySelector('[data-testid="state-MES_ATE_AQUI"]'));
   assert.match(await page.locator('[data-testid="state-MES_ATE_AQUI"]').innerText(),/PROVISÓRIAS e não são migrações confirmadas/);
   assert.equal(await page.locator('[data-testid="count-migrations"]').count(),0);assert.ok(Number(await page.locator('[data-testid="count-partial"]').innerText())>=1);
@@ -190,7 +190,7 @@ test('identidade: código parecido entrando e saindo da curva não vira produto 
 });
 
 test('meses fechados de 28 e 31 dias: compara classes e participação e avisa que a relevância usa o ritmo por dia',async b=>{
-  const {page,context}=await open(b);await mode(page,'Mensal').click();await ready(page);
+  const {page,context}=await open(b);await modeOf(page,'Mensal').click();await ready(page);
   await page.locator('select[aria-label="Mês"]').selectOption('2026-03');
   await page.waitForFunction(()=>document.querySelector('[data-testid="duration-note"]'));
   assert.match(await page.locator('[data-testid="duration-note"]').innerText(),/duração diferente.*ritmo por 30 dias.*não a diferença absoluta/);
@@ -245,7 +245,7 @@ test('divergente e indisponível são bloqueios distintos, com o motivo, e nunca
 });
 
 test('mensal: mês corrente incompleto contra os mesmos dias do mês anterior; histórico marca incompleto e não comprovado',async b=>{
-  const {page,context}=await open(b);await mode(page,'Mensal').click();
+  const {page,context}=await open(b);await modeOf(page,'Mensal').click();
   await page.waitForFunction(()=>document.querySelector('[data-testid="period-current"]')?.textContent.includes('01/11/2026 a 23/11/2026'));
   assert.match(await page.locator('[data-testid="period-current"]').innerText(),/mês incompleto/);
   assert.match(await page.locator('[data-testid="period-previous"]').innerText(),/01\/10\/2026 a 23\/10\/2026/);
@@ -262,7 +262,7 @@ test('mensal: mês corrente incompleto contra os mesmos dias do mês anterior; h
 });
 
 test('anual: ML não tem o ano anterior e diz isso; Shopee compara com o ano anterior',async b=>{
-  const {page,context}=await open(b);await mode(page,'Anual').click();await page.waitForFunction(()=>document.querySelector('[data-testid="period-previous"]')?.textContent.includes('2025'));
+  const {page,context}=await open(b);await modeOf(page,'Anual').click();await page.waitForFunction(()=>document.querySelector('[data-testid="period-previous"]')?.textContent.includes('2025'));
   await pick(page,'ML_NOVO').click();await page.waitForFunction(()=>document.querySelector('[data-testid="state-SEM_PERIODO_ANTERIOR"]'));
   assert.match(await body(page),/Não há período anterior equivalente/);await context.close();
 });
@@ -276,11 +276,11 @@ test('sem último dia completo: indisponível, sem inventar vendas',async b=>{
 test('troca rápida de conta e de comparação: resposta lenta nunca aparece na escolha atual',async b=>{
   const sim=createSimulator();sim.hold('SHOPEE','7d');
   const {page,context,errors}=await open(b,{sim});
-  await pick(page,'ML_ANTIGO').click();await pick(page,'ML_NOVO').click();await mode(page,'30 dias').click();
+  await pick(page,'ML_ANTIGO').click();await pick(page,'ML_NOVO').click();await modeOf(page,'30 dias').click();
   await page.waitForFunction(()=>document.querySelector('[data-testid="period-current"]')?.textContent.includes('25/10/2026 a 23/11/2026'));
   sim.release('SHOPEE','7d');await page.waitForTimeout(400);
   const t=await body(page);assert.match(t,/Atual 25\/10\/2026 a 23\/11\/2026/);assert.doesNotMatch(t,/Atual 17\/11\/2026/);
-  assert.equal(await page.locator('[aria-label="Conta"] [aria-pressed="true"]').innerText(),'ML Novo');assert.deepEqual(errors,[]);await context.close();
+  assert.equal(await page.locator('[aria-label="Plataforma"] [aria-checked="true"]').innerText(),'ML Novo');assert.deepEqual(errors,[]);await context.close();
 });
 
 test('resposta de outra conta ou de outra comparação é descartada',async b=>{
@@ -313,7 +313,7 @@ test('GA-P01: troca de conta durante o carregamento do histórico descarta a res
   await page.locator('[data-testid="history-load"]').click();
   await page.waitForSelector('[data-testid="history-loading"]');
   await pick(page,'ML_NOVO').click();
-  await page.waitForFunction(()=>document.querySelector('[data-testid="abc-evolution"]')?.textContent.includes('Atual 17/11/2026 a 23/11/2026')&&document.querySelector('[aria-label="Conta"] [aria-pressed="true"]')?.textContent.includes('ML Novo'));
+  await page.waitForFunction(()=>document.querySelector('[data-testid="abc-evolution"]')?.textContent.includes('Atual 17/11/2026 a 23/11/2026')&&document.querySelector('[aria-label="Plataforma"] [aria-checked="true"]')?.textContent.includes('ML Novo'));
   sim.release('hist|SHOPEE','7d');await page.waitForTimeout(300);
   assert.equal(await page.locator('[data-testid="history-table"]').count(),0,'histórico da Shopee não aparece na tela do ML Novo');
   assert.equal(await page.locator('[data-testid="history-idle"]').count(),1);
