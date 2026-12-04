@@ -1,3 +1,4 @@
+import { snapshotPayload, buildChanges } from './commerce-ads-changes-logic.js';
 import { cachedRead, isCacheableReadPath, isCacheableViewPath, isHealthyViewBody } from './commerce-read-cache.js';
 import { SupabaseReadError } from '../core/supabase-read-store.js';
 import { hashOrderRefs, orderKeySecret, OrderKeySecretError, ORDER_REF_MAX_BATCH } from './commerce-order-keys.js';
@@ -62,6 +63,7 @@ import {
   commerceShopeeWhyStopped,
   commerceProblemGroups,
   commerceAdsActions,
+  commerceChangeSnapshot,
   commerceMlListingFunnel,
   commerceShopeeVariationMonths,
   commerceProblemPlatforms,
@@ -594,7 +596,16 @@ async function handleCommerceAdminRequestUncached(request, env) {
     if(method==='GET'&&pathname===BASE_PATH+'/ads-actions'){
       const days=Number(query(url,'days')||30);
       if(![30,60,90].includes(days))return json({error:'Filtro inválido. Escolha 30, 60 ou 90 dias.'},400);
-      return json(await commerceAdsActions(env,{days}));
+      const adsData=await commerceAdsActions(env,{days});
+      // GA-031: "o que mudou desde a última importação". Falha aqui nunca derruba o Diagnóstico.
+      let changes=null;
+      try{
+        if(Array.isArray(adsData?.listings)&&adsData.listings.length){
+          const current=snapshotPayload(adsData);
+          changes=buildChanges(current,await commerceChangeSnapshot(env,{days,payload:current}));
+        }
+      }catch{changes=null;}
+      return json({...adsData,changes});
     }
     if(method==='GET'&&(pathname===BASE_PATH+'/problems/groups'||pathname===BASE_PATH+'/problems/platforms')){
       const days=Number(query(url,'days')||30);

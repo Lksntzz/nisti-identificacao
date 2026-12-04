@@ -180,3 +180,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Variação (04/12/2026): gaveta com lista clicável; clicar abre a página da variação (mês a mês próprio) e há "Voltar ao anúncio". Ver MAPA-GA (GA-025).
 
 - Cabeçalho padrão (04/12/2026): `ScreenBar` (`commerce-screen-bar.jsx`) = período + dados até + seletores + barra de contas, sem título no corpo. Já em Central de decisões e Evolução ABC; demais telas pendentes. Ver MAPA-GA (GA-026).
+
+- "O que mudou" (04/12/2026): `commerce-ads-changes-logic.js` + RPC `commerce_change_snapshot_v1` (tabela `commerce_change_snapshots_v1`, 10 importações por janela). Foto tirada na 1ª leitura do Diagnóstico após cada importação; falha vira `changes:null`. Migração `20261204190000` precisa ser aplicada à mão. Ver MAPA-GA (GA-031).
