@@ -153,3 +153,5 @@
 .commerce-privacy-btn:focus-visible{outline:2px solid #1d5fd1;outline-offset:2px}
 @media (max-width:900px){.commerce-privacy-btn span{display:none}.commerce-privacy-btn{padding:0 9px}}
 
+
+.admin-page-heading{display:flex;flex-direction:column;min-width:0}.admin-page-heading .admin-page-title{margin:0}.admin-page-hint{margin:2px 0 0;font-size:12.5px;color:#52637b}html.ga-dark .admin-page-hint{color:#9aa6c4}

@@ -25,7 +25,7 @@ test('tela: painel lateral, agrupar por anúncio, exportar CSV e carregar mais',
 });
 
 test('menu: item "Anúncios: o que fazer" abre a tela nova e as telas antigas continuam', () => {
-  assert.match(app, /\{ id: 'adsActions', label: 'Anúncios: o que fazer'/);
+  assert.match(app, /\{ id: 'adsActions', label: 'Diagnóstico de anúncios'/);
   assert.match(app, /activeView === 'adsActions' && <CommerceAdsActions \/>/);
   assert.match(app, /id: 'strategic'/); assert.match(app, /id: 'catalog'/); assert.match(app, /id: 'why'/);
 });
@@ -46,8 +46,7 @@ test('painel lateral: Criado em e Melhor mês do anúncio', () => {
 
 test('menu: "Vendas: subiu ou caiu?" e "Anúncios com problema" saem do menu, mas as telas continuam acessíveis por atalho', () => {
   assert.match(app, /HIDDEN_FROM_MENU = Object\.freeze\(\['strategic', 'why'\]\)/);
-  assert.match(app, /NAV_ITEMS\.filter\(item => !HIDDEN_FROM_MENU\.includes\(item\.id\)\)/);
-  assert.match(app, /COMMERCIAL_SUBITEMS\.filter\(sub => !HIDDEN_FROM_MENU\.includes\(sub\.id\)\)/);
+  assert.match(app, /group\.ids\.filter\(id => !HIDDEN_FROM_MENU\.includes\(id\)\)/);
   assert.match(app, /activeView === 'why' && <CommerceProblems/);
   assert.match(app, /activeView === 'strategic' &&/);
 });
