@@ -89,7 +89,7 @@ export default function CommerceMarketIntelligence(){
   const show=v=>v===null||v===undefined?'—':fmt.format(v);
   const currentSales=salesResult?.key===salesKey?salesResult.data:null;
   const regions=currentSales?.regions;
-  const units=marketRegionUnits(regions,uf);
+  const units=marketRegionUnits(regions,uf,currentSales?.coverage_complete===true);
   const geoComplete=regions?.complete===true;
   const covered=currentSales?.coverage_complete===true&&(!uf||geoComplete);
   const verified=marketRatio(units,summary?.selected.value,covered);
@@ -99,7 +99,7 @@ export default function CommerceMarketIntelligence(){
   const ratioText=pct(ratio);
   const salesStatus=currentSales?(uf&&!geoComplete?'Destinos parciais':currentSales.coverage_complete?'Cobertura temporal comprovada':'Histórico não verificado'):salesError||'Consultando Shopee…';
   const regionRows=(summary?.byUf||[]).map(r=>{
-    const units=marketRegionUnits(regions,r.code);
+    const units=marketRegionUnits(regions,r.code,currentSales?.coverage_complete===true);
     return {...r,units,index:marketRatio(units,r.value,units!==null&&(geoComplete||units>0))};
   });
   return <section className="ndb-root ga-market">
