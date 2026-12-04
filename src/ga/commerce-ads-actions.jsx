@@ -14,6 +14,34 @@ const num=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigi
 const money=v=>maskMoney(v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}));
 const pct=(v,d=0)=>v==null?'—':(v>0?'+':'')+Number(v).toLocaleString('pt-BR',{maximumFractionDigits:d})+'%';
 const dmy=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v||''));return m?m[3]+'/'+m[2]+'/'+m[1]:'—';};
+const ML_LONG_DAYS=45;
+const dm=v=>{const m=/^\d{4}-(\d{2})-(\d{2})/.exec(String(v||''));return m?m[2]+'/'+m[1]:'—';};
+const cpct=v=>v==null?'—':String(v).replace('.',',')+'%';
+function useMlFunnel(row,enabled){
+  const [state,setState]=useState({id:null,reports:null,error:false});
+  const ext=row.external_listing_id;
+  useEffect(()=>{
+    if(!enabled)return undefined;
+    const c=new AbortController();
+    fetchCommercialManager('/api/admin/commerce/ads-actions/ml-funnel?id='+encodeURIComponent(ext),{signal:c.signal})
+      .then(r=>r.json()).then(d=>setState({id:ext,reports:Array.isArray(d.reports)?d.reports:[],error:false}))
+      .catch(e=>{if(e?.name!=='AbortError')setState({id:ext,reports:null,error:true});});
+    return ()=>c.abort();
+  },[ext,enabled]);
+  return state.id===ext?state:{id:ext,reports:null,error:false};
+}
+function MlFunnel({state}){
+  if(state.error)return <p className="naa-muted">Não consegui carregar as visitas deste anúncio.</p>;
+  if(!state.reports)return <p className="naa-muted">Carregando visitas…</p>;
+  if(!state.reports.length)return <p className="naa-muted">Este anúncio não aparece em nenhum relatório de desempenho do Mercado Livre importado.</p>;
+  return <>
+    <table className="naa-mini"><thead><tr><th>Período</th><th>Visitas</th><th>Vendas</th><th>Conversão</th></tr></thead><tbody>
+      {state.reports.map(r=>{const long=r.days>ML_LONG_DAYS;
+        return <tr key={r.report_id} className={long?'is-long':''}>
+          <td>{dm(r.start)} a {dm(r.end)}{long?' · total de '+r.days+' dias':''}</td><td>{num(r.visits)}</td><td>{num(r.sales)}</td><td>{cpct(r.conv_pct)}</td></tr>;})}
+    </tbody></table>
+    <p className="naa-muted">Conversão = vendas ÷ visitas únicas do anúncio. Linhas de período longo são totais e não entram na comparação mês a mês.</p></>;
+}
 const COLOR={red:'#dc2626',amber:'#d97706',green:'#059669',gray:'#64748b'};
 
 function Spark({weekly,tone}){
@@ -38,6 +66,7 @@ function Drawer({row,data,onClose}){
   const siblings=(data.rows||[]).filter(r=>r.platform===row.platform&&r.external_listing_id===row.external_listing_id);
   const shopee=row.platform==='SHOPEE';
   const months=useSalesMonths([{id:row.listing_id}]),sm=months[String(row.listing_id)];
+  const ml=String(row.platform||'').startsWith('ML'),mlf=useMlFunnel(row,ml);
   const best=sm?bestMonth(sm.months,sm.last_day):null;
   return <aside className="naa-drawer" aria-label="Detalhe do anúncio">
     <div className="naa-drawer-head">
@@ -64,6 +93,7 @@ function Drawer({row,data,onClose}){
       <p className="naa-muted">O histórico é do anúncio inteiro (todas as variações somadas). Clique num mês para ver os dias.</p></section>
     {shopee&&row.impressions!=null?<section><h4>Funil do anúncio (último relatório)</h4>
       <p className="naa-funnel"><span>Impressões <b>{num(row.impressions)}</b></span><span>Visitas <b>{num(row.visitors)}</b></span><span>Conversão <b>{row.conv_pct==null?'—':String(row.conv_pct).replace('.',',')+'%'}</b></span></p></section>:null}
+    {ml?<section><h4>Visitas e conversão por relatório (Mercado Livre)</h4><MlFunnel state={mlf}/></section>:null}
     {siblings.length>1?<section><h4>Variações deste anúncio</h4>
       <table className="naa-mini"><thead><tr><th>Variação</th><th>Vendas</th><th>vs base</th><th>Situação</th></tr></thead><tbody>
         {siblings.map((s,i)=><tr key={i} className={s.variation_id===row.variation_id&&s.variation_name===row.variation_name?'is-self':''}>

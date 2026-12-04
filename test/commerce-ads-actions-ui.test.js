@@ -50,3 +50,11 @@ test('menu: "Vendas: subiu ou caiu?" e "Anúncios com problema" saem do menu, ma
   assert.match(app, /activeView === 'why' && <CommerceProblems/);
   assert.match(app, /activeView === 'strategic' &&/);
 });
+
+test('GA-019: anúncio do ML mostra visitas e conversão por relatório, sem somar período longo', () => {
+  assert.match(ui, /ads-actions\/ml-funnel\?id=/);
+  assert.match(ui, /startsWith\('ML'\)/);
+  assert.match(ui, /Visitas e conversão por relatório/);
+  assert.match(ui, /ML_LONG_DAYS=45/);
+  assert.match(ui, /não entram na comparação mês a mês/);
+});

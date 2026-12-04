@@ -292,6 +292,13 @@ export async function commerceListingSalesMonths(env,{ids=[],daily=false}={}) {
   return {months:data&&typeof data==='object'&&!Array.isArray(data)?data:{}};
 }
 
+export async function commerceMlListingFunnel(env,{id=''}={}) {
+  const digits=String(id||'').replace(/\D/g,'');
+  if(!/^\d{6,14}$/.test(digits))throw Object.assign(new Error('Anúncio inválido.'),{status:400});
+  const data=await supabaseRpc(env,'commerce_ml_listing_funnel_v1',{p_external_listing_id:'MLB'+digits},{timeoutMs:8000});
+  return {reports:Array.isArray(data)?data:[]};
+}
+
 export async function commerceAnnualCoverage(env) {
   const coverage=await supabaseRpc(env,'commerce_annual_compare_coverage_v1',{},{timeoutMs:10000});
   return {coverage:Array.isArray(coverage)?coverage:[]};
