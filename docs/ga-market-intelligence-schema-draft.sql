@@ -117,7 +117,7 @@ grant execute on function public.commerce_market_import_sinasc_v1(integer,jsonb,
 
 -- UF: usa os mesmos lotes/snapshots da view canônica; extras ausentes ou inconsistentes não viram zero.
 create function public.commerce_market_shopee_regions_v1(p_start date,p_end date,p_sex text)
-returns jsonb language sql stable security invoker set search_path='' as $
+returns jsonb language sql stable security invoker set search_path='' as $$
 with uf_codes(name,code) as (values ('Rondônia','11'),('Acre','12'),('Amazonas','13'),('Roraima','14'),('Pará','15'),('Amapá','16'),('Tocantins','17'),('Maranhão','21'),('Piauí','22'),('Ceará','23'),('Rio Grande do Norte','24'),('Paraíba','25'),('Pernambuco','26'),('Alagoas','27'),('Sergipe','28'),('Bahia','29'),('Minas Gerais','31'),('Espírito Santo','32'),('Rio de Janeiro','33'),('São Paulo','35'),('Paraná','41'),('Santa Catarina','42'),('Rio Grande do Sul','43'),('Mato Grosso do Sul','50'),('Mato Grosso','51'),('Goiás','52'),('Distrito Federal','53')),
 native_days as (
  select distinct b.id batch_id,d.sale_date,coalesce(b.snapshot_id,0) snapshot_id
@@ -144,7 +144,7 @@ native_days as (
  where coalesce(o.canonical,e.sku_norm) like (case p_sex when 'F' then 'VACMNA%' when 'M' then 'VACMNO%' end)
 ), good as (
  select e.*,g.total
- from extras e cross join lateral (select sum(case when value ~ '^[0-9]{1,9} then value::bigint end) total,count(*) filter(where value is null or value !~ '^[0-9]{1,9}) invalid from jsonb_each_text(case when jsonb_typeof(e.uf_units)='object' then e.uf_units else '{}'::jsonb end)) g
+ from extras e cross join lateral (select sum(case when value ~ '^[0-9]{1,9}$' then value::bigint end) total,count(*) filter(where value is null or value !~ '^[0-9]{1,9}$') invalid from jsonb_each_text(case when jsonb_typeof(e.uf_units)='object' then e.uf_units else '{}'::jsonb end)) g
  where g.invalid=0 and g.total between 0 and e.units
 ), matched as (
  select g.sale_date,g.sku from good g join canonical c on c.sale_date=g.sale_date and c.sku_norm=g.sku group by 1,2 having sum(g.units)<=max(c.units)
@@ -154,7 +154,7 @@ native_days as (
  select (select sum(units) from canonical) national,(select coalesce(sum(units),0) from regional) identified
 )
 select jsonb_build_object('national',national,'identified',identified,'unidentified',case when national is not null then national-identified end,'states',coalesce((select jsonb_object_agg(code,units) from regional),'{}'::jsonb)) from totals
-$;
+$$;
 revoke all on function public.commerce_market_shopee_regions_v1(date,date,text) from public,anon,authenticated;
 grant execute on function public.commerce_market_shopee_regions_v1(date,date,text) to service_role;
 commit;
