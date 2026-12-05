@@ -31,21 +31,12 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
-      - name: Generate migration filename locally (no linked database)
-        run: |
-          set -euo pipefail
-          tempdir=$(mktemp -d)
-          cd "$tempdir"
-          npx --yes supabase@2.84.2 --version
-          npx --yes supabase@2.84.2 migration new --help
-          npx --yes supabase@2.84.2 migration new commerce_market_intelligence_v1
-          find supabase/migrations -maxdepth 1 -name '*_commerce_market_intelligence_v1.sql' -print
       - name: Validate SQL in disposable PostgreSQL
         env:
           PG_CONTAINER: ${{ job.services.pg.id }}
         run: |
           set -euo pipefail
-          for file in test/db/market-intelligence-fixture.sql docs/ga-market-intelligence-schema-draft.sql docs/ga-market-intelligence-smoke-draft.sql test/db/market-intelligence-regions-smoke.sql; do
+          for file in test/db/market-intelligence-fixture.sql supabase/migrations/20261205015045_commerce_market_intelligence_v1.sql docs/ga-market-intelligence-smoke-draft.sql test/db/market-intelligence-regions-smoke.sql; do
             echo "Testing $file"
             docker exec -i "$PG_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 < "$file"
           done
