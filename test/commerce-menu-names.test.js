@@ -15,7 +15,8 @@ const NOVOS = {
   catalog: 'Ficha dos anúncios',
   planning: 'Produtos (cadastro)',
   imports: 'Histórico de importações',
-  quality: 'Qualidade dos dados'
+  quality: 'Qualidade dos dados',
+  marketIntelligence: 'Inteligência de Mercado'
 };
 
 test('menu: nomes novos de cada ferramenta (ids internos inalterados)', () => {
@@ -33,10 +34,10 @@ test('menu: nenhum nome antigo no menu nem nos títulos', () => {
 
 test('menu: todo item e subitem tem ícone próprio, definido em SidebarIcon', () => {
   const all = [...items(block('NAV_ITEMS')), ...items(block('COMMERCIAL_SUBITEMS'))];
-  assert.equal(all.length, 11);
+  assert.equal(all.length, 12);
   const icons = all.map((i) => i.icon);
   assert.ok(icons.every(Boolean), 'item sem ícone');
-  assert.equal(new Set(icons).size, 11, 'ícones repetidos');
+  assert.equal(new Set(icons).size, 12, 'ícones repetidos');
   // 'grid' é o desenho padrão (último return de SidebarIcon); os demais têm ramo próprio.
   for (const name of icons.filter((n) => n !== 'grid')) assert.ok(app.includes(`name === '${name}'`), `ícone sem desenho: ${name}`);
   assert.match(app, /<SidebarIcon name=\{item\.icon\}/);
@@ -57,11 +58,11 @@ test('menu recolhido: subitens sem marcador e sem recuo, para o ícone ficar na 
 });
 
 test('menu em 4 grupos (Vendas, Ação, Catálogo, Dados) e frase de cada tela', () => {
-  assert.match(app, /title: 'VENDAS', ids: \['dashboard', 'categories'\]/);
+  assert.match(app, /title: 'VENDAS', ids: \['dashboard', 'categories', 'marketIntelligence'\]/);
   assert.match(app, /title: 'AÇÃO', ids: \['adsActions', 'decisions'\]/);
   assert.match(app, /title: 'CATÁLOGO', ids: \['catalog', 'planning'\]/);
   assert.match(app, /title: 'DADOS', ids: \['imports', 'quality'\]/);
-  for (const id of ['dashboard', 'categories', 'abcEvolution', 'adsActions', 'decisions', 'catalog', 'planning', 'imports', 'quality']) {
+  for (const id of ['dashboard', 'categories', 'abcEvolution', 'adsActions', 'decisions', 'catalog', 'planning', 'imports', 'quality', 'marketIntelligence']) {
     assert.match(app, new RegExp(`  ${id}: '[^']+\\.',?\\n`), `frase de ${id}`);
   }
   assert.match(app, /className="admin-page-hint"/);

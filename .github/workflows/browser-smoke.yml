@@ -95,6 +95,11 @@ jobs:
           CI: 'true'
         run: node test-browser/decision-center.mjs
 
+      - name: Market intelligence (local synthetic data only)
+        env:
+          CI: 'true'
+        run: node test-browser/market-intelligence.mjs
+
       - name: Show local server errors only on failure
         if: failure()
         run: tail -n 70 /tmp/nisti-vite.log || true
