@@ -31,6 +31,15 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run build
+      - name: Generate migration filename locally (no linked database)
+        run: |
+          set -euo pipefail
+          tempdir=$(mktemp -d)
+          cd "$tempdir"
+          npx --yes supabase@2.84.2 --version
+          npx --yes supabase@2.84.2 migration new --help
+          npx --yes supabase@2.84.2 migration new commerce_market_intelligence_v1
+          find supabase/migrations -maxdepth 1 -name '*_commerce_market_intelligence_v1.sql' -print
       - name: Validate SQL in disposable PostgreSQL
         env:
           PG_CONTAINER: ${{ job.services.pg.id }}
