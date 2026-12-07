@@ -3,6 +3,7 @@ import {fetchCommercialManager} from './commerce-manager-fetch.js';
 import ScreenBar from './commerce-screen-bar.jsx';
 import CommerceImportModal from './commerce-import-modal.jsx';
 import CommerceImportHistory from './commerce-import-history.jsx';
+import CommerceMarketImport from './commerce-market-import.jsx';
 import {PLATFORM_ROWS,KIND_COLS,cellState,importTarget,indexCells,summarize,spDay} from './commerce-import-status-logic.js';
 import './commerce-import-status.css';
 
@@ -33,7 +34,12 @@ function Cell({cell,platform,kind,label,today,onImport}){
   </td>;
 }
 
-export default function CommerceImportStatus(){
+export default function CommerceImportStatus({initialTab='sales',onOpenMarket}){
+  const [tab,setTab]=useState(initialTab);
+  return <div className="ndb-root"><nav className="ndb-tabs" aria-label="Tipos de importação"><button type="button" className={tab==='sales'?'is-active':''} aria-pressed={tab==='sales'} onClick={()=>setTab('sales')}>Relatórios de vendas</button><button type="button" className={tab==='market'?'is-active':''} aria-pressed={tab==='market'} onClick={()=>setTab('market')}>Indicadores de mercado</button></nav>{tab==='market'?<CommerceMarketImport onOpenMarket={onOpenMarket}/>:<MarketplaceImportStatus/>}</div>;
+}
+
+function MarketplaceImportStatus(){
   const [data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);
   const [rev,setRev]=useState(0),[target,setTarget]=useState(null);
   const focusRef=useRef(null);

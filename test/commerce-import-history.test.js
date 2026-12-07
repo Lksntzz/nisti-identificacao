@@ -16,7 +16,7 @@ test('import history SQL is read-only, service_role only and filename-first',()=
 test('route validates platform and GA menu exposes the history view',()=>{
   assert.ok(router.includes("/sales/import-history"));
   assert.ok(router.includes("['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform)"));
-  assert.ok(app.includes("id: 'imports'")&&app.includes('<CommerceImportStatus />'));
+  assert.ok(app.includes("id: 'imports'")&&app.includes('<CommerceImportStatus initialTab={importTab}'));
 });
 test('UI separates applied from pending imports and explains the period source',()=>{
   assert.ok(ui.includes('Pendente · não aplicada')&&ui.includes('Aplicada'));

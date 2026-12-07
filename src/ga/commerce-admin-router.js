@@ -1,3 +1,5 @@
+import {marketRead,marketImport,marketSales} from './commerce-market-intelligence-store.js';
+import {marketPeriod,validateSinascYear} from './commerce-market-intelligence-logic.js';
 import { snapshotPayload, buildChanges, cardBlocks } from './commerce-ads-changes-logic.js';
 import { cachedRead, isCacheableReadPath, isCacheableViewPath, isHealthyViewBody } from './commerce-read-cache.js';
 import { SupabaseReadError } from '../core/supabase-read-store.js';
@@ -272,6 +274,27 @@ async function handleCommerceAdminRequestUncached(request, env) {
   if (pathname !== BASE_PATH && !pathname.startsWith(`${BASE_PATH}/`)) return null;
 
   try {
+    // Inteligência de Mercado: rotas autenticadas pelo router administrativo; sem cache.
+    if(method==='GET'&&pathname===BASE_PATH+'/market-intelligence/births'){
+      const year=query(url,'year');
+      if(year!==null&&!/^20\d{2}$/.test(year))return json({error:'Ano inválido.'},400);
+      return json(await marketRead(env,year===null?null:Number(year)));
+    }
+    if(method==='POST'&&pathname===BASE_PATH+'/market-intelligence/births'){
+      if(!commerceCommitEnabled(env))return json({error:'Alterações comerciais desabilitadas.'},409);
+      const raw=await request.text();
+      if(raw.length>200000)return json({error:'Envie apenas os totais anuais de Brasil e UFs.'},400);
+      let body;try{body=JSON.parse(raw);}catch{return json({error:'Arquivo inválido.'},400);}
+      if(!validateSinascYear(body)||typeof body.filename!=='string'||!body.filename.trim())return json({error:'Informe uma base anual completa, sem duplicidades e com totais conciliados.'},400);
+      return json(await marketImport(env,{year:body.year,rows:body.rows,filename:body.filename.trim().slice(0,200),actor:operatorName(request)}));
+    }
+    if(method==='GET'&&pathname===BASE_PATH+'/market-intelligence/sales'){
+      const sex=query(url,'sex');
+      const period=marketPeriod(query(url,'year'),query(url,'month')||'');
+      if(!period||!['F','M'].includes(sex))return json({error:'Recorte inválido.'},400);
+      return json(await marketSales(env,{period,sex}));
+    }
+
     if (method === 'GET' && (pathname === BASE_PATH || pathname === `${BASE_PATH}/dashboard`)) {
       return json(await commerceDashboard(env));
     }

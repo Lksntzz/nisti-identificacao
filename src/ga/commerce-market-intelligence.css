@@ -1,0 +1,40 @@
+.ga-market .ga-market-filters{display:flex;flex-direction:row;flex-wrap:wrap;gap:12px}
+.ga-market-filters label,.ga-market-upload{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;min-width:140px}
+.ga-market-filters select,.ga-market-upload input{font:inherit;color:inherit;background:transparent;border:1px solid #94a3b8;border-radius:8px;padding:8px;max-width:100%}
+.ga-market .ndb-kpi-row strong{white-space:normal;overflow-wrap:anywhere}
+.ga-market .ndb-panel p{margin:0;line-height:1.5}
+
+.ga-market-actions{display:flex;align-items:end;flex-wrap:wrap;gap:10px}.ga-market-actions label{display:flex;flex-direction:column;gap:4px;font-size:12px}.ga-market-actions input{padding:8px;max-width:140px;border:1px solid #94a3b8;border-radius:8px;color:inherit;background:transparent}.ga-market-actions .ndb-btn{border:1px solid #94a3b8;border-radius:8px;background:transparent;color:inherit;padding:8px 12px;cursor:pointer}.ga-market-actions .ndb-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Layout aprovado: diagnóstico, quatro indicadores, série mensal, produtos, UFs, fontes. */
+.ga-market [hidden]{display:none!important}
+.ga-market .ga-market-filters{align-items:center;gap:10px}
+.ga-market .ga-market-filters label{min-width:0;max-width:280px}
+.ga-market .ga-market-filters select{width:100%;max-width:260px}
+.gm-channel{display:flex;flex-direction:column;gap:5px;font-size:10px;font-weight:700;color:#7a8aa3;padding:0 8px}
+.gm-channel strong{font-size:13px;color:inherit}
+.gm-tabs{display:flex;gap:5px;border-bottom:1px solid #dbe2ee;overflow:auto}
+.gm-tabs button{white-space:nowrap;background:none;border:0;padding:10px 12px;color:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.gm-tabs button:first-child{border-bottom:3px solid #1d5fd1;color:#1d5fd1}
+.ga-market .gm-hero{border-left:4px solid #1d5fd1;display:grid;grid-template-columns:minmax(0,1fr) minmax(155px,220px);gap:20px;align-items:center;padding:20px}
+.ga-market .gm-hero h3{font-size:22px;line-height:1.3;margin:6px 0}
+.gm-eyebrow{color:#1d5fd1;font-size:10px;letter-spacing:.65px;text-transform:uppercase;font-weight:800}
+.gm-hero-side{border-left:1px solid #dbe2ee;padding-left:20px}
+.gm-hero-side strong{display:block;font-size:30px;letter-spacing:-.8px;margin:5px 0}
+.ga-market .ndb-kpi{padding:14px 16px}
+.ga-market .ndb-kpi-row strong{font-size:25px}
+.gm-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:start}
+.gm-chart{width:100%;display:block;overflow:visible}
+.gm-chart text{font-size:10px;fill:#7a8aa3}
+.gm-diagnostics article{padding:12px 0;border-bottom:1px solid #e3e9f3}
+.gm-diagnostics article:last-child{border:0}
+.gm-diagnostics article strong{display:block;margin:6px 0;font-size:13px}
+.gm-diagnostics article p{font-size:12px;color:inherit;line-height:1.5;opacity:.8}
+.gm-product-link{text-align:left;white-space:normal;max-width:420px}
+.gm-product-link small{display:block;font-size:10px;font-weight:400;color:#7a8aa3;margin-top:4px}
+.gm-bar{height:6px;min-width:65px;background:#e8edf5;border-radius:8px;margin-top:5px}
+.gm-bar i{display:block;height:100%;background:#1d5fd1;border-radius:8px}
+.gm-selected{outline:1px solid #8db6f3;outline-offset:-1px}
+.ga-market #market-products,.ga-market #market-regions,.ga-market #market-sources,.ga-market #market-overview{scroll-margin-top:12px}
+@media(max-width:1100px){.gm-layout{grid-template-columns:1fr}.ga-market .ndb-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.ga-market .gm-hero{grid-template-columns:1fr;padding:14px}.gm-hero-side{border-left:0;border-top:1px solid #dbe2ee;padding:12px 0 0}.ga-market .gm-hero h3{font-size:19px}.ga-market .ndb-kpi-row strong{font-size:20px}.ga-market .ga-market-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ga-market .ga-market-filters select{max-width:100%}}

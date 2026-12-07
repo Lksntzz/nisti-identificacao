@@ -63,7 +63,7 @@ test('rota, loja e menu ligados; sem cache próprio e sem escrita', () => {
   const router = read('src/ga/commerce-admin-router.js'), store = read('src/ga/commerce-supabase-store.js'), app = read('src/ga/commerce-admin-app-v2.jsx');
   assert.match(router, /method==='GET'&&pathname===BASE_PATH\+'\/imports\/status'\)return json\(await commerceImportStatus\(env\)\)/);
   assert.match(store, /supabaseRpc\(env,'commerce_import_status_v1',\{\},\{timeoutMs:8000\}\)/);
-  assert.match(app, /id: 'imports', label: 'Importações'/); assert.match(app, /<CommerceImportStatus \/>/);
+  assert.match(app, /id: 'imports', label: 'Importações'/); assert.match(app, /<CommerceImportStatus initialTab=\{importTab\}/);
   assert.doesNotMatch(read('src/ga/commerce-read-cache.js'), /imports\/status/);
 });
 
@@ -82,4 +82,9 @@ test('tela: janela de importação recebe a plataforma da célula e o histórico
   assert.match(modal, /initialPlatform=\{platform\}/);
   assert.match(center, /startCatalogPlatform\(initialPlatform\)/); assert.match(center, /startCatalogAccount\(initialPlatform\)/);
   assert.match(read('src/ga/commerce-performance-import.jsx'), /PLATFORMS\.some\(p=>p\.value===initialPlatform\)/);
+});
+
+test('indicadores de mercado ficam no painel atual de importações, sem substituir o quadro',()=>{
+ const ui=read('src/ga/commerce-import-status.jsx'), market=read('src/ga/commerce-market-intelligence.jsx');
+ assert.match(ui,/Indicadores de mercado/);assert.match(ui,/<CommerceMarketImport onOpenMarket=/);assert.match(ui,/<MarketplaceImportStatus\/>/);assert.doesNotMatch(market,/type="file"|method:'POST'/);
 });
