@@ -80,6 +80,10 @@ try {
  assert.match(await page.locator('.gm-hero').innerText(),/100,0/);
  await pick('Região','Rio de Janeiro');
  assert.match(await page.locator('.gm-hero').innerText(),/Sem recorte comparável/);
+ assert.equal(await page.locator('[data-testid=gm-map] path.gm-map-uf').count(),27);
+ assert.equal(await page.locator('[data-testid=gm-map] tbody tr').count(),5);
+ assert.equal(await page.getByText('O que os dados indicam').count(),0);
+ if(process.env.MAP_SHOT)await page.locator('[data-testid=gm-map]').screenshot({path:process.env.MAP_SHOT});
 
  assert.equal(posts,1);
  await page.reload();

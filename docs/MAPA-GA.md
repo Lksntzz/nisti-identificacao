@@ -855,3 +855,8 @@ Integração da versão principal atual na branch: a aba Indicadores de mercado 
 ### GA-043 — Série suavizada e aviso de cobertura (07/12/2026)
 - Tabela mensal de "Vendas por mil nascimentos" (`commerce-market-intelligence.jsx`) ganhou "Média 3 meses" e "Acumulado no ano"; o gráfico ganhou a linha da média móvel. Lógica em `smoothMonthly` (`commerce-market-intelligence-logic.js`): mês sem dado não entra na soma e a média móvel só existe com os 3 meses com dado.
 - Aviso visível acima da manchete (`coverageWarning`, `data-testid="gm-covwarn"`): aparece quando o histórico não é comprovado ou, com estado escolhido, quando menos de 90% das unidades têm UF. Sem mudança de banco, rota ou importação.
+
+### GA-044 — Mapa do Brasil no lugar do card "O que os dados indicam" (07/12/2026)
+- Saiu o card de leituras automáticas (concentração, evolução, potencial regional) da Inteligência de Mercado. No lugar, painel "Mapa do Brasil" (`brazil-map.jsx`, contornos em `brazil-map-data.js`, CC BY 4.0, atribuição no arquivo).
+- Mapa pintado por vendas ÷ nascimentos (por mil), em 5 faixas, com alternância "Por região" (Norte, Nordeste, Centro-Oeste, Sudeste, Sul) e "Por estado". Estado com menos de 30 vendas fica listrado (sem comparação). Clique no estado filtra a tela. Ao lado, tabela das 5 regiões com nascimentos, vendas e por mil.
+- Lógica em `regionSummary`, `shadeBins` e `BR_UFS` (`commerce-market-intelligence-logic.js`). Vendas de uma região só aparecem se todos os estados dela têm estado identificado. O painel de gráfico mensal passou a ocupar a largura toda. Sem mudança de banco, rota ou importação.

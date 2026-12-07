@@ -17,7 +17,7 @@
 .gm-hero-side small{font-size:11.5px;color:#5b6b86;display:flex;align-items:center;gap:4px}
 .gm-hero-side strong{font-size:24px;letter-spacing:-.4px;line-height:1.15}
 .gm-hero-side span{font-size:11.5px;color:#7a8aa3}
-.gm-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:start}
+.gm-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
 .gm-chart{display:block;width:100%;min-width:520px;max-height:210px}
 .gm-chartwrap{overflow-x:auto}
 .gm-chart text{font-size:10.5px;fill:#5b6b86}
@@ -65,3 +65,19 @@
 .gm-mov-line{stroke:#c2410c;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 html.ga-dark .gm-mov-line{stroke:#fb923c}
 .gm-covwarn{margin:0 0 .75rem}
+.gm-map-tools{display:flex;gap:.5rem;margin-bottom:.75rem}
+.gm-map-tools .is-on{background:#2f6fe4;color:#fff;border-color:#2f6fe4}
+.gm-map-grid{display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:1.25rem;align-items:start}
+@media (max-width:760px){.gm-map-grid{grid-template-columns:1fr}}
+.gm-map-svg{width:100%;height:auto;max-height:420px;display:block}
+.gm-map-uf{stroke:#fff;stroke-width:.8;cursor:pointer;outline:none}
+.gm-map-uf:hover,.gm-map-uf:focus-visible{stroke:#0f172a;stroke-width:2}
+.gm-map-uf.is-selected{stroke:#c2410c;stroke-width:2.5}
+.gm-m0{fill:#dbeafe;background:#dbeafe}.gm-m1{fill:#a9c8f5;background:#a9c8f5}.gm-m2{fill:#6ea3ec;background:#6ea3ec}.gm-m3{fill:#3b78d8;background:#3b78d8}.gm-m4{fill:#1f4fa8;background:#1f4fa8}
+.gm-m-none{fill:#e5e7eb;background:#e5e7eb}.gm-m-low{background:repeating-linear-gradient(45deg,#e5e7eb 0 3px,#9ca3af 3px 4px)}
+.gm-hatch-bg{fill:#e5e7eb}.gm-hatch-line{stroke:#9ca3af;stroke-width:1.5}
+.gm-map-legend{display:flex;align-items:center;gap:.35rem;margin-top:.5rem;font-size:.8rem;flex-wrap:wrap}
+.gm-map-sw{display:inline-block;width:22px;height:12px;border-radius:2px;vertical-align:middle}
+html.ga-dark .gm-m0{fill:#1e3a5f;background:#1e3a5f}html.ga-dark .gm-m1{fill:#2a5a95;background:#2a5a95}html.ga-dark .gm-m2{fill:#3b78d8;background:#3b78d8}html.ga-dark .gm-m3{fill:#6ea3ec;background:#6ea3ec}html.ga-dark .gm-m4{fill:#a9c8f5;background:#a9c8f5}
+html.ga-dark .gm-m-none,html.ga-dark .gm-hatch-bg{fill:#334155;background:#334155}html.ga-dark .gm-hatch-line{stroke:#64748b}
+html.ga-dark .gm-map-uf{stroke:#0f172a}html.ga-dark .gm-map-uf:hover,html.ga-dark .gm-map-uf:focus-visible{stroke:#f8fafc}
