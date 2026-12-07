@@ -1,5 +1,5 @@
 import React,{useMemo,useState,useRef,useEffect} from 'react';
-import {parseSinascCsv,summarizeMarket,prepareSinascYear,marketPeriod,marketRatio,marketRegionUnits,aggregateMarketDetails,marketProducts} from './commerce-market-intelligence-logic.js';
+import {summarizeMarket,marketPeriod,marketRatio,marketRegionUnits,aggregateMarketDetails,marketProducts} from './commerce-market-intelligence-logic.js';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 const API='/api/admin/commerce/market-intelligence';
 import './commerce-dashboard.css';
@@ -9,12 +9,12 @@ const fmt=new Intl.NumberFormat('pt-BR');
 const UF_NAMES={11:'Rondônia',12:'Acre',13:'Amazonas',14:'Roraima',15:'Pará',16:'Amapá',17:'Tocantins',21:'Maranhão',22:'Piauí',23:'Ceará',24:'Rio Grande do Norte',25:'Paraíba',26:'Pernambuco',27:'Alagoas',28:'Sergipe',29:'Bahia',31:'Minas Gerais',32:'Espírito Santo',33:'Rio de Janeiro',35:'São Paulo',41:'Paraná',42:'Santa Catarina',43:'Rio Grande do Sul',50:'Mato Grosso do Sul',51:'Mato Grosso',52:'Goiás',53:'Distrito Federal'};
 const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
-export default function CommerceMarketIntelligence(){
-  const [dataset,setDataset]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+export default function CommerceMarketIntelligence({onOpenImports}){
+  const [dataset,setDataset]=useState(null),[busy,setBusy]=useState(false);
   const [year,setYear]=useState(''),[month,setMonth]=useState(''),[sex,setSex]=useState('F'),[uf,setUf]=useState('');
   const [sku,setSku]=useState(''),[sourcesOpen,setSourcesOpen]=useState(false);
   const revision=useRef(0);
-  const [serverNote,setServerNote]=useState(''),[saving,setSaving]=useState(false),[savedYear,setSavedYear]=useState('');
+  const [serverNote,setServerNote]=useState(''),[savedYear,setSavedYear]=useState('');
   const [salesResult,setSalesResult]=useState(null),[salesError,setSalesError]=useState('');
   const salesKey=[year,month,sex].join('|');
   function acceptSaved(result){
@@ -26,18 +26,18 @@ export default function CommerceMarketIntelligence(){
   }
   async function loadSaved(requestedYear='',signal){
     const id=++revision.current;
-    setBusy(true);setError('');
+    setBusy(true);
     try{
       const result=await fetchCommercialManager(API+'/births'+(requestedYear?'?year='+encodeURIComponent(requestedYear):''),{signal});
       if(id!==revision.current||signal?.aborted)return;
-      if(!acceptSaved(result))setServerNote('Ainda não há base salva para o ano consultado.');
-    }catch(err){if(id===revision.current&&!signal?.aborted)setServerNote('Banco de indicadores indisponível. É possível conferir o CSV localmente.');}
+      if(!acceptSaved(result)){setDataset(null);setYear('');setServerNote('Ainda não há base salva para o ano consultado.');}
+    }catch(err){if(id===revision.current&&!signal?.aborted)setServerNote('Banco de indicadores indisponível.');}
     finally{if(id===revision.current&&!signal?.aborted)setBusy(false);}
   }
   useEffect(()=>{
     const controller=new AbortController();
     loadSaved('',controller.signal);
-    return ()=>controller.abort();
+    return ()=>{revision.current++;controller.abort();};
   },[]);
   useEffect(()=>{
     setSalesResult(null);setSalesError('');
@@ -52,33 +52,6 @@ export default function CommerceMarketIntelligence(){
     }).catch(err=>{if(!controller.signal.aborted)setSalesError('Consulta de vendas indisponível.');});
     return ()=>controller.abort();
   },[year,month,sex]);
-  async function save(){
-    if(!dataset||dataset.persisted||saving||busy)return;
-    setSaving(true);setError('');
-    try{
-      const payload={...prepareSinascYear(dataset.rows,year),filename:dataset.name};
-      const result=await fetchCommercialManager(API+'/births',{method:'POST',body:JSON.stringify(payload)});
-      if(result?.active!==true){setServerNote('Esta versão já existe no histórico e não foi reativada. A base local continua em conferência.');return;}
-      setServerNote(result.duplicate?'Esta base já estava salva.':'Base salva com sucesso.');
-      await loadSaved(year);
-    }catch(err){setError('Não foi possível confirmar a gravação. Você pode repetir a operação sem duplicar a base.');}
-    finally{setSaving(false);}
-  }
-  async function load(e){
-    const file=e.target.files?.[0];e.target.value='';
-    if(!file)return;
-    setSourcesOpen(true);
-    const id=++revision.current;
-    setError('');setBusy(true);
-    try{
-      if(file.size>20*1024*1024)throw Error('Arquivo acima de 20 MB. Use o CSV agregado, não os microdados.');
-      const rows=parseSinascCsv(await file.text());
-      if(id!==revision.current)return;
-      setDataset({name:file.name,rows,persisted:false});setServerNote('Arquivo conferido localmente. Salve para disponibilizá-lo no GA.');
-      setYear([...new Set(rows.map(r=>r.period.slice(0,4)))].sort().at(-1));setMonth('');setUf('');setSku('');
-    }catch(err){if(id===revision.current)setError(err.message||'Não foi possível validar o arquivo.');}
-    finally{if(id===revision.current)setBusy(false);}
-  }
   const years=useMemo(()=>[...new Set((dataset?.rows||[]).map(r=>r.period.slice(0,4)))].sort(),[dataset]);
   const summary=useMemo(()=>{
     if(!dataset)return null;
@@ -126,7 +99,7 @@ export default function CommerceMarketIntelligence(){
   const detail=sku?'Compare o modelo com a categoria, considerando o período e a exposição de cada anúncio.':concentration!==null&&concentration>=70?'O modelo líder representa '+pct(concentration)+' das unidades registradas. Investigue dependência comercial e diversificação.':'Compare os nascimentos e as vendas para identificar diferenças de alcance e levantar hipóteses.';
   const scrollTo=id=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
   return <section className="ndb-root ga-market">
-    <div className="ndb-head"><div><h2>Inteligência de Mercado</h2><p>Entenda o tamanho do mercado, seu alcance e onde investigar crescimento.</p></div><span className="ndb-chip tone-neutral">{dataset?.persisted?'Base do GA':'Conferência local'}</span></div>
+    <div className="ndb-head"><div><h2>Inteligência de Mercado</h2><p>Entenda o tamanho do mercado, seu alcance e onde investigar crescimento.</p></div><span className="ndb-chip tone-neutral">{dataset?'Base do GA':'Sem base ativa'}</span></div>
     {summary?<><div className="ndb-panel ga-market-filters">
       <span className="gm-channel">CANAL <strong>Shopee</strong></span>
       <label>Categoria<select aria-label="Categoria" value={sex} onChange={e=>{setSex(e.target.value);setSku('');}}><option value="F">Vacinação menina</option><option value="M">Vacinação menino</option></select></label>
@@ -154,18 +127,15 @@ export default function CommerceMarketIntelligence(){
     </div>
     <section className="ndb-panel" id="market-products"><header><h3>Inteligência por caderneta</h3><button className="ndb-link" onClick={()=>setSku('')}>Ver categoria inteira</button></header><p className="ndb-note">Selecione um SKU. Participação dentro da categoria; alcance usa os nascimentos do sexo correspondente.</p>{details===null?<p className="ndb-note">Detalhamento de produtos indisponível ou ainda não conciliado.</p>:!products.length?<p className="ndb-note">Nenhum SKU com registros neste recorte.</p>:<div className="ndb-scroll"><table className="ndb-table"><thead><tr><th>Modelo / SKU</th><th className="num">Unidades</th><th className="num">Participação</th><th className="num">Alcance</th><th>Melhor mês</th></tr></thead><tbody>{products.map(p=>{const ps=marketRatio(p.units,categoryUnits,p.units!==null&&(!uf||(p.regions?.complete&&categoryRegions?.complete)));const pm=p.rows.map(r=>({month:r.month,units:marketRegionUnits(r,uf,complete)})).filter(r=>r.units!==null).sort((a,b)=>b.units-a.units)[0];return <tr key={p.sku} className={sku===p.sku?'gm-selected':''}><td><button className="ndb-link gm-product-link" onClick={()=>{setSku(p.sku);scrollTo('market-overview');}}>{p.name}<small>{p.sku}</small></button></td><td className="num">{show(p.units)}</td><td className="num">{pct(ps)}{ps!==null&&<div className="gm-bar"><i style={{width:Math.min(ps,100)+'%'}}/></div>}</td><td className="num">{pct(marketRatio(p.units,summary.selected.value,p.units!==null))}</td><td>{pm?MONTHS[pm.month-1]:'—'}</td></tr>;})}</tbody></table></div>}</section>
     <section className="ndb-panel" id="market-regions"><h3>Inteligência geográfica</h3><p className="ndb-note">{regions?.national==null?'Sem total nacional conciliado.':show(regions.identified)+' de '+show(regions.national)+' unidades com UF identificada · '+pct(regions.coverage)}. O cruzamento mostra o alcance observado nos 27 estados do produto ou categoria, não a demanda comprovada.</p><div className="ndb-scroll"><table className="ndb-table"><thead><tr><th>Estado</th><th className="num">Nascimentos</th><th className="num">Vendas identificadas</th><th className="num">Alcance</th></tr></thead><tbody>{regionRows.map(r=><tr key={r.code} className={uf===r.code?'gm-selected':''}><td><button className="ndb-link" onClick={()=>setUf(r.code)}>{r.name}</button></td><td className="num">{show(r.value)}</td><td className="num">{show(r.units)}</td><td className="num">{pct(r.index)}</td></tr>)}</tbody></table></div></section>
-    </>:<div className="ndb-panel"><h3>Comece pela fonte oficial</h3><p>Importe a base agregada do SINASC para habilitar o cruzamento estratégico.</p></div>}
+    </>:<div className="ndb-panel"><h3>Comece pela fonte oficial</h3><p>Acesse Histórico de importações → Indicadores de mercado para habilitar o cruzamento estratégico.</p>{onOpenImports&&<button type="button" className="ndb-link" onClick={onOpenImports}>Ir para importações</button>}</div>}
     <div className="ndb-panel" id="market-sources" hidden={Boolean(summary)&&!sourcesOpen}>
       <h3>Fontes de dados e qualidade · SINASC</h3><p className="ndb-note">Shopee: vendas registradas no GA; ausência de registro não equivale a zero. SINASC: nascimentos por residência, não compradores.</p>
-      <p className="ndb-note">Importe o CSV agregado de nascidos vivos. O arquivo é conferido no navegador; ao salvar, apenas os totais anuais de Brasil e UFs são enviados. Não envie os microdados.</p>
-      <label className="ga-market-upload">Arquivo agregado <input type="file" accept=".csv,text/csv" onChange={load} disabled={busy||saving}/></label>
-      {busy&&<p role="status">Validando dados…</p>}
-      {error&&<p role="alert" className="ndb-error">{error} {dataset?'A última base válida continua exibida.':''}</p>}
-      {dataset&&<p role="status" className="ndb-note">{dataset.name} · {fmt.format(dataset.rows.length)} registros {dataset.persisted?'salvos de Brasil/UF':'validados localmente'}.</p>}
+      {busy&&<p role="status">Consultando dados…</p>}
+      {dataset&&<p role="status" className="ndb-note">{dataset.name} · {fmt.format(dataset.rows.length)} registros de Brasil/UF.</p>}
       <div className="ga-market-actions">
-        {dataset&&!dataset.persisted&&<button type="button" className="ndb-btn" disabled={saving||busy} onClick={save}>{saving?'Salvando…':'Salvar Brasil e UFs no GA'}</button>}
         <label>Ano salvo <input type="number" min="2000" max="2099" value={savedYear} onChange={e=>setSavedYear(e.target.value)} placeholder="Mais recente"/></label>
-        <button type="button" className="ndb-btn" disabled={saving||busy||(savedYear!==''&&!/^20\d{2}$/.test(savedYear))} onClick={()=>loadSaved(savedYear)}>Consultar base salva</button>
+        <button type="button" className="ndb-btn" disabled={busy||(savedYear!==''&&!/^20\d{2}$/.test(savedYear))} onClick={()=>loadSaved(savedYear)}>Consultar base salva</button>
+        {onOpenImports&&<button type="button" className="ndb-link" onClick={onOpenImports}>Gerenciar importações</button>}
       </div>
       {serverNote&&<p role="status" className="ndb-note">{serverNote}</p>}
     </div>
