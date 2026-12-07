@@ -12,5 +12,5 @@ begin
   r:=public.commerce_market_shopee_regions_v1('2098-02-01','2098-02-28','F');
   if (r-'details') is distinct from '{"national":null,"identified":0,"unidentified":null,"states":{}}'::jsonb then raise exception 'Ausência virou zero: %',r; end if;
   if r->'details' is distinct from '[]'::jsonb then raise exception 'Detalhes sem registros: %',r; end if;
-end $;
+end $$;
 rollback;
