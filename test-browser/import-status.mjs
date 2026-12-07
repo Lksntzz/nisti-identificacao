@@ -101,6 +101,29 @@ test('só leitura: o quadro nunca escreve',async b=>{
   await context.close();
 });
 
+test('tema escuro do GA e tema claro: texto das células sempre legível (contraste mínimo 4,5), seja qual for o tema do sistema operacional',async b=>{
+  for(const [osScheme,gaDark] of [['dark',false],['light',true],['dark',true],['light',false]]){
+    const context=await b.newContext({viewport:{width:1280,height:900},colorScheme:osScheme});
+    const page=await context.newPage();await page.route('**/api/**',createSimulator().handler);await page.goto(URL_VIEW);
+    if(gaDark)await page.evaluate(()=>document.documentElement.classList.add('ga-dark'));
+    await page.waitForSelector('[data-testid="import-matrix"] td[data-state="ok"]');
+    const ratio=await page.evaluate(()=>{
+      const rgb=c=>c.match(/[\d.]+/g).slice(0,3).map(Number),lum=([r,g,b])=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);};
+      const bg=el=>{for(let n=el;n;n=n.parentElement){const c=getComputedStyle(n).backgroundColor;if(c&&!/rgba\(.*,\s*0\)|transparent/.test(c))return c;}return 'rgb(255,255,255)';};
+      const worst=[];
+      for(const sel of ['.nis-main','.nis-import','.nis-when','tbody th']){
+        const el=document.querySelector('td[data-state="ok"] '+sel)||document.querySelector(sel);
+        const a=lum(rgb(getComputedStyle(el).color)),c=lum(rgb(bg(el))),hi=Math.max(a,c),lo=Math.min(a,c);
+        worst.push((hi+0.05)/(lo+0.05));
+      }
+      return Math.min(...worst);
+    });
+    assert.ok(ratio>=4.5,'contraste '+ratio.toFixed(2)+' com sistema '+osScheme+' e GA '+(gaDark?'escuro':'claro'));
+    if(SHOTS&&osScheme==='dark'&&gaDark)await page.screenshot({path:SHOTS+'/importacoes-escuro.png',fullPage:true});
+    await context.close();
+  }
+});
+
 test('celular: a tabela rola por dentro e a página não rola para o lado',async b=>{
   const {page,context}=await open(b,{viewport:{width:390,height:844}});
   await page.waitForSelector('[data-testid="import-matrix"] td[data-state="ok"]');
