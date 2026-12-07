@@ -181,6 +181,7 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 
 - Cabeçalho padrão (04/12/2026): `ScreenBar` (`commerce-screen-bar.jsx`) = período + dados até + seletores + barra de contas, sem título no corpo. Já em Central de decisões e Evolução ABC; demais telas pendentes. Ver MAPA-GA (GA-026).
 
+- "O que mudou" (04/12/2026): `commerce-ads-changes-logic.js` + RPC `commerce_change_snapshot_v1` (tabela `commerce_change_snapshots_v1`, 10 importações por janela). Foto tirada na 1ª leitura do Diagnóstico após cada importação; falha vira `changes:null`. Migração `20261204190000` precisa ser aplicada à mão. Ver MAPA-GA (GA-031).
 - Desempenho da Amazon aceita também o CSV do relatório comercial antigo (07/12/2026, GA-032, sem migração). Ver MAPA-GA, seção "Desempenho da Amazon".
 
 - Importações (07/12/2026, GA-033): menu "Importações" = quadro plataforma × tipo (`commerce-import-status.jsx`, função SQL só leitura `commerce_import_status_v1`, migração `20261207140000` aplicada à mão) + histórico de vendas embaixo. Botão Importar abre a janela já na plataforma certa. Ver MAPA-GA (GA-033).
