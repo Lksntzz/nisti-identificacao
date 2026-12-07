@@ -1,7 +1,7 @@
 import {commerceRpc,commerceDataScope} from './commerce-rpc.js';
 import {commerceDataQuality} from './commerce-supabase-store.js';
 import {coverageProven,coverageUnprovenCause} from './commerce-platform-scope-logic.js';
-import {normalizeMarketRegions} from './commerce-market-intelligence-logic.js';
+import {normalizeMarketRegions,normalizeMarketDetails} from './commerce-market-intelligence-logic.js';
 
 // Nesta versão as RPCs de mercado existem apenas no live. Nunca consultar GA-018 live a partir do preview.
 function requireMarketLive(env){
@@ -24,5 +24,6 @@ export async function marketSales(env,{period,sex}){
   ]);
   const regions=normalizeMarketRegions(sales);
   if(!regions)throw new Error('Vendas por UF não conciliadas com o total nacional.');
-  return {period,sex,platform:'SHOPEE',units:regions.national,regions,coverage_complete:coverageProven(dq,'SHOPEE',period),coverage_reason:coverageUnprovenCause(dq,'SHOPEE',period)};
+  const details=normalizeMarketDetails(sales.details,regions,sex,period);
+  return {details,period,sex,platform:'SHOPEE',units:regions.national,regions,coverage_complete:coverageProven(dq,'SHOPEE',period),coverage_reason:coverageUnprovenCause(dq,'SHOPEE',period)};
 }
