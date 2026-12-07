@@ -291,9 +291,11 @@ async function handleCommerceAdminRequestUncached(request, env) {
     }
     if(method==='GET'&&pathname===BASE_PATH+'/market-intelligence/sales'){
       const sex=query(url,'sex');
-      const period=marketPeriod(query(url,'year'),query(url,'month')||'');
+      const period=marketPeriod(query(url,'year'),query(url,'month')||'',query(url,'through')||'');
       if(!period||!['F','M'].includes(sex))return json({error:'Recorte inválido.'},400);
-      return json(await marketSales(env,{period,sex}));
+      const platform=query(url,'platform')||'SHOPEE';
+      if(!['ALL','SHOPEE','ML_NOVO','ML_ANTIGO','AMAZON'].includes(platform))return json({error:'Plataforma inválida.'},400);
+      return json(await marketSales(env,{period,sex,platform}));
     }
 
     if (method === 'GET' && (pathname === BASE_PATH || pathname === `${BASE_PATH}/dashboard`)) {

@@ -28,6 +28,8 @@ try {
   }
   if(u.pathname.endsWith('/sales')&&req.method()==='GET'){
    const sex=u.searchParams.get('sex'),month=u.searchParams.get('month');
+   const platform=u.searchParams.get('platform')||'SHOPEE';
+   if(platform!=='SHOPEE')return json({details:null,platform,sex,monthly:[{month:1,units:6}],by_platform:[],regions:{national:6,identified:0,unidentified:6,states:{},complete:false,coverage:0},coverage_complete:false});
    const units=sex==='F'?(month?10:120):(month?20:240);
    const details=(month?[Number(month)]:Array.from({length:12},(_,i)=>i+1)).flatMap(m=>[0.6,0.4].map((share,i)=>{
     const n=(sex==='F'?10:20)*share,sku=(sex==='F'?'VACMNA':'VACMNO')+'TEST'+i;
@@ -53,6 +55,9 @@ try {
  assert.equal(await page.locator('input[type=file]').count(),0);
  const kpis=page.locator('.ndb-kpis');
  const pick=async(label,text)=>{await page.locator('.nsb .ndb-dd-btn',{hasText:label}).click();await page.getByRole('option',{name:text}).first().click();};
+ // padrão: todas as plataformas, só total do Brasil (sem estados)
+ await page.getByText('O GA ainda não guarda o estado das vendas desta plataforma.').waitFor();
+ await pick('Plataforma','Shopee');
  await kpis.getByText('120',{exact:true}).waitFor();
  assert.match(await kpis.innerText(),/32[.\s]?400/);
  assert.match(await page.locator('.nsb-data-pop').textContent(),/Histórico não verificado/);
@@ -80,6 +85,9 @@ try {
  await page.locator('.nsb').waitFor();
  await page.setViewportSize({width:390,height:844});
  assert.equal(await page.locator('.ga-market').count(),1);
+ await page.locator('.nsb .ndb-dd-btn',{hasText:'Plataforma'}).click();
+ await page.getByRole('option',{name:'Shopee'}).first().click();
+ await page.locator('#market-regions tbody tr').first().waitFor();
  assert.equal(await page.locator('#market-regions tbody tr').count(),27);
  assert.equal(await page.locator('#market-sources').isVisible(),false);
  await page.getByRole('button',{name:'Fontes e qualidade'}).click();

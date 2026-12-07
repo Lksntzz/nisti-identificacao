@@ -828,3 +828,8 @@ Integração da versão principal atual na branch: a aba Indicadores de mercado 
 - Nova função SQL `commerce_market_years_v1()` (migração 20261207200000, aplicada): lista anos com base SINASC ativa. `GET /market-intelligence/births` agora devolve também `years`.
 - O painel lê um ano por vez (`commerce_market_read_sinasc_v1`); antes o filtro Ano só mostrava o ano carregado (2025) e o 2024 salvo ficava invisível. Agora o dropdown lista todos os anos salvos e trocar o ano carrega aquela base.
 - Vendas continuam só Shopee (única plataforma com UF). ML/Amazon só têm total Brasil e ainda não entram no painel.
+
+### GA-039 — Inteligência de Mercado: ano parcial e filtro Plataforma (07/12/2026)
+- Migração 20261207210000 (aplicada): `commerce_market_import_sinasc_v1` aceita 1 a 12 meses (múltiplos de 56 linhas: 28 por mês e sexo), exige os dois sexos em cada mês e recusa trocar uma base com mais meses por outra com menos (`market_partial_downgrade`). Nova `commerce_market_platform_sales_v1(p_start,p_end,p_sex)`: vendas do Brasil por plataforma e mês (SKU `VACMNA%` meninas, `VACMNO%` meninos) da view `commerce_current_sales_listing_daily_v1`.
+- Painel: filtro Plataforma (Todas, Shopee, ML Novo, ML Antigo, Amazon). Só a Shopee tem estado (`commerce_shopee_order_extras_daily_v1`) e detalhe por caderneta; as demais mostram total do Brasil. Ano parcial do SINASC corta o recorte anual em janeiro até o último mês com nascimentos (`through` na rota `/sales` e em `marketPeriod`/`summarizeMarket`).
+- Atenção: o SINASC do mês mais recente chega incompleto (agosto/2026 tinha 47% de agosto/2025). Importe só meses fechados.
