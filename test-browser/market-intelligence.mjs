@@ -40,8 +40,16 @@ try {
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'/test-browser/harness/market-intelligence.html');
  await page.getByText('Ainda não há base salva para o ano consultado.').waitFor();
+ assert.equal(await page.locator('input[type=file]').count(),0);
+ await page.getByRole('button',{name:'Ir para importações'}).click();
+ await page.getByRole('button',{name:'Indicadores de mercado'}).waitFor();
+ await page.getByText('Ainda não há base salva para o ano consultado.').waitFor();
  await page.locator('input[type=file]').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
- await page.getByRole('button',{name:'Salvar Brasil e UFs no GA'}).waitFor();
+ await page.getByRole('button',{name:'Salvar Brasil e UFs no GA'}).click();
+ await page.getByText('Base salva com sucesso.',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Abrir Inteligência de Mercado'}).click();
+ await page.getByText('Base do GA',{exact:true}).waitFor();
+ assert.equal(await page.locator('input[type=file]').count(),0);
  const kpis=page.locator('.ndb-kpis');
  await kpis.getByText('120',{exact:true}).waitFor();
  assert.match(await kpis.innerText(),/32[.\s]?400/);
@@ -59,8 +67,7 @@ try {
  assert.match(await kpis.innerText(),/10,00%/);
  await page.getByLabel('Região',{exact:true}).selectOption('33');
  assert.match(await kpis.innerText(),/Sem recorte comparável/);
- await page.getByRole('button',{name:'Salvar Brasil e UFs no GA'}).click();
- await page.getByText('Base do GA',{exact:true}).waitFor();
+
  assert.equal(posts,1);
  await page.reload();
  await page.getByText('Base do GA',{exact:true}).waitFor();
