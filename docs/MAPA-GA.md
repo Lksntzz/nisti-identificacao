@@ -759,3 +759,10 @@ Só o texto exibido mudou; os identificadores internos (`dashboard`, `strategic`
 - **Limites conhecidos:** (1) catálogo não tem "aplicado" confiável (os lotes ficam PARSED/REVIEW), então a data é a da última atualização dos anúncios; um catálogo parado não é erro; (2) Amazon tem duas fontes de vendas na Central (pedidos do Bling) e uma de desempenho, e o quadro mostra só vendas (Bling) e desempenho; (3) lotes de vendas **pendentes** (lidos e nunca aplicados) aparecem como "N pendentes" e não contam como dado; (4) a etapa 2 (histórico unificado dos outros tipos, com exclusão) não foi feita.
 - **Testes:** `test/commerce-import-status.test.js` (regras e contratos), `test/db/commerce-import-status.db.test.js` (5 casos no Postgres local), `test-browser/import-status.mjs` (cores, Importar pré-selecionado, falha do quadro, só GET, celular; entra no workflow Chromium).
 - **Correção do tema (07/12/2026):** o CSS do quadro seguia o tema do sistema operacional (`prefers-color-scheme`) em vez da classe `.ga-dark` do GA; com sistema escuro e GA claro a data e o botão Importar ficavam ilegíveis. Agora só vale `.ga-dark` e há teste de contraste (mínimo 4,5) nas 4 combinações em `test-browser/import-status.mjs`.
+
+### GA-034 — card Atenção mostra as novidades desde a última importação
+- Painel (Visão geral), só com 30/60/90 dias: abaixo das linhas por plataforma, bloco "Novidades desde a importação de dd/mm": até 3 anúncios por plataforma (paradas e quedas primeiro, depois voltas e altas/baixas), "Ver na lista de anúncios" quando há mais. Clicar no anúncio abre a tela Anúncios: o que fazer com o painel lateral daquele anúncio aberto (`focus` em `commerce-ads-actions.jsx`).
+- Fonte: `GET /ads-actions?view=card&days=N` (mesma rota da GA-031; devolve só `cardBlocks()` de `commerce-ads-changes-logic.js`, sem a lista inteira). Sem migração.
+- Efeito colateral útil: abrir o painel já grava a foto da importação (antes só gravava ao abrir o Diagnóstico).
+- Limites: a comparação é com a importação de vendas anterior (marcador único, não por plataforma); sem foto anterior mostra aviso "a partir da próxima importação".
+

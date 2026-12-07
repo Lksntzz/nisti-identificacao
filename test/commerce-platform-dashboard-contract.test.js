@@ -42,7 +42,7 @@ test('GA-012: resumo GA-018 só da conta escolhida, depois do dashboard e sem va
   assert.match(strip, /if\(!single\|\|!ready\|\|!period\)return undefined/);
   assert.match(strip, /if\(platform==='TODAS'\)return null/);
   assert.doesNotMatch(strip, /maskMoney|money\(|R\$/);
-  assert.match(read('src/ga/commerce-admin-app-v2.jsx'), /<CommerceDashboard onOpenQuality=/);
+  assert.match(read('src/ga/commerce-admin-app-v2.jsx'), /<CommerceDashboard onOpenAd=.*onOpenQuality=/);
 });
 
 test('GA-012: o teste de Chromium com respostas lentas e fora de ordem está ligado ao CI', () => {

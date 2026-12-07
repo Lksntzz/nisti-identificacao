@@ -65,3 +65,23 @@ export function changesLine(summary){
   if(summary.up||summary.down)parts.push(n1(summary.up,'subiu','subiram')+' e '+n1(summary.down,'caiu','caíram')+' nas unidades');
   return parts.join(' · ');
 }
+
+// Card "Atenção" do painel: as mudanças mais importantes desde a última importação, agrupadas por plataforma.
+// Só entra anúncio que mudou de forma relevante; paradas e quedas vêm antes de altas e baixas simples.
+const KIND_ORDER={stopped:0,fell:1,resumed:2,recovered:3,down:4,up:5};
+export function cardBlocks(adsData,changes,{perPlatform=3}={}){
+  const by=changes?.by_listing||{};
+  const groups={};
+  for(const l of Array.isArray(adsData?.listings)?adsData.listings:[]){
+    const c=by[key(l)];
+    if(!c)continue;
+    (groups[l.platform]=groups[l.platform]||[]).push({
+      platform:l.platform,listing_id:l.listing_id,external_listing_id:l.external_listing_id??null,title:l.title||'(sem título)',
+      kind:c.kind,delta:c.delta,units_prev:c.units_prev,units_cur:num(l.units_cur)});
+  }
+  const blocks=Object.entries(groups).map(([platform,all])=>{
+    all.sort((a,b)=>(KIND_ORDER[a.kind]-KIND_ORDER[b.kind])||(Math.abs(b.delta)-Math.abs(a.delta)));
+    return {platform,total:all.length,items:all.slice(0,perPlatform)};
+  }).sort((a,b)=>b.total-a.total);
+  return {first:Boolean(changes?.first),since:changes?.since||null,import_at:changes?.import_at||null,summary:changes?.summary||null,blocks};
+}
