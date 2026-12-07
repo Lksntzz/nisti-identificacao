@@ -12,8 +12,8 @@ const PLATFORMS=[
   {value:'ML_ANTIGO',label:'Mercado Livre — Conta Antiga',hint:'Relatório de desempenho das publicações'},
   {value:'AMAZON',label:'Amazon',hint:'Análise personalizada · Vendas e tráfego da página de detalhes · Por produto child (.xlsx)'}
 ];
-export default function CommercePerformanceImport(){
-  const [platform,setPlatform]=useState('');
+export default function CommercePerformanceImport({initialPlatform=null}={}){
+  const [platform,setPlatform]=useState(PLATFORMS.some(p=>p.value===initialPlatform)?initialPlatform:'');
   const current=PLATFORMS.find(p=>p.value===platform);
   return <section className="shopee-ads-import" aria-label="Importação de desempenho dos anúncios">
     <fieldset className="ml-perf-account">

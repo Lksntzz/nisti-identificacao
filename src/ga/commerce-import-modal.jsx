@@ -7,7 +7,7 @@ import './commerce-import-modal.css';
 
 // Shared import workspace. Only the input/validation flow changes by report type.
 // Uses a portal so admin-panel stacking contexts cannot cover or crop the dialog.
-export default function CommerceImportModal({mode,onClose,onChooseAnother,returnFocusRef,onSalesChanged,onCatalogChanged}){
+export default function CommerceImportModal({mode,platform=null,onClose,onChooseAnother,returnFocusRef,onSalesChanged,onCatalogChanged}){
   const dialogRef=useRef(null);
   const onCloseRef=useRef(onClose);
   onCloseRef.current=onClose;
@@ -70,7 +70,7 @@ export default function CommerceImportModal({mode,onClose,onChooseAnother,return
           </button>
         </div>
         <main className="nim-import-dialog-body">
-          <CommerceImportCenter key={mode} embedded initialMode={mode} hideModeSelector
+          <CommerceImportCenter key={mode+':'+(platform||'')} embedded initialMode={mode} initialPlatform={platform} hideModeSelector
             onSalesChanged={onSalesChanged} onCatalogChanged={onCatalogChanged}/>
         </main>
         <footer className="nim-import-dialog-footer">

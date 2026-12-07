@@ -6,7 +6,7 @@ import LOGO from '../assets/logo.png';
 import CommerceCommercialPanel from './commerce-commercial-panel.jsx';
 import CommerceProductsView from './commerce-products-view.jsx';
 import CommerceDashboard from './commerce-dashboard.jsx';
-import CommerceImportHistory from './commerce-import-history.jsx';
+import CommerceImportStatus from './commerce-import-status.jsx';
 import CommerceDataQuality from './commerce-data-quality.jsx';
 import CommerceStrategicView from './commerce-strategic-view.jsx';
 import CommerceStrategicNew from './commerce-strategic-new.jsx';
@@ -34,7 +34,7 @@ const NAV_ITEMS = Object.freeze([
   { id: 'adsActions', label: 'Diagnóstico de anúncios', icon: 'target' },
   { id: 'catalog', label: 'Ficha dos anúncios', icon: 'grid' },
   { id: 'planning', label: 'Produtos (cadastro)', icon: 'package' },
-  { id: 'imports', label: 'Histórico de importações', icon: 'upload' },
+  { id: 'imports', label: 'Importações', icon: 'upload' },
   { id: 'quality', label: 'Qualidade dos dados', icon: 'shield' }
 ]);
 
@@ -74,7 +74,7 @@ const VIEW_TITLES = Object.freeze({
   catalog: 'Ficha dos anúncios',
   planning: 'Produtos (cadastro)',
   sales: 'Ficha dos anúncios',
-  imports: 'Histórico de importações',
+  imports: 'Importações',
   quality: 'Qualidade dos dados',
   why: 'Anúncios com problema'
 });
@@ -453,7 +453,7 @@ export default function CommerceAdminAppV2() {
             {(activeView === 'catalog' || activeView === 'sales') && <CommerceCommercialPanel perfOpen={perfOpen} view={activeView === 'catalog' ? commercialView : 'ads'} />}
             {activeView === 'planning' && <CommerceProductsView />}
             {activeView === 'dashboard' && <CommerceDashboard onOpenQuality={() => setActiveView('quality')} onOpenTab={openPerformance} onOpenProblems={(f) => { setProblemsFilter({ ...(f || {}), nonce: Date.now() }); setActiveView('why'); }} onOpenCategories={() => { setCommercialView('categories'); setActiveView('catalog'); }} />}
-            {activeView === 'imports' && <CommerceImportHistory />}
+            {activeView === 'imports' && <CommerceImportStatus />}
             {activeView === 'strategic' && (isNewLayout(window.location.search) ? <CommerceStrategicNew /> : <CommerceStrategicView />)}
             {activeView === 'decisions' && <CommerceDecisionCenter />}
             {activeView === 'abcEvolution' && <CommerceAbcEvolution />}
