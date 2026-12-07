@@ -30,3 +30,12 @@
 .ga-dark .nis-when{color:#94a3c4}.ga-dark .nis-pending{color:#f5c26b}
 .ga-dark .nis-import,.ga-dark .nis-refresh{border-color:#33415f}.ga-dark .nis-import:hover{background:#1c2845}
 .ga-dark .nis-error{background:#3b1517;color:#fecaca}
+
+/* A navegação de importações não herda a altura flexível do dashboard. */
+.nis-workspace{display:flex;flex-direction:column;gap:12px;min-width:0}
+.nis-type-tabs{display:flex;align-items:center;align-self:flex-start;flex:0 0 auto;max-width:100%;gap:4px;padding:3px;background:#eef2f8;border-radius:10px;overflow-x:auto}
+.nis-type-tabs button{flex:0 0 auto;min-height:34px;padding:6px 12px;border:0;border-radius:8px;background:transparent;color:#52637b;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.nis-type-tabs button.is-active{background:#fff;color:#0f1b3d;box-shadow:0 1px 3px rgba(15,27,61,.14)}
+.nis-type-tabs button:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+.ga-dark .nis-type-tabs{background:#18223a}.ga-dark .nis-type-tabs button{color:#aebbd1}.ga-dark .nis-type-tabs button.is-active{background:#26324f;color:#e5ecf7}
+@media(max-width:480px){.nis-type-tabs{align-self:stretch}.nis-type-tabs button{flex:1 0 auto;padding-inline:8px}}

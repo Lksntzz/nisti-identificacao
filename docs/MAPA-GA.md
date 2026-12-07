@@ -811,3 +811,7 @@ Integração da versão principal atual na branch: a aba Indicadores de mercado 
 - Migração `20261207180000`: coluna `seen_at` em `commerce_change_snapshots_v1`, `commerce_change_snapshot_v1` passa a devolver `seen`, nova `commerce_change_seen_v1()` (marca a importação atual em todas as janelas). Rota `POST /ads-actions/changes-seen` (zera o cache de leitura como toda gravação).
 - Nova importação de vendas = nova chave = o chip volta. Só Vendas por enquanto; Desempenho, Ads, Pós-venda e Catálogo ainda não têm comparação com a importação anterior.
 
+
+
+### Correção visual — Importações / Indicadores de mercado (07/12/2026)
+A navegação de tipos de importação usa classes próprias `nis-workspace` e `nis-type-tabs`, sem herdar o flex expansível de `ndb-tabs` nem altura de dashboard. O conteúdo de mercado usa altura natural. Regressão Chromium mede altura das abas e posição do arquivo em desktop/celular. Sem alteração de API, banco ou dados.

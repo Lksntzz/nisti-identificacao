@@ -36,7 +36,7 @@ function Cell({cell,platform,kind,label,today,onImport}){
 
 export default function CommerceImportStatus({initialTab='sales',onOpenMarket}){
   const [tab,setTab]=useState(initialTab);
-  return <div className="ndb-root"><nav className="ndb-tabs" aria-label="Tipos de importação"><button type="button" className={tab==='sales'?'is-active':''} aria-pressed={tab==='sales'} onClick={()=>setTab('sales')}>Relatórios de vendas</button><button type="button" className={tab==='market'?'is-active':''} aria-pressed={tab==='market'} onClick={()=>setTab('market')}>Indicadores de mercado</button></nav>{tab==='market'?<CommerceMarketImport onOpenMarket={onOpenMarket}/>:<MarketplaceImportStatus/>}</div>;
+  return <div className="nis-workspace"><nav className="nis-type-tabs" aria-label="Tipos de importação"><button type="button" className={tab==='sales'?'is-active':''} aria-pressed={tab==='sales'} onClick={()=>setTab('sales')}>Relatórios de vendas</button><button type="button" className={tab==='market'?'is-active':''} aria-pressed={tab==='market'} onClick={()=>setTab('market')}>Indicadores de mercado</button></nav>{tab==='market'?<CommerceMarketImport onOpenMarket={onOpenMarket}/>:<MarketplaceImportStatus/>}</div>;
 }
 
 function MarketplaceImportStatus(){
