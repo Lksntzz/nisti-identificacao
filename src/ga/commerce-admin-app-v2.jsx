@@ -61,7 +61,7 @@ const VIEW_HINTS = Object.freeze({
   decisions: 'Onde está o maior impacto em unidades, por conta.',
   catalog: 'Preço, finanças, Ads e pós-venda de cada anúncio.',
   planning: 'Produtos mestre e SKUs.',
-  imports: 'Planilhas enviadas e quando.',
+  imports: 'Relatórios de vendas e bases de indicadores de mercado.',
   quality: 'Lacunas e inconsistências nos dados.'
 });
 
@@ -354,6 +354,7 @@ export default function CommerceAdminAppV2() {
   const dark = useDark();
   useEffect(() => { applyTheme(); return () => document.documentElement.classList.remove('ga-dark'); }, []);
   const [activeView, setActiveView] = useState('dashboard');
+  const [importTab,setImportTab]=useState('sales');
   const [perfOpen, setPerfOpen] = useState(null);
   const [commercialView, setCommercialView] = useState('ads');
   useEffect(() => {
@@ -376,7 +377,7 @@ export default function CommerceAdminAppV2() {
     <div className="admin-layout-root commerce-admin-root">
       <CommerceSidebar
         activeView={activeView}
-        onViewChange={setActiveView}
+        onViewChange={v=>{if(v==='imports')setImportTab('sales');setActiveView(v);}}
         commercialView={commercialView}
         onCommercialView={setCommercialView}
         sidebarOpen={sidebarOpen}
@@ -460,13 +461,13 @@ export default function CommerceAdminAppV2() {
             {(activeView === 'catalog' || activeView === 'sales') && <CommerceCommercialPanel perfOpen={perfOpen} view={activeView === 'catalog' ? commercialView : 'ads'} />}
             {activeView === 'planning' && <CommerceProductsView />}
             {activeView === 'dashboard' && <CommerceDashboard onOpenQuality={() => setActiveView('quality')} onOpenTab={openPerformance} onOpenProblems={(f) => { setProblemsFilter({ ...(f || {}), nonce: Date.now() }); setActiveView('why'); }} onOpenCategories={() => { setCommercialView('categories'); setActiveView('catalog'); }} />}
-            {activeView === 'imports' && <CommerceImportHistory />}
+            {activeView === 'imports' && <CommerceImportHistory initialTab={importTab} onOpenMarket={()=>setActiveView('marketIntelligence')}/>}
             {activeView === 'strategic' && (isNewLayout(window.location.search) ? <CommerceStrategicNew /> : <CommerceStrategicView />)}
             {activeView === 'decisions' && <CommerceDecisionCenter />}
             {activeView === 'abcEvolution' && <CommerceAbcEvolution />}
             {activeView === 'adsActions' && <CommerceAdsActions />}
             {activeView === 'quality' && <CommerceDataQuality />}
-            {activeView === 'marketIntelligence' && <CommerceMarketIntelligence />}
+            {activeView === 'marketIntelligence' && <CommerceMarketIntelligence onOpenImports={()=>{setImportTab('market');setActiveView('imports');}}/>}
             {activeView === 'why' && <CommerceProblems key={problemsFilter?.nonce || 'menu'} initialFilter={problemsFilter} />}
           </div>
         </main>
