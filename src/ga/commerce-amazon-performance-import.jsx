@@ -43,7 +43,7 @@ export default function CommerceAmazonPerformanceImport(){
   const diff=saved?.created&&saved.ga_revenue>0?(saved.revenue_total-saved.ga_revenue)/saved.ga_revenue*100:null;
   return <section className="shopee-ads-import" aria-label="Importação de desempenho dos anúncios da Amazon">
     <header><h3>Desempenho dos anúncios · Amazon</h3>
-      <p>Arquivo .xlsx exportado da <strong>Análise personalizada</strong> da Amazon: painel "Vendas e tráfego da página de detalhes", bloco <strong>"Por produto child"</strong>.
+      <p>Arquivo exportado da Amazon: .xlsx da <strong>Análise personalizada</strong> (painel "Vendas e tráfego da página de detalhes", bloco <strong>"Por produto child"</strong>) ou .csv do relatório comercial antigo "Vendas e tráfego da página de detalhes por produto child".
         Mostra sessões (visitas), visualizações, unidades e conversão de cada anúncio. Não altera vendas, pedidos nem SKUs.</p>
     </header>
     <fieldset className="ml-perf-account" disabled={busy}>
@@ -52,8 +52,8 @@ export default function CommerceAmazonPerformanceImport(){
       <label>até <input type="date" value={end} onChange={ev=>changeDates(start,ev.target.value)}/></label>
       <small style={{display:'block'}}>Use as datas escolhidas na Amazon. A Amazon avisa "Dados atualizados em": o fim do período não deve passar dessa data.</small>
     </fieldset>
-    <label className="shopee-ads-drop">Selecionar relatório (.xlsx)
-      <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" disabled={busy} onChange={choose}/>
+    <label className="shopee-ads-drop">Selecionar relatório (.xlsx ou .csv)
+      <input type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" disabled={busy} onChange={choose}/>
       <small>{file?.name||'Escolha as datas e depois o arquivo.'}</small>
     </label>
     {busy&&<p role="status">Conferindo ou importando relatório…</p>}

@@ -255,6 +255,11 @@ export async function commerceChangeSnapshot(env,{days,payload}) {
   const data=await supabaseRpc(env,'commerce_change_snapshot_v1',{p_scope:'ads_actions',p_days:d,p_payload:payload},{timeoutMs:8000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:null;
 }
+// Quadro "Importações" (GA-033): última importação por plataforma × tipo. Somente leitura.
+export async function commerceImportStatus(env) {
+  const data=await supabaseRpc(env,'commerce_import_status_v1',{},{timeoutMs:8000});
+  return data&&typeof data==='object'&&!Array.isArray(data)&&Array.isArray(data.cells)?data:{cells:[],generated_at:null};
+}
 export async function commerceProblemPlatforms(env,{days=30}={}) {
   const data=await supabaseRpc(env,'commerce_platform_diagnosis_v1',{p_days:problemDays(days)},{timeoutMs:15000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:{platforms:[]};

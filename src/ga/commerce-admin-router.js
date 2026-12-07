@@ -51,6 +51,7 @@ import {
   commerceShopeePerformanceLatest,
   commerceListingPerformanceDiagnosis,
   commerceSalesImportHistory,
+  commerceImportStatus,
   commerceDataQuality,
   commerceStrategicViewV1,
   commerceDecisionCenterV1,
@@ -866,6 +867,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
       const detail=String(query(url,'detail')||'0')==='1';
       return json(await commerceDataQuality(env,{platform,start:start||null,end:end||null,detail}));
     }
+    if(method==='GET'&&pathname===BASE_PATH+'/imports/status')return json(await commerceImportStatus(env));
     if(method==='GET'&&pathname===BASE_PATH+'/sales/import-history'){
       const platform=String(query(url,'platform')||'TODAS').toUpperCase();
       if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform))
