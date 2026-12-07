@@ -811,3 +811,10 @@ Integração da versão principal atual na branch: a aba Indicadores de mercado 
 - Migração `20261207180000`: coluna `seen_at` em `commerce_change_snapshots_v1`, `commerce_change_snapshot_v1` passa a devolver `seen`, nova `commerce_change_seen_v1()` (marca a importação atual em todas as janelas). Rota `POST /ads-actions/changes-seen` (zera o cache de leitura como toda gravação).
 - Nova importação de vendas = nova chave = o chip volta. Só Vendas por enquanto; Desempenho, Ads, Pós-venda e Catálogo ainda não têm comparação com a importação anterior.
 
+### GA-036 — Inteligência de Mercado: visual e cards (07/12/2026)
+- Só interface; cálculos e rotas iguais. Título duplicado removido (o topo do GA já tem). Aviso permanente virou um selo único "Histórico não verificado / Cobertura comprovada" com ⓘ (texto completo no tooltip). O índice agora é mostrado em **vendas por mil nascimentos** (1 casa) no destaque, tabelas e gráfico; percentuais de participação com 1 casa.
+- Cards: Público potencial · Vendas registradas · Modelos com venda (ou Participação, se um produto estiver escolhido) · Melhor mês. O card duplicado de "Índice de alcance" saiu.
+- Gráfico "Vendas por mil nascimentos": uma escala só (acabou o eixo duplo), valor em cada barra, mês sem dado = "—".
+- Manchete "Vendas concentradas em …" só aparece com 3 ou mais modelos com venda; com menos, a manchete é neutra (alcance).
+- Abas seguem a seção visível (IntersectionObserver); modo noturno com regras `html.ga-dark .gm-*` em `commerce-dark.css`.
+
