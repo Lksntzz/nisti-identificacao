@@ -1,5 +1,5 @@
 import React,{useMemo,useState,useRef,useEffect} from 'react';
-import {parseSinascCsv,summarizeMarket,prepareSinascYear,marketPeriod,marketRatio,marketRegionUnits} from './commerce-market-intelligence-logic.js';
+import {parseSinascCsv,summarizeMarket,prepareSinascYear,marketPeriod,marketRatio,marketRegionUnits,aggregateMarketDetails,marketProducts} from './commerce-market-intelligence-logic.js';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 const API='/api/admin/commerce/market-intelligence';
 import './commerce-dashboard.css';
@@ -12,6 +12,7 @@ const MONTHS=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Ago
 export default function CommerceMarketIntelligence(){
   const [dataset,setDataset]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   const [year,setYear]=useState(''),[month,setMonth]=useState(''),[sex,setSex]=useState('F'),[uf,setUf]=useState('');
+  const [sku,setSku]=useState(''),[sourcesOpen,setSourcesOpen]=useState(false);
   const revision=useRef(0);
   const [serverNote,setServerNote]=useState(''),[saving,setSaving]=useState(false),[savedYear,setSavedYear]=useState('');
   const [salesResult,setSalesResult]=useState(null),[salesError,setSalesError]=useState('');
@@ -19,7 +20,7 @@ export default function CommerceMarketIntelligence(){
   function acceptSaved(result){
     if(!Array.isArray(result?.rows)||!result.rows.length)return false;
     setDataset({name:result.filename,rows:result.rows,persisted:true});
-    setYear(String(result.year));setMonth('');setUf('');
+    setYear(String(result.year));setMonth('');setUf('');setSku('');
     setServerNote('Base ativa do banco · '+String(result.imported_at||'').slice(0,10));
     return true;
   }
@@ -45,6 +46,8 @@ export default function CommerceMarketIntelligence(){
     const params=new URLSearchParams({year,sex});
     if(month)params.set('month',month);
     fetchCommercialManager(API+'/sales?'+params,{signal:controller.signal}).then(data=>{
+      const period=marketPeriod(year,month);
+      if(data?.platform!=='SHOPEE'||data?.sex!==sex||(data.period&&(data.period.start!==period.start||data.period.end!==period.end)))throw Error('Recorte diferente.');
       if(!controller.signal.aborted)setSalesResult({key:salesKey,data});
     }).catch(err=>{if(!controller.signal.aborted)setSalesError('Consulta de vendas indisponível.');});
     return ()=>controller.abort();
@@ -64,6 +67,7 @@ export default function CommerceMarketIntelligence(){
   async function load(e){
     const file=e.target.files?.[0];e.target.value='';
     if(!file)return;
+    setSourcesOpen(true);
     const id=++revision.current;
     setError('');setBusy(true);
     try{
@@ -71,7 +75,7 @@ export default function CommerceMarketIntelligence(){
       const rows=parseSinascCsv(await file.text());
       if(id!==revision.current)return;
       setDataset({name:file.name,rows,persisted:false});setServerNote('Arquivo conferido localmente. Salve para disponibilizá-lo no GA.');
-      setYear([...new Set(rows.map(r=>r.period.slice(0,4)))].sort().at(-1));setMonth('');setUf('');
+      setYear([...new Set(rows.map(r=>r.period.slice(0,4)))].sort().at(-1));setMonth('');setUf('');setSku('');
     }catch(err){if(id===revision.current)setError(err.message||'Não foi possível validar o arquivo.');}
     finally{if(id===revision.current)setBusy(false);}
   }
@@ -85,27 +89,74 @@ export default function CommerceMarketIntelligence(){
     const monthly=MONTHS.map((label,i)=>({label,...summarizeMarket(dataset.rows,{...scope,month:i+1})}));
     return {selected,byUf,monthly};
   },[dataset,year,month,sex,uf]);
-  const peak=summary?.monthly.filter(r=>r.value!==null).sort((a,b)=>b.value-a.value)[0];
   const show=v=>v===null||v===undefined?'—':fmt.format(v);
-  const currentSales=salesResult?.key===salesKey?salesResult.data:null;
-  const regions=currentSales?.regions;
-  const units=marketRegionUnits(regions,uf,currentSales?.coverage_complete===true);
-  const geoComplete=regions?.complete===true;
-  const covered=currentSales?.coverage_complete===true&&(!uf||geoComplete);
-  const verified=marketRatio(units,summary?.selected.value,covered);
-  const reference=marketRatio(units,summary?.selected.value,units!==null&&(!uf||geoComplete||units>0));
-  const ratio=verified??reference;
   const pct=v=>v===null||v===undefined?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:3})+'%';
-  const ratioText=pct(ratio);
-  const salesStatus=currentSales?(uf&&!geoComplete?'Destinos parciais':currentSales.coverage_complete?'Cobertura temporal comprovada':'Histórico não verificado'):salesError||'Consultando Shopee…';
+  const currentSales=salesResult?.key===salesKey?salesResult.data:null;
+  const complete=currentSales?.coverage_complete===true;
+  const details=Array.isArray(currentSales?.details)?currentSales.details:null;
+  const categoryRegions=currentSales?.regions;
+  const products=marketProducts(details,uf,complete);
+  const product=sku?products.find(p=>p.sku===sku):null;
+  const regions=sku?product?.regions:categoryRegions;
+  const units=marketRegionUnits(regions,uf,complete);
+  const categoryUnits=marketRegionUnits(categoryRegions,uf,complete);
+  const ratio=marketRatio(units,summary?.selected.value,units!==null);
+  const verified=ratio!==null&&complete&&(!uf||regions?.complete===true);
+  const share=marketRatio(units,categoryUnits,units!==null&&(!uf||(regions?.complete&&categoryRegions?.complete)));
+  const leader=products.find(p=>p.units>0);
+  const concentration=marketRatio(leader?.units,categoryUnits,!uf||categoryRegions?.complete===true);
+  const scopedDetails=sku?product?.rows:details;
+  const monthly=(summary?.monthly||[]).map((r,i)=>{
+    if(month&&Number(month)!==i+1)return null;
+    const group=scopedDetails?.filter(d=>d.month===i+1);
+    const mr=aggregateMarketDetails(group);
+    const value=marketRegionUnits(mr,uf,complete);
+    return {...r,month:i+1,units:value,index:marketRatio(value,r.value,value!==null)};
+  }).filter(Boolean);
+  const peak=monthly.filter(r=>r.units!==null).sort((a,b)=>b.units-a.units)[0];
+  const last=monthly.filter(r=>r.units!==null).at(-1);
+  const change=peak&&last&&peak.month!==last.month&&peak.units>0?100*(last.units/peak.units-1):null;
+  const birthsChange=change!==null&&peak.value>0&&last.value!==null?100*(last.value/peak.value-1):null;
   const regionRows=(summary?.byUf||[]).map(r=>{
-    const units=marketRegionUnits(regions,r.code,currentSales?.coverage_complete===true);
-    return {...r,units,index:marketRatio(units,r.value,units!==null&&(geoComplete||units>0))};
+    const u=marketRegionUnits(regions,r.code,complete);
+    return {...r,units:u,index:marketRatio(u,r.value,u!==null)};
   });
+  const lowRegion=ratio!==null&&!uf&&regions?.complete&&regionRows.filter(r=>r.index!==null&&r.value>0&&r.index<ratio).sort((a,b)=>b.value-a.value)[0];
+  const title=sku?(product?product.name+' · '+(share===null?'participação indisponível':pct(share)+' das vendas registradas da categoria'):'Produto sem dados neste recorte'):concentration!==null&&concentration>=70?'Vendas concentradas em '+leader.name:ratio!==null?'Alcance observado de '+pct(ratio):'Dados insuficientes para diagnosticar o mercado';
+  const detail=sku?'Compare o modelo com a categoria, considerando o período e a exposição de cada anúncio.':concentration!==null&&concentration>=70?'O modelo líder representa '+pct(concentration)+' das unidades registradas. Investigue dependência comercial e diversificação.':'Compare os nascimentos e as vendas para identificar diferenças de alcance e levantar hipóteses.';
+  const scrollTo=id=>document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});
   return <section className="ndb-root ga-market">
-    <div className="ndb-head"><div><h2>Alcance de mercado</h2><p>Público potencial por categoria e região.</p></div><span className="ndb-chip tone-neutral">{dataset?.persisted?'Base do GA':'Conferência local'}</span></div>
-    <div className="ndb-panel">
-      <h3>Fonte de dados · SINASC</h3>
+    <div className="ndb-head"><div><h2>Inteligência de Mercado</h2><p>Entenda o tamanho do mercado, seu alcance e onde investigar crescimento.</p></div><span className="ndb-chip tone-neutral">{dataset?.persisted?'Base do GA':'Conferência local'}</span></div>
+    {summary?<><div className="ndb-panel ga-market-filters">
+      <span className="gm-channel">CANAL <strong>Shopee</strong></span>
+      <label>Categoria<select aria-label="Categoria" value={sex} onChange={e=>{setSex(e.target.value);setSku('');}}><option value="F">Vacinação menina</option><option value="M">Vacinação menino</option></select></label>
+      <label>Ano<select aria-label="Ano" value={year} onChange={e=>{setYear(e.target.value);setSku('');}}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
+      <label>Período<select aria-label="Período" value={month} onChange={e=>{setMonth(e.target.value);setSku('');}}><option value="">Ano inteiro</option>{MONTHS.map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
+      <label>Produto<select aria-label="Produto" value={sku} disabled={!details} onChange={e=>setSku(e.target.value)}><option value="">Todas as cadernetas</option>{products.map(p=><option value={p.sku} key={p.sku}>{p.name} · {p.sku}</option>)}</select></label>
+      <label>Região<select aria-label="Região" value={uf} onChange={e=>setUf(e.target.value)}><option value="">Brasil</option>{Object.entries(UF_NAMES).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+    </div>
+    <nav className="gm-tabs" aria-label="Áreas de inteligência"><button onClick={()=>scrollTo('market-overview')}>Visão estratégica</button><button onClick={()=>scrollTo('market-products')}>Produtos</button><button onClick={()=>scrollTo('market-regions')}>Regiões</button><button onClick={()=>{setSourcesOpen(!sourcesOpen);if(!sourcesOpen)requestAnimationFrame(()=>scrollTo('market-sources'));}}>Fontes e qualidade</button></nav>
+    <p className="ndb-warn">{complete?'Cobertura temporal comprovada na base importada.':'Histórico não verificado.'} {summary.selected.status==='preliminar'?'SINASC preliminar. ':''} Índice de unidades por nascimento, não participação de mercado nem mães atendidas. {uf&&regions&&!regions.complete?'Destinos parcialmente identificados; índices estaduais são referências parciais.':''}</p>
+    <section className="ndb-panel gm-hero" id="market-overview"><div><small className="gm-eyebrow">Diagnóstico comercial · {year}</small><h3>{title}</h3><p className="ndb-note">{detail}</p></div><div className="gm-hero-side"><small>Alcance observado</small><strong>{pct(ratio)}</strong><p className="ndb-note">{ratio===null?'Sem recorte comparável':(ratio*10).toLocaleString('pt-BR',{maximumFractionDigits:1})+' unidades por mil nascimentos'}</p></div></section>
+    <div className="ndb-kpis">
+      <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Público potencial</span><div className="ndb-kpi-row"><strong>{show(summary.selected.value)}</strong></div><small>{sex==='F'?'Meninas':'Meninos'} nascidos · {uf?UF_NAMES[uf]:'Brasil'}</small></div></div>
+      <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Vendas registradas</span><div className="ndb-kpi-row"><strong>{show(units)}</strong></div><small>{currentSales?(complete?'Cobertura temporal comprovada':'Histórico não verificado'):salesError||'Consultando Shopee…'}</small></div></div>
+      <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Índice de alcance</span><div className="ndb-kpi-row"><strong>{pct(ratio)}</strong></div><small>{verified?'Vendas / nascimentos · cobertura comprovada':ratio!==null?'Referência histórica não verificada':'Sem recorte comparável'}</small></div></div>
+      <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">{sku?'Participação na categoria':'Melhor mês observado'}</span><div className="ndb-kpi-row"><strong>{sku?pct(share):peak?.label||'—'}</strong></div><small>{sku?'Dentro das vendas registradas':peak?show(peak.units)+' unidades':'Sem histórico detalhado'}</small></div></div>
+    </div>
+    <div className="gm-layout">
+      <section className="ndb-panel"><h3>Vendas × natalidade</h3><p className="ndb-note">Escalas independentes; ausência de registro não vira zero. {month?'Mês selecionado.':'Evolução mensal.'}</p><MarketChart rows={monthly}/><div className="ndb-scroll"><table className="ndb-table"><thead><tr><th>Mês</th><th className="num">Nascimentos</th><th className="num">Vendas</th><th className="num">Alcance</th></tr></thead><tbody>{monthly.map(r=><tr key={r.month}><td>{r.label}</td><td className="num">{show(r.value)}</td><td className="num">{show(r.units)}</td><td className="num">{pct(r.index)}</td></tr>)}</tbody></table></div></section>
+      <section className="ndb-panel gm-diagnostics"><h3>O que os dados indicam</h3>
+        <article><small className="gm-eyebrow">Fato observado</small><strong>{sku?'Participação do modelo':'Concentração do portfólio'}</strong><p>{sku?(share===null?'Participação indisponível.':pct(share)+' das vendas registradas da categoria.'):leader&&concentration!==null?leader.name+' · '+pct(concentration)+' das vendas registradas.':'Detalhamento indisponível.'}</p></article>
+        <article><small className="gm-eyebrow">Histórico</small><strong>Evolução das vendas e do mercado</strong><p>{change===null?'Não há dois meses registrados para comparar.':peak.label+' a '+last.label+': vendas registradas '+change.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%; '+(birthsChange===null?'natalidade indisponível.':'nascimentos '+birthsChange.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%.')+' Comparação observada, não causal.'}</p></article>
+        <article><small className="gm-eyebrow">Investigar</small><strong>{lowRegion?'Potencial regional a investigar':'Exposição e conversão'}</strong><p>{lowRegion?lowRegion.name+' reúne '+show(lowRegion.value)+' nascimentos, com índice observado abaixo do nacional. ':''}Conferir visitas, conversão, preço, estoque e cobertura dos relatórios antes de definir ações.</p></article>
+      </section>
+    </div>
+    <section className="ndb-panel" id="market-products"><header><h3>Inteligência por caderneta</h3><button className="ndb-link" onClick={()=>setSku('')}>Ver categoria inteira</button></header><p className="ndb-note">Selecione um SKU. Participação dentro da categoria; alcance usa os nascimentos do sexo correspondente.</p>{details===null?<p className="ndb-note">Detalhamento de produtos indisponível ou ainda não conciliado.</p>:!products.length?<p className="ndb-note">Nenhum SKU com registros neste recorte.</p>:<div className="ndb-scroll"><table className="ndb-table"><thead><tr><th>Modelo / SKU</th><th className="num">Unidades</th><th className="num">Participação</th><th className="num">Alcance</th><th>Melhor mês</th></tr></thead><tbody>{products.map(p=>{const ps=marketRatio(p.units,categoryUnits,p.units!==null&&(!uf||(p.regions?.complete&&categoryRegions?.complete)));const pm=p.rows.map(r=>({month:r.month,units:marketRegionUnits(r,uf,complete)})).filter(r=>r.units!==null).sort((a,b)=>b.units-a.units)[0];return <tr key={p.sku} className={sku===p.sku?'gm-selected':''}><td><button className="ndb-link gm-product-link" onClick={()=>{setSku(p.sku);scrollTo('market-overview');}}>{p.name}<small>{p.sku}</small></button></td><td className="num">{show(p.units)}</td><td className="num">{pct(ps)}{ps!==null&&<div className="gm-bar"><i style={{width:Math.min(ps,100)+'%'}}/></div>}</td><td className="num">{pct(marketRatio(p.units,summary.selected.value,p.units!==null))}</td><td>{pm?MONTHS[pm.month-1]:'—'}</td></tr>;})}</tbody></table></div>}</section>
+    <section className="ndb-panel" id="market-regions"><h3>Inteligência geográfica</h3><p className="ndb-note">{regions?.national==null?'Sem total nacional conciliado.':show(regions.identified)+' de '+show(regions.national)+' unidades com UF identificada · '+pct(regions.coverage)}. O cruzamento mostra o alcance observado nos 27 estados do produto ou categoria, não a demanda comprovada.</p><div className="ndb-scroll"><table className="ndb-table"><thead><tr><th>Estado</th><th className="num">Nascimentos</th><th className="num">Vendas identificadas</th><th className="num">Alcance</th></tr></thead><tbody>{regionRows.map(r=><tr key={r.code} className={uf===r.code?'gm-selected':''}><td><button className="ndb-link" onClick={()=>setUf(r.code)}>{r.name}</button></td><td className="num">{show(r.value)}</td><td className="num">{show(r.units)}</td><td className="num">{pct(r.index)}</td></tr>)}</tbody></table></div></section>
+    </>:<div className="ndb-panel"><h3>Comece pela fonte oficial</h3><p>Importe a base agregada do SINASC para habilitar o cruzamento estratégico.</p></div>}
+    <div className="ndb-panel" id="market-sources" hidden={Boolean(summary)&&!sourcesOpen}>
+      <h3>Fontes de dados e qualidade · SINASC</h3><p className="ndb-note">Shopee: vendas registradas no GA; ausência de registro não equivale a zero. SINASC: nascimentos por residência, não compradores.</p>
       <p className="ndb-note">Importe o CSV agregado de nascidos vivos. O arquivo é conferido no navegador; ao salvar, apenas os totais anuais de Brasil e UFs são enviados. Não envie os microdados.</p>
       <label className="ga-market-upload">Arquivo agregado <input type="file" accept=".csv,text/csv" onChange={load} disabled={busy||saving}/></label>
       {busy&&<p role="status">Validando dados…</p>}
@@ -118,23 +169,12 @@ export default function CommerceMarketIntelligence(){
       </div>
       {serverNote&&<p role="status" className="ndb-note">{serverNote}</p>}
     </div>
-    {summary?<><div className="ndb-panel ga-market-filters">
-      <label>Categoria<select aria-label="Categoria" value={sex} onChange={e=>setSex(e.target.value)}><option value="F">Vacinação menina</option><option value="M">Vacinação menino</option></select></label>
-      <label>Ano<select aria-label="Ano" value={year} onChange={e=>setYear(e.target.value)}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
-      <label>Período<select aria-label="Período" value={month} onChange={e=>setMonth(e.target.value)}><option value="">Ano inteiro</option>{MONTHS.map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
-      <label>Região<select aria-label="Região" value={uf} onChange={e=>setUf(e.target.value)}><option value="">Brasil</option>{Object.entries(UF_NAMES).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
-    </div>
-    <div className="ndb-kpis">
-      <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Público potencial</span><div className="ndb-kpi-row"><strong>{show(summary.selected.value)}</strong></div><small>{sex==='F'?'Meninas':'Meninos'} nascidos · {summary.selected.months}/{summary.selected.expected} meses presentes</small></div></div>
-      <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Nossas vendas</span><div className="ndb-kpi-row"><strong>{show(units)}</strong></div><small>{salesStatus}</small></div></div>
-      <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Índice de alcance</span><div className="ndb-kpi-row"><strong>{ratioText}</strong></div><small>{verified!==null?'Vendas / nascimentos · cobertura comprovada':reference!==null?(uf&&!geoComplete?'Índice observado · destinos parciais':'Referência histórica não verificada'):'Sem recorte comparável'}</small></div></div>
-      <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Situação da fonte</span><div className="ndb-kpi-row"><strong>{summary.selected.status||'Sem dados'}</strong></div><small>SINASC · {uf?UF_NAMES[uf]:'Brasil'}</small></div></div>
-    </div>
-    <div className="ndb-panel"><h3>Diagnóstico da base</h3><p>{summary.selected.value===null?'Período incompleto: o total e o índice ficam indisponíveis.':fmt.format(summary.selected.value)+' nascimentos no recorte selecionado.'} {peak?'Maior volume mensal observado no ano: '+peak.label+' ('+fmt.format(peak.value)+').':''}</p><p className="ndb-note">Índice de unidades vendidas por nascimento, não participação comprovada nem quantidade de mães atendidas. O recorte histórico não verificado é apresentado como referência, nunca como resultado definitivo.</p></div>
-    <div className="ndb-panel"><h3>Cobertura dos destinos Shopee</h3><p>{regions?.national==null?'Sem total nacional conciliado.':show(regions.identified)+' de '+show(regions.national)+' unidades com UF identificada · '+pct(regions.coverage)}</p><p className="ndb-note">A conciliação geográfica mede apenas os registros importados. Ela não comprova que todos os pedidos do marketplace foram importados. UF ausente não significa zero quando os destinos estão incompletos.</p></div>
-    <div className="ndb-row r-half">
-      <section className="ndb-panel"><h3>Nascimentos por mês · {year}</h3><div className="ndb-scroll"><table className="ndb-table"><thead><tr><th>Mês</th><th className="num">Nascimentos</th></tr></thead><tbody>{summary.monthly.map(r=><tr key={r.label}><td>{r.label}</td><td className="num">{show(r.value)}</td></tr>)}</tbody></table></div></section>
-      <section className="ndb-panel"><h3>Alcance por estado</h3><p className="ndb-note">{!currentSales?'Aguardando vendas.':currentSales.coverage_complete&&geoComplete?'Cobertura temporal e geográfica comprovadas na base importada.':'Índices de referência, não participação comprovada.'}</p><div className="ndb-scroll"><table className="ndb-table"><thead><tr><th>Estado</th><th className="num">Nascimentos</th><th className="num">Vendas identificadas</th><th className="num">Índice</th></tr></thead><tbody>{regionRows.map(r=><tr key={r.code}><td>{r.name}</td><td className="num">{show(r.value)}</td><td className="num">{show(r.units)}</td><td className="num">{pct(r.index)}</td></tr>)}</tbody></table></div></section>
-    </div></>:<div className="ndb-panel"><h3>Comece pela fonte oficial</h3><p>Selecione a base agregada do SINASC para conferir o público potencial. Outros indicadores serão conectados nas próximas etapas.</p></div>}
   </section>;
+}
+
+function MarketChart({rows}){
+  const maxSales=Math.max(1,...rows.map(r=>r.units??0)),maxBirths=Math.max(1,...rows.map(r=>r.value??0));
+  const x=i=>42+i*490/Math.max(rows.length-1,1), y=(v,m)=>180-v/m*145;
+  const fmt=v=>v==null?'—':v.toLocaleString('pt-BR');
+  return <><div className="ndb-legend"><span><i className="gm-sales-key"/>Vendas registradas</span><span><i className="dash"/>Nascimentos</span></div><svg className="gm-chart" viewBox="0 0 575 215" role="img" aria-label="Evolução de vendas e natalidade">{[35,83,132,180].map(v=><line key={v} x1="28" x2="550" y1={v} y2={v} className="ndb-grid-line"/>)}<text x="4" y="24">{fmt(maxSales)}</text><text x="570" y="24" textAnchor="end">{fmt(maxBirths)}</text>{rows.map((r,i)=><g key={r.month}>{r.units===null?<text x={x(i)} y="177" textAnchor="middle">—</text>:<rect x={x(i)-10} y={y(r.units,maxSales)} width="20" height={180-y(r.units,maxSales)} rx="3" fill="#1d5fd1"><title>{r.label}: {fmt(r.units)} vendas</title></rect>}{i>0&&r.value!==null&&rows[i-1].value!==null&&<line x1={x(i-1)} y1={y(rows[i-1].value,maxBirths)} x2={x(i)} y2={y(r.value,maxBirths)} stroke="#a3b5ce" strokeWidth="2.5" strokeDasharray="5 3"/>}{r.value!==null&&<circle cx={x(i)} cy={y(r.value,maxBirths)} r="3" fill="#a3b5ce"><title>{r.label}: {fmt(r.value)} nascimentos</title></circle>}<text x={x(i)} y="199" textAnchor="middle">{r.label.slice(0,3)}</text></g>)}</svg></>;
 }
