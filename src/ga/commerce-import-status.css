@@ -5,25 +5,28 @@
 .nis-table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
 .nis-table th,.nis-table td{padding:10px 12px;border-bottom:1px solid var(--nis-line,#e3e8f2);text-align:left;vertical-align:top}
 .nis-table thead th{font-size:12px;font-weight:600;color:var(--nis-muted,#5b6786);background:var(--nis-head,#f6f8fc)}
-.nis-table tbody th{font-weight:600;white-space:nowrap}
+.nis-table tbody th{font-weight:600;white-space:nowrap;color:#0f172a}
 .nis-table tbody tr:last-child th,.nis-table tbody tr:last-child td{border-bottom:0}
 .nis-cell{position:relative;min-width:128px}
 .nis-cell .nis-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#9aa4bd}
 .nis-cell.is-ok .nis-dot{background:#16a34a}.nis-cell.is-warn .nis-dot{background:#d99a00}.nis-cell.is-late .nis-dot,.nis-cell.is-never .nis-dot{background:#dc2626}
 .nis-cell.is-na{color:var(--nis-muted,#9aa4bd);background:var(--nis-head,#f6f8fc)}
-.nis-main{font-weight:700;font-variant-numeric:tabular-nums}
+.nis-main{font-weight:700;font-variant-numeric:tabular-nums;color:#0f172a}
 .nis-cell.is-never .nis-main{color:#b91c1c}
 .nis-when,.nis-pending{display:block;color:var(--nis-muted,#5b6786);font-size:11.5px;margin-top:2px}
 .nis-pending{color:#92600a;font-weight:600}
-.nis-import{display:block;margin-top:6px;padding:3px 10px;border:1px solid var(--nis-line,#cfd6e6);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.nis-import{display:block;margin-top:6px;padding:3px 10px;border:1px solid var(--nis-line,#cfd6e6);border-radius:8px;background:transparent;color:#0f172a;font:inherit;font-size:12px;cursor:pointer}
 .nis-import:hover{background:var(--nis-head,#eef2fb)}.nis-import:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
-.nis-refresh{padding:4px 12px;border:1px solid var(--nis-line,#cfd6e6);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.nis-refresh{padding:4px 12px;border:1px solid var(--nis-line,#cfd6e6);border-radius:8px;background:transparent;color:#0f172a;font:inherit;font-size:12px;cursor:pointer}
 .nis-refresh:disabled{opacity:.6;cursor:default}
 .nis-error{margin:0;padding:10px 12px;border-radius:8px;background:#fef2f2;color:#991b1b;font-size:13px}
 .nis-history-title{margin:6px 0 0;font-size:14px;font-weight:700}
-@media (prefers-color-scheme:dark){
-  .nis-card{background:#121a2e;border-color:#26324f}.nis-table th,.nis-table td{border-color:#26324f}
-  .nis-table thead th,.nis-cell.is-na{background:#18223a;color:#94a3c4}.nis-when{color:#94a3c4}
-  .nis-import,.nis-refresh{border-color:#33415f}.nis-import:hover{background:#1c2845}
-  .nis-error{background:#3b1517;color:#fecaca}.nis-pending{color:#f5c26b}
-}
+/* Tema escuro do GA: a classe .ga-dark fica no <html> (o tema do sistema operacional NÃO conta). */
+.ga-dark .nis-card{background:#121a2e;border-color:#26324f}
+.ga-dark .nis-table th,.ga-dark .nis-table td{border-color:#26324f}
+.ga-dark .nis-table thead th,.ga-dark .nis-cell.is-na{background:#18223a;color:#94a3c4}
+.ga-dark .nis-table tbody th,.ga-dark .nis-main,.ga-dark .nis-import,.ga-dark .nis-refresh,.ga-dark .nis-history-title{color:#e5ecf7}
+.ga-dark .nis-cell.is-never .nis-main{color:#fca5a5}
+.ga-dark .nis-when{color:#94a3c4}.ga-dark .nis-pending{color:#f5c26b}
+.ga-dark .nis-import,.ga-dark .nis-refresh{border-color:#33415f}.ga-dark .nis-import:hover{background:#1c2845}
+.ga-dark .nis-error{background:#3b1517;color:#fecaca}
