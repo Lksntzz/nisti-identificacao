@@ -11,7 +11,7 @@ const base='http://127.0.0.1:4173', rpcBase='https://isolated-market.invalid';
 const env={APP_ENV:'production',COMMERCE_DATA_SCOPE:'live',COMMERCE_COMMIT_ENABLED:'1',SUPABASE_URL:rpcBase,SUPABASE_SERVICE_ROLE_KEY:'synthetic-test-only'};
 const sqlValue=v=>v===null?'null':"convert_from(decode('"+Buffer.from(String(v),'utf8').toString('hex')+"','hex'),'UTF8')";
 function query(sql){
- const out=execFileSync('docker',['exec','-i',container,'psql','-U','postgres','-d','postgres','-X','-qAt','-v','ON_ERROR_STOP=1'],{input:'set role service_role;\n'+sql+';\n',encoding:'utf8',timeout:10000});
+ const out=execFileSync('docker',['exec','-i',container,'psql','-h','127.0.0.1','-U','postgres','-d','postgres','-X','-qAt','-v','ON_ERROR_STOP=1'],{input:'set role service_role;\n'+sql+';\n',encoding:'utf8',timeout:10000});
  return JSON.parse(out.trim());
 }
 const originalFetch=globalThis.fetch;
