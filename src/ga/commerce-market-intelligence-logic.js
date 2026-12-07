@@ -111,3 +111,39 @@ export function marketRegionUnits(regions,uf,coverageComplete=false){
   if(Object.hasOwn(regions.states,uf))return regions.states[uf]>0||coverageComplete?regions.states[uf]:null;
   return regions.complete&&coverageComplete?0:null;
 }
+
+/** Detalhamento só é aceito se fechar exatamente com a categoria e os destinos. */
+export function normalizeMarketDetails(payload,regions,sex,period){
+  if(!Array.isArray(payload)||!regions||!period)return null;
+  const keys=new Set(), states={};let national=0,identified=0;
+  const start=Number(period.start.slice(5,7)),end=Number(period.end.slice(5,7));
+  const prefix=sex==='F'?'VACMNA':sex==='M'?'VACMNO':null;
+  if(!prefix)return null;
+  const rows=[];
+  for(const row of payload){
+    if(!row||typeof row.sku!=='string'||!row.sku.startsWith(prefix)||!Number.isInteger(row.month)||row.month<start||row.month>end)return null;
+    const key=row.sku+'|'+row.month;
+    if(keys.has(key))return null;keys.add(key);
+    const region=normalizeMarketRegions(row);
+    if(!region||region.national===null)return null;
+    national+=region.national;identified+=region.identified;
+    for(const [uf,v] of Object.entries(region.states))states[uf]=(states[uf]||0)+v;
+    rows.push({sku:row.sku,name:typeof row.name==='string'&&row.name.trim()?row.name:row.sku,month:row.month,...region});
+  }
+  if(regions.national===null)return rows.length===0?[]:null;
+  if(!rows.length||national!==regions.national||identified!==regions.identified)return null;
+  if(Object.keys({...regions.states,...states}).some(k=>(states[k]||0)!==(regions.states[k]||0)))return null;
+  return rows;
+}
+export function aggregateMarketDetails(rows){
+  if(!Array.isArray(rows)||!rows.length)return null;
+  const states={};let national=0,identified=0;
+  for(const row of rows){national+=row.national;identified+=row.identified;for(const [uf,v] of Object.entries(row.states))states[uf]=(states[uf]||0)+v;}
+  return normalizeMarketRegions({national,identified,unidentified:national-identified,states});
+}
+export function marketProducts(details,uf,coverageComplete){
+  if(!Array.isArray(details))return [];
+  const bySku=new Map();
+  for(const row of details){const group=bySku.get(row.sku)||{sku:row.sku,name:row.name,rows:[]};group.rows.push(row);bySku.set(row.sku,group);}
+  return [...bySku.values()].map(p=>({...p,regions:aggregateMarketDetails(p.rows),units:marketRegionUnits(aggregateMarketDetails(p.rows),uf,coverageComplete)})).sort((a,b)=>(b.units??-1)-(a.units??-1)||a.sku.localeCompare(b.sku));
+}
