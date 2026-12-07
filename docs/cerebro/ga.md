@@ -180,3 +180,5 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 - Variação (04/12/2026): gaveta com lista clicável; clicar abre a página da variação (mês a mês próprio) e há "Voltar ao anúncio". Ver MAPA-GA (GA-025).
 
 - Cabeçalho padrão (04/12/2026): `ScreenBar` (`commerce-screen-bar.jsx`) = período + dados até + seletores + barra de contas, sem título no corpo. Já em Central de decisões e Evolução ABC; demais telas pendentes. Ver MAPA-GA (GA-026).
+
+- Desempenho da Amazon aceita também o CSV do relatório comercial antigo (07/12/2026, GA-032, sem migração). Ver MAPA-GA, seção "Desempenho da Amazon".
