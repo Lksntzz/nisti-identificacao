@@ -805,3 +805,9 @@ Por solicitação do operador, `Histórico de importações` ganhou as abas `Rel
 
 ## Compatibilidade com GA-033 (Importações)
 Integração da versão principal atual na branch: a aba Indicadores de mercado está no quadro `commerce-import-status.jsx`, sem substituir a matriz de plataformas, os modais ou o histórico de vendas. O menu conserva o nome Importações. A tela de inteligência é somente leitura. Os testes usam o quadro atual, não a versão antiga.
+
+### GA-035 — chip temporário "Atualização" em Anúncios: o que fazer
+- Primeiro chip da linha (Atualização N): só aparece no nível Anúncios, com foto anterior e novidade ainda não vista da última importação de vendas. Filtra só os anúncios que mudaram (mesmas setas ▲/▼ da GA-031). Ao abrir, mostra "Marcar como visto"; marcado, o chip some e a lista volta para "Precisa de ação".
+- Migração `20261207180000`: coluna `seen_at` em `commerce_change_snapshots_v1`, `commerce_change_snapshot_v1` passa a devolver `seen`, nova `commerce_change_seen_v1()` (marca a importação atual em todas as janelas). Rota `POST /ads-actions/changes-seen` (zera o cache de leitura como toda gravação).
+- Nova importação de vendas = nova chave = o chip volta. Só Vendas por enquanto; Desempenho, Ads, Pós-venda e Catálogo ainda não têm comparação com a importação anterior.
+

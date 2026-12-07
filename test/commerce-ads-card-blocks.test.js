@@ -35,3 +35,22 @@ test('ligações: o card só aparece com onOpenAd e o anúncio abre pelo foco', 
   assert.match(ads2,/focus\.listing_id/);
   assert.match(rt,/view'\)==='card'/);
 });
+
+import {chipCounts,filterRows,showUpdateChip,changedSet} from '../src/ga/commerce-ads-actions-logic.js';
+test('chip Atualização: só aparece com novidade não vista, no nível Anúncios', () => {
+  const ch={first:false,seen:false,by_listing:{'SHOPEE|1':{kind:'stopped'}}};
+  assert.equal(showUpdateChip(ch,true),true);
+  assert.equal(showUpdateChip({...ch,seen:true},true),false,'depois de marcado como visto some');
+  assert.equal(showUpdateChip({...ch,first:true},true),false,'sem foto anterior não aparece');
+  assert.equal(showUpdateChip({...ch,by_listing:{}},true),false,'sem mudança não aparece');
+  assert.equal(showUpdateChip(ch,false),false,'nível Variações não tem o chip');
+  assert.equal(showUpdateChip(null,true),false);
+});
+test('chip Atualização: filtra só os anúncios que mudaram e respeita a busca', () => {
+  const rows=[{platform:'SHOPEE',listing_id:1,group:'PAROU',title:'Mochila azul'},{platform:'SHOPEE',listing_id:2,group:'OK',title:'Carrinho'},{platform:'AMAZON',listing_id:1,group:'OK',title:'Outro'}];
+  const changed=changedSet({by_listing:{'SHOPEE|1':{},'SHOPEE|2':{}}});
+  assert.deepEqual(filterRows(rows,{chip:'ATUALIZ',changed}).map(r=>r.title),['Mochila azul','Carrinho']);
+  assert.deepEqual(filterRows(rows,{chip:'ATUALIZ',changed,search:'carr'}).map(r=>r.title),['Carrinho']);
+  assert.equal(chipCounts(rows,changed).ATUALIZ,2);
+  assert.deepEqual(filterRows(rows,{chip:'ATUALIZ'}),[],'sem conjunto não mostra nada');
+});
