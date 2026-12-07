@@ -181,6 +181,12 @@ Cache das telas pesadas (02/12/2026): Visão estratégica, Central de decisões 
 
 - Cabeçalho padrão (04/12/2026): `ScreenBar` (`commerce-screen-bar.jsx`) = período + dados até + seletores + barra de contas, sem título no corpo. Já em Central de decisões e Evolução ABC; demais telas pendentes. Ver MAPA-GA (GA-026).
 
+- "O que mudou" (04/12/2026): `commerce-ads-changes-logic.js` + RPC `commerce_change_snapshot_v1` (tabela `commerce_change_snapshots_v1`, 10 importações por janela). Foto tirada na 1ª leitura do Diagnóstico após cada importação; falha vira `changes:null`. Migração `20261204190000` precisa ser aplicada à mão. Ver MAPA-GA (GA-031).
+- Desempenho da Amazon aceita também o CSV do relatório comercial antigo (07/12/2026, GA-032, sem migração). Ver MAPA-GA, seção "Desempenho da Amazon".
+
+- Importações (07/12/2026, GA-033): menu "Importações" = quadro plataforma × tipo (`commerce-import-status.jsx`, função SQL só leitura `commerce_import_status_v1`, migração `20261207140000` aplicada à mão) + histórico de vendas embaixo. Botão Importar abre a janela já na plataforma certa. Ver MAPA-GA (GA-033).
+- GA-034: card Atenção do painel mostra novidades por plataforma (`/ads-actions?view=card`, `cardBlocks`); clique abre o anúncio via `focus` em `commerce-ads-actions.jsx`. Teste de navegador `platform-dashboard` já tinha falha intermitente local ('Última venda').
+
 
 ## Inteligência de Mercado — fase 1A (em desenvolvimento, não publicada)
 `src/ga/commerce-market-intelligence.jsx` (+ CSS), lógica `commerce-market-intelligence-logic.js` e testes `test/commerce-market-intelligence.test.js`. Nova entrada em VENDAS. Recebe exclusivamente CSV agregado SINASC em memória local, sem enviar ao servidor. Valida cabeçalho, chaves duplicadas, mês/sexo, códigos de UF/município, situação da fonte e conciliação município → UF → Brasil por mês/sexo. Filtros por ano, mês, sexo e UF; ano incompleto exibe total indisponível. Reimportação substitui a base local; erro preserva a última base válida. Vendas e índice permanecem indisponíveis nesta etapa. Não persiste dados nem altera a view central de vendas. Próximas etapas: importador persistente com validação no servidor, vínculo de indicadores às categorias, leitura Shopee com cobertura comprovada; município de vendas só com origem validada. Não publicar antes dos testes completos e aprovação.
@@ -215,3 +221,7 @@ O desenho aprovado substitui a interface de importação por diagnóstico, indic
 
 ## Importação de indicadores no painel de importações
 Por solicitação do operador, `Histórico de importações` ganhou as abas `Relatórios de vendas` (fluxo anterior) e `Indicadores de mercado` (SINASC). O componente `commerce-market-import.jsx` valida o CSV localmente, apresenta os totais por sexo do ano, exige confirmação manual e consulta a versão ativa após gravar. `Inteligência de Mercado` tornou-se somente leitura: consulta base salva, oferece atalho para importações quando falta base, e mostra fontes/qualidade sem upload. Navegação de ida e volta recarrega dados persistidos; testes Chromium e preview isolado exercitam as duas telas e reimportação idempotente. Nenhum dado real ou migração aplicada em produção nesta etapa.
+
+
+## Compatibilidade com GA-033 (Importações)
+Integração da versão principal atual na branch: a aba Indicadores de mercado está no quadro `commerce-import-status.jsx`, sem substituir a matriz de plataformas, os modais ou o histórico de vendas. O menu conserva o nome Importações. A tela de inteligência é somente leitura. Os testes usam o quadro atual, não a versão antiga.

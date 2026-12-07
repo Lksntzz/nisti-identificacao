@@ -6,9 +6,9 @@ import LOGO from '../assets/logo.png';
 import CommerceCommercialPanel from './commerce-commercial-panel.jsx';
 import CommerceProductsView from './commerce-products-view.jsx';
 import CommerceDashboard from './commerce-dashboard.jsx';
-import CommerceImportHistory from './commerce-import-history.jsx';
-import CommerceDataQuality from './commerce-data-quality.jsx';
+import CommerceImportStatus from './commerce-import-status.jsx';
 import CommerceMarketIntelligence from './commerce-market-intelligence.jsx';
+import CommerceDataQuality from './commerce-data-quality.jsx';
 import CommerceStrategicView from './commerce-strategic-view.jsx';
 import CommerceStrategicNew from './commerce-strategic-new.jsx';
 import {isNewLayout} from './commerce-strategic-headline-logic.js';
@@ -35,7 +35,7 @@ const NAV_ITEMS = Object.freeze([
   { id: 'adsActions', label: 'Diagnóstico de anúncios', icon: 'target' },
   { id: 'catalog', label: 'Ficha dos anúncios', icon: 'grid' },
   { id: 'planning', label: 'Produtos (cadastro)', icon: 'package' },
-  { id: 'imports', label: 'Histórico de importações', icon: 'upload' },
+  { id: 'imports', label: 'Importações', icon: 'upload' },
   { id: 'quality', label: 'Qualidade dos dados', icon: 'shield' },
   { id: 'marketIntelligence', label: 'Inteligência de Mercado', icon: 'market' }
 ]);
@@ -78,7 +78,7 @@ const VIEW_TITLES = Object.freeze({
   catalog: 'Ficha dos anúncios',
   planning: 'Produtos (cadastro)',
   sales: 'Ficha dos anúncios',
-  imports: 'Histórico de importações',
+  imports: 'Importações',
   quality: 'Qualidade dos dados',
   why: 'Anúncios com problema'
 });
@@ -363,6 +363,7 @@ export default function CommerceAdminAppV2() {
     return () => window.removeEventListener('ga:navigate', go);
   }, []);
   const [problemsFilter, setProblemsFilter] = useState(null);
+  const [adsFocus, setAdsFocus] = useState(null);
   const openPerformance = (tab, filter = null) => { setPerfOpen({ tab, filter, nonce: Date.now() }); setCommercialView('ads'); setActiveView('catalog'); };
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [salesRevision, setSalesRevision] = useState(0);
@@ -460,12 +461,12 @@ export default function CommerceAdminAppV2() {
           <div key={activeView + ':' + salesRevision} className="commerce-admin-view-transition">
             {(activeView === 'catalog' || activeView === 'sales') && <CommerceCommercialPanel perfOpen={perfOpen} view={activeView === 'catalog' ? commercialView : 'ads'} />}
             {activeView === 'planning' && <CommerceProductsView />}
-            {activeView === 'dashboard' && <CommerceDashboard onOpenQuality={() => setActiveView('quality')} onOpenTab={openPerformance} onOpenProblems={(f) => { setProblemsFilter({ ...(f || {}), nonce: Date.now() }); setActiveView('why'); }} onOpenCategories={() => { setCommercialView('categories'); setActiveView('catalog'); }} />}
-            {activeView === 'imports' && <CommerceImportHistory initialTab={importTab} onOpenMarket={()=>setActiveView('marketIntelligence')}/>}
+            {activeView === 'dashboard' && <CommerceDashboard onOpenAd={(f) => { setAdsFocus({ ...f, nonce: Date.now() }); setActiveView('adsActions'); }} onOpenQuality={() => setActiveView('quality')} onOpenTab={openPerformance} onOpenProblems={(f) => { setProblemsFilter({ ...(f || {}), nonce: Date.now() }); setActiveView('why'); }} onOpenCategories={() => { setCommercialView('categories'); setActiveView('catalog'); }} />}
+            {activeView === 'imports' && <CommerceImportStatus initialTab={importTab} onOpenMarket={()=>setActiveView('marketIntelligence')}/>}
             {activeView === 'strategic' && (isNewLayout(window.location.search) ? <CommerceStrategicNew /> : <CommerceStrategicView />)}
             {activeView === 'decisions' && <CommerceDecisionCenter />}
             {activeView === 'abcEvolution' && <CommerceAbcEvolution />}
-            {activeView === 'adsActions' && <CommerceAdsActions />}
+            {activeView === 'adsActions' && <CommerceAdsActions focus={adsFocus} />}
             {activeView === 'quality' && <CommerceDataQuality />}
             {activeView === 'marketIntelligence' && <CommerceMarketIntelligence onOpenImports={()=>{setImportTab('market');setActiveView('imports');}}/>}
             {activeView === 'why' && <CommerceProblems key={problemsFilter?.nonce || 'menu'} initialFilter={problemsFilter} />}

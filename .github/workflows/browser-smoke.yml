@@ -95,6 +95,11 @@ jobs:
           CI: 'true'
         run: node test-browser/decision-center.mjs
 
+      - name: Importações (GA-033) in real Chromium (cores por idade, Importar pré-selecionado, falha do quadro, celular)
+        env:
+          CI: 'true'
+        run: node test-browser/import-status.mjs
+
       - name: Market intelligence (local synthetic data only)
         env:
           CI: 'true'

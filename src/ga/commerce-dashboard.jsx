@@ -1,7 +1,7 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {Dropdown} from './commerce-dropdown.jsx';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
-import {AttentionByPlatform,PlatformSummary} from './commerce-dashboard-problems.jsx';
+import {AttentionByPlatform,ChangesByPlatform,PlatformSummary} from './commerce-dashboard-problems.jsx';
 import {getSharedFilter,setSharedFilter} from './commerce-shared-filter.js';
 import {usePriceSignals,PriceSignalCell} from './commerce-price-signal.jsx';
 import {useSalesBreakdown,useSalesMonths,WeeklySalesCell,BestMonthCell,DailySalesRow,MonthsPanelRow} from './commerce-sales-breakdown.jsx';
@@ -350,7 +350,7 @@ function ParetoChart({items}){
 
 export {Dropdown};
 
-export default function CommerceDashboard({mode='overview',initialTab=null,onOpenTab=null,onOpenProblems=null,onOpenCategories=null,onOpenQuality=null,actions=null,initialFilter=null}){
+export default function CommerceDashboard({mode='overview',initialTab=null,onOpenTab=null,onOpenProblems=null,onOpenAd=null,onOpenCategories=null,onOpenQuality=null,actions=null,initialFilter=null}){
   const [shared0]=useState(()=>getSharedFilter());
   const [platform,setPlatform]=useState(initialFilter?.platform||shared0.platform);
   const [query,setQuery]=useState('');
@@ -449,6 +449,16 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
   const problemDays=[30,60,90].includes(days)&&!month?days:null;
   const [problemsE,setProblemsE]=useState(null);const [problemsError,setProblemsError]=useState(false);
   const problems=problemDays&&isCurrentScope(problemsE,'p'+problemDays)?problemsE.data:null;
+  const [chgE,setChgE]=useState(null);const [chgError,setChgError]=useState(false);
+  const chg=problemDays&&isCurrentScope(chgE,'c'+problemDays)?chgE.data:null;
+  useEffect(()=>{
+    if(!problemDays||mode!=='overview')return;
+    const c=new AbortController();setChgError(false);
+    fetchCommercialManager('/api/admin/commerce/ads-actions?view=card&days='+problemDays,{signal:c.signal})
+      .then(d=>{if(c.signal.aborted)return;if(!matchesDays(d,problemDays)){setChgError(true);return;}setChgE(makeEntry('c'+problemDays,d));})
+      .catch(()=>{if(!c.signal.aborted)setChgError(true);});
+    return ()=>c.abort();
+  },[problemDays,mode]);
   useEffect(()=>{
     setProblemsE(null);setProblemsError(false);
     if(!problemDays||mode!=='overview')return;
@@ -777,6 +787,7 @@ export default function CommerceDashboard({mode='overview',initialTab=null,onOpe
       {mode==='overview'&&<aside className="ndb-right">
         {mode==='overview'&&<Panel title="Atenção" icon="alert" source="alerts" className="ndb-attention">
           <AttentionByPlatform platform={platform} plats={problems?.plats?.platforms} counts={problems?.groups?.counts} window={problems?.plats?.window} unavailable={!problemDays} error={problemsError} onOpen={onOpenProblems||(()=>goTab('drops'))}/>
+          {onOpenAd&&<ChangesByPlatform data={chg} error={chgError} unavailable={!problemDays} platform={platform} onOpenAd={i=>onOpenAd({...i,days:problemDays})} onOpenAll={p=>onOpenAd({platform:p,days:problemDays,all:true})}/>}
         </Panel>}
         {mode==='overview'&&platform!=='TODAS'&&<Panel title="Resumo do período" icon="list" source="summary">
           <PlatformSummary daily={splitRows} platform={platform} all={all||yearSel}/>

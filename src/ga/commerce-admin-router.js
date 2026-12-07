@@ -1,6 +1,7 @@
-import { cachedRead, isCacheableReadPath, isCacheableViewPath, isHealthyViewBody } from './commerce-read-cache.js';
 import {marketRead,marketImport,marketSales} from './commerce-market-intelligence-store.js';
 import {marketPeriod,validateSinascYear} from './commerce-market-intelligence-logic.js';
+import { snapshotPayload, buildChanges, cardBlocks } from './commerce-ads-changes-logic.js';
+import { cachedRead, isCacheableReadPath, isCacheableViewPath, isHealthyViewBody } from './commerce-read-cache.js';
 import { SupabaseReadError } from '../core/supabase-read-store.js';
 import { hashOrderRefs, orderKeySecret, OrderKeySecretError, ORDER_REF_MAX_BATCH } from './commerce-order-keys.js';
 import {
@@ -52,6 +53,7 @@ import {
   commerceShopeePerformanceLatest,
   commerceListingPerformanceDiagnosis,
   commerceSalesImportHistory,
+  commerceImportStatus,
   commerceDataQuality,
   commerceStrategicViewV1,
   commerceDecisionCenterV1,
@@ -64,6 +66,7 @@ import {
   commerceShopeeWhyStopped,
   commerceProblemGroups,
   commerceAdsActions,
+  commerceChangeSnapshot,
   commerceMlListingFunnel,
   commerceShopeeVariationMonths,
   commerceProblemPlatforms,
@@ -617,7 +620,18 @@ async function handleCommerceAdminRequestUncached(request, env) {
     if(method==='GET'&&pathname===BASE_PATH+'/ads-actions'){
       const days=Number(query(url,'days')||30);
       if(![30,60,90].includes(days))return json({error:'Filtro inválido. Escolha 30, 60 ou 90 dias.'},400);
-      return json(await commerceAdsActions(env,{days}));
+      const adsData=await commerceAdsActions(env,{days});
+      // GA-031: "o que mudou desde a última importação". Falha aqui nunca derruba o Diagnóstico.
+      let changes=null;
+      try{
+        if(Array.isArray(adsData?.listings)&&adsData.listings.length){
+          const current=snapshotPayload(adsData);
+          changes=buildChanges(current,await commerceChangeSnapshot(env,{days,payload:current}));
+        }
+      }catch{changes=null;}
+      // view=card: só o que o card Atenção do painel precisa (evita levar a lista inteira de anúncios para a tela inicial).
+      if(query(url,'view')==='card')return json({days,window:adsData?.window||null,...cardBlocks(adsData,changes)});
+      return json({...adsData,changes});
     }
     if(method==='GET'&&(pathname===BASE_PATH+'/problems/groups'||pathname===BASE_PATH+'/problems/platforms')){
       const days=Number(query(url,'days')||30);
@@ -878,6 +892,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
       const detail=String(query(url,'detail')||'0')==='1';
       return json(await commerceDataQuality(env,{platform,start:start||null,end:end||null,detail}));
     }
+    if(method==='GET'&&pathname===BASE_PATH+'/imports/status')return json(await commerceImportStatus(env));
     if(method==='GET'&&pathname===BASE_PATH+'/sales/import-history'){
       const platform=String(query(url,'platform')||'TODAS').toUpperCase();
       if(!['TODAS','SHOPEE','ML_ANTIGO','ML_NOVO'].includes(platform))

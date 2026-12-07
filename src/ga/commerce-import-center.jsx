@@ -46,6 +46,10 @@ const SALES_PLATFORMS = [
   ['AMAZON', 'Amazon (relatório de pedidos)']
 ];
 
+// Quadro de Importações (GA-033): abre a janela já na plataforma da célula clicada.
+const startCatalogPlatform = p => (p === 'ML_NOVO' || p === 'ML_ANTIGO') ? 'MERCADO_LIVRE' : (CATALOG_PLATFORMS.some(([v]) => v === p) ? p : 'SHOPEE');
+const startCatalogAccount = p => p === 'ML_NOVO' ? 'NOVO' : p === 'ML_ANTIGO' ? 'ANTIGO' : '';
+
 const PENDING_SALES_PLATFORMS = [
   ['TIKTOK', 'TikTok Shop — aguardando modelo de relatório']
 ];
@@ -518,12 +522,12 @@ function CatalogBatchReview({ batch, rows, yearTargets, busy, page, onPageChange
 
 const IMPORT_MODES=['catalog','sales','ads','aftercare','performance'];
 const STANDALONE_MODES=['ads','aftercare','performance'];
-export default function CommerceImportCenter({ embedded = false, initialMode = null, hideModeSelector = false, onSalesChanged, onCatalogChanged }) {
+export default function CommerceImportCenter({ embedded = false, initialMode = null, initialPlatform = null, hideModeSelector = false, onSalesChanged, onCatalogChanged }) {
   const [mode, setMode] = useState(IMPORT_MODES.includes(initialMode) ? initialMode : embedded ? '' : 'catalog');
   const [showHistory, setShowHistory] = useState(false);
 
-  const [catalogPlatform, setCatalogPlatform] = useState('SHOPEE');
-  const [catalogAccount, setCatalogAccount] = useState('');
+  const [catalogPlatform, setCatalogPlatform] = useState(startCatalogPlatform(initialPlatform));
+  const [catalogAccount, setCatalogAccount] = useState(startCatalogAccount(initialPlatform));
   const [catalogFile, setCatalogFile] = useState(null);
   const [catalogParsed, setCatalogParsed] = useState(null);
   const [shopeeActiveConfirmed, setShopeeActiveConfirmed] = useState(false);
@@ -539,7 +543,7 @@ export default function CommerceImportCenter({ embedded = false, initialMode = n
   const [catalogBusy, setCatalogBusy] = useState(false);
   const [deletingCatalogId, setDeletingCatalogId] = useState(null);
 
-  const [salesPlatform, setSalesPlatform] = useState('SHOPEE');
+  const [salesPlatform, setSalesPlatform] = useState(SALES_PLATFORMS.some(([v]) => v === initialPlatform) ? initialPlatform : 'SHOPEE');
   const [salesFile, setSalesFile] = useState(null);
   const [salesParsed, setSalesParsed] = useState(null);
   const [salesReading, setSalesReading] = useState(false);
@@ -957,7 +961,7 @@ export default function CommerceImportCenter({ embedded = false, initialMode = n
       </div>}
       {mode==='ads'&&<CommerceShopeeAdsImport/>}
       {mode==='aftercare'&&<CommerceShopeeAftercareImport/>}
-      {mode==='performance'&&<CommercePerformanceImport/>}
+      {mode==='performance'&&<CommercePerformanceImport initialPlatform={initialPlatform}/>}
 
       {!STANDALONE_MODES.includes(mode) && error && <div className="import-center-alert error" role="alert">
         <span className="import-center-alert-icon" aria-hidden="true">!</span>

@@ -14,7 +14,7 @@ const NOVOS = {
   adsActions: 'Diagnóstico de anúncios',
   catalog: 'Ficha dos anúncios',
   planning: 'Produtos (cadastro)',
-  imports: 'Histórico de importações',
+  imports: 'Importações',
   quality: 'Qualidade dos dados',
   marketIntelligence: 'Inteligência de Mercado'
 };

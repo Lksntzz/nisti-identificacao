@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import ScreenBar from './commerce-screen-bar.jsx';
+import {changesLine,CHANGE_MIN_UNITS,CHANGE_MIN_PCT} from './commerce-ads-changes-logic.js';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 import {listingUrl} from './commerce-dashboard.jsx';
 import {useSalesMonths,MonthsPanelRow} from './commerce-sales-breakdown.jsx';
@@ -15,6 +16,8 @@ const SORTS=[['lost','Dinheiro em jogo'],['units','Vendas'],['delta','Variação
 const num=v=>v==null?'—':Number(v).toLocaleString('pt-BR',{maximumFractionDigits:0});
 const money=v=>maskMoney(v==null?'—':Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}));
 const pct=(v,d=0)=>v==null?'—':(v>0?'+':'')+Number(v).toLocaleString('pt-BR',{maximumFractionDigits:d})+'%';
+const dmyHm=v=>{if(!v)return '';const d=new Date(v);if(Number.isNaN(d.getTime()))return '';const o={timeZone:'America/Sao_Paulo'};return d.toLocaleDateString('pt-BR',{...o,day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{...o,hour:'2-digit',minute:'2-digit'});};
+const KIND_TXT={stopped:'parou',resumed:'voltou a vender',fell:'entrou em queda',recovered:'saiu da queda'};
 const dmy=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(v||''));return m?m[3]+'/'+m[2]+'/'+m[1]:'—';};
 const ML_LONG_DAYS=45;
 const dm=v=>{const m=/^\d{4}-(\d{2})-(\d{2})/.exec(String(v||''));return m?m[2]+'/'+m[1]:'—';};
@@ -109,8 +112,9 @@ function Drawer({row,data,onClose,onPick}){
   </aside>;
 }
 
-export default function CommerceAdsActions(){
-  const [days,setDays]=useState(30),[platform,setPlatform]=useState('TODAS'),[chip,setChip]=useState('ACAO');
+export default function CommerceAdsActions({focus=null}={}){
+  // focus (vem do card Atenção do painel): {platform,listing_id,days,all}. Abre direto o anúncio, ou só filtra a plataforma.
+  const [days,setDays]=useState([30,60,90].includes(Number(focus?.days))?Number(focus.days):30),[platform,setPlatform]=useState(focus?.platform||'TODAS'),[chip,setChip]=useState(focus?.all?'TODOS':'ACAO');
   const [search,setSearch]=useState(''),[sort,setSort]=useState('lost'),[grouped,setGrouped]=useState(false),[level,setLevel]=useState('ANUNCIO');
   const [limit,setLimit]=useState(PAGE),[sel,setSel]=useState(null),[open,setOpen]=useState({});
   const [data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0);
@@ -122,6 +126,12 @@ export default function CommerceAdsActions(){
     return ()=>c.abort();
   },[days,retry]);
   useEffect(()=>{setLimit(PAGE);setSel(null);},[days,platform,chip,search,sort,grouped,level]);
+  // Depois de carregar, seleciona o anúncio pedido pelo card (a lista pode não mostrá-lo no filtro atual; o painel lateral abre mesmo assim).
+  useEffect(()=>{
+    if(!focus||focus.all||!data||String(data?.window?.days??days)!==String(days))return;
+    const r=(data.listings||[]).find(x=>x.platform===focus.platform&&String(x.listing_id)===String(focus.listing_id));
+    if(r)setSel(r);
+  },[focus,data]);
   const byAd=level==='ANUNCIO',store=data?.store_conv_pct;
   // Dois índices separados: "Anúncios" usa o total do anúncio (bate com o Dashboard); "Variações" usa uma linha por variação.
   const rows=useMemo(()=>byAd?(data?.listings||[]):(data?.rows||[]).filter(r=>r.variation_name!=null),[data,byAd]);
@@ -139,7 +149,7 @@ export default function CommerceAdsActions(){
     return <li key={(r.platform)+r.external_listing_id+(r.variation_id||r.variation_name||'')} className={'naa-row sev-'+a.tone+(sel===r?' is-sel':'')+(child?' is-child':'')}>
       <button type="button" className="naa-line" onClick={()=>pick(r)} aria-pressed={sel===r}>
         <span className="naa-ad"><b>{r.title}</b><small><i className={'naa-plat plat-'+String(r.platform).toLowerCase()}>{PLATFORM_LABEL[r.platform]||r.platform}</i>{(r.variation_name?' · '+r.variation_name:'')+(r.n_variations>1?' · '+r.n_variations+' variações':'')+(r.sku?' · '+r.sku:'')}</small></span>
-        <span className="naa-sales"><Spark weekly={r.weekly} tone={a.tone}/><b>{num(r.units_cur)} un</b></span>
+        <span className="naa-sales"><Spark weekly={r.weekly} tone={a.tone}/><b>{num(r.units_cur)} un</b>{(()=>{const c=byAd?data?.changes?.by_listing?.[r.platform+'|'+r.listing_id]:null;return c?<i className={'naa-arrow '+(c.delta>=0?'is-up':'is-down')} title={'Na importação anterior: '+num(c.units_prev)+' un'+(KIND_TXT[c.kind]?' · '+KIND_TXT[c.kind]:'')} data-testid="change-mark">{c.delta>=0?'▲':'▼'}{num(Math.abs(c.delta))}</i>:null;})()}</span>
         <span><em className={'naa-delta tone-'+a.tone}>{r.group==='PAROU'?'Parou':pct(r.delta_pct)}</em></span>
         <span>{money(r.revenue_cur)}</span>
         <span className="naa-funnel-cell"><small>{r.visitors==null?'—':num(r.visitors)+' visitas'}</small> <b>{r.conv_pct==null?'':String(r.conv_pct).replace('.',',')+'%'}</b></span>
@@ -152,6 +162,7 @@ export default function CommerceAdsActions(){
         controls={[{label:'Período',value:days,options:DAYS.map(d=>[d,'Últimos '+d+' dias']),onChange:setDays}]}
         info={data?<><p>Janela {dmy(data.window?.start)} a {dmy(data.window?.end)} comparada com a média por dia de {dmy(data.window?.base_start)} a {dmy(data.window?.base_end)}.</p>
           <p>{byAd?'Cada linha é um anúncio inteiro (mesma conta do Dashboard). Ao abrir, você vê as variações.':'Cada linha é uma variação da Shopee. Mercado Livre e Amazon não têm variação nas vendas: veja em Anúncios.'}</p>
+          {data?.changes?.since?<p>Setas e a frase "desde a importação" comparam esta janela com a foto da importação de {dmyHm(data.changes.since.import_at)}. Só aparecem mudanças de pelo menos {CHANGE_MIN_UNITS} un e {Math.round(CHANGE_MIN_PCT*100)}% do valor anterior; as setas valem no nível Anúncios.</p>:null}
           {warn?<p className="naa-warn">{warn}</p>:null}</>:null} infoWarn={Boolean(warn)}
         platform={platform} onPlatform={setPlatform}
         tools={(
@@ -164,6 +175,9 @@ export default function CommerceAdsActions(){
         </div>
         )}/>
 
+      {data?.changes?<p className={'naa-changes'+(data.changes.since?'':' is-first')} data-testid="changes-line">{data.changes.since
+        ?<>Desde a importação de <b>{dmyHm(data.changes.since.import_at||data.changes.since.taken_at)}</b>: {changesLine(data.changes.summary)||'sem mudança relevante nos anúncios.'}</>
+        :'A comparação com a importação anterior começa na próxima importação.'}</p>:null}
       {error?<div className="naa-error" role="alert">{error} <button type="button" onClick={()=>setRetry(n=>n+1)}>Tentar de novo</button></div>:null}
       {loading&&!data?<p className="naa-muted">Carregando…</p>:null}
       {data?<>

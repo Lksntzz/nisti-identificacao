@@ -249,6 +249,17 @@ export async function commerceAdsActions(env,{days=30}={}) {
   const data=await supabaseRpc(env,'commerce_ads_actions_v1',{p_days:problemDays(days)},{timeoutMs:15000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:{rows:[]};
 }
+// GA-031 — grava a foto da importação atual (uma vez) e devolve a anterior. Só escreve em commerce_change_snapshots_v1.
+export async function commerceChangeSnapshot(env,{days,payload}) {
+  const d=[30,60,90].includes(Number(days))?Number(days):30;
+  const data=await supabaseRpc(env,'commerce_change_snapshot_v1',{p_scope:'ads_actions',p_days:d,p_payload:payload},{timeoutMs:8000});
+  return data&&typeof data==='object'&&!Array.isArray(data)?data:null;
+}
+// Quadro "Importações" (GA-033): última importação por plataforma × tipo. Somente leitura.
+export async function commerceImportStatus(env) {
+  const data=await supabaseRpc(env,'commerce_import_status_v1',{},{timeoutMs:8000});
+  return data&&typeof data==='object'&&!Array.isArray(data)&&Array.isArray(data.cells)?data:{cells:[],generated_at:null};
+}
 export async function commerceProblemPlatforms(env,{days=30}={}) {
   const data=await supabaseRpc(env,'commerce_platform_diagnosis_v1',{p_days:problemDays(days)},{timeoutMs:15000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:{platforms:[]};

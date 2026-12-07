@@ -1322,3 +1322,5 @@ html.ga-dark .ndb-table th,html.ga-dark .ndb-best-month,html.ga-dark .ndb-ext{ba
 html.ga-dark{background:#1a1d23;color:#e6e8ec;color-scheme:dark}
 html.ga-dark body{background:#14171c;color:#e6e8ec}
 html.ga-dark .commerce-theme-btn.is-on{background:#e6e8ec;color:#14213d}
+html.ga-dark .ndb-changes-head,html.ga-dark .ndb-changes h4 small{color:#9fb0cc}
+html.ga-dark .ndb-changes h4{color:#e5ecf7}
