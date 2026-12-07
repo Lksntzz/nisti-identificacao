@@ -64,7 +64,7 @@ test('bloco changes: primeira importação não inventa comparação; com foto a
 
 test('rota: grava a foto e anexa changes sem nunca derrubar o Diagnóstico', () => {
   const router = read('src/ga/commerce-admin-router.js'); const store = read('src/ga/commerce-supabase-store.js');
-  assert.match(router, /import \{ snapshotPayload, buildChanges \} from '\.\/commerce-ads-changes-logic\.js'/);
+  assert.match(router, /import \{ snapshotPayload, buildChanges, cardBlocks \} from '\.\/commerce-ads-changes-logic\.js'/);
   assert.match(router, /commerceChangeSnapshot\(env,\{days,payload:current\}\)/);
   assert.match(router, /catch\{changes=null;\}/); assert.match(router, /return json\(\{\.\.\.adsData,changes\}\)/);
   assert.match(router, /adsData\.listings\.length/, 'não grava foto vazia');

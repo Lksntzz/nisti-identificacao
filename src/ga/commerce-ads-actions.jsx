@@ -112,8 +112,9 @@ function Drawer({row,data,onClose,onPick}){
   </aside>;
 }
 
-export default function CommerceAdsActions(){
-  const [days,setDays]=useState(30),[platform,setPlatform]=useState('TODAS'),[chip,setChip]=useState('ACAO');
+export default function CommerceAdsActions({focus=null}={}){
+  // focus (vem do card Atenção do painel): {platform,listing_id,days,all}. Abre direto o anúncio, ou só filtra a plataforma.
+  const [days,setDays]=useState([30,60,90].includes(Number(focus?.days))?Number(focus.days):30),[platform,setPlatform]=useState(focus?.platform||'TODAS'),[chip,setChip]=useState(focus?.all?'TODOS':'ACAO');
   const [search,setSearch]=useState(''),[sort,setSort]=useState('lost'),[grouped,setGrouped]=useState(false),[level,setLevel]=useState('ANUNCIO');
   const [limit,setLimit]=useState(PAGE),[sel,setSel]=useState(null),[open,setOpen]=useState({});
   const [data,setData]=useState(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[retry,setRetry]=useState(0);
@@ -125,6 +126,12 @@ export default function CommerceAdsActions(){
     return ()=>c.abort();
   },[days,retry]);
   useEffect(()=>{setLimit(PAGE);setSel(null);},[days,platform,chip,search,sort,grouped,level]);
+  // Depois de carregar, seleciona o anúncio pedido pelo card (a lista pode não mostrá-lo no filtro atual; o painel lateral abre mesmo assim).
+  useEffect(()=>{
+    if(!focus||focus.all||!data||String(data?.window?.days??days)!==String(days))return;
+    const r=(data.listings||[]).find(x=>x.platform===focus.platform&&String(x.listing_id)===String(focus.listing_id));
+    if(r)setSel(r);
+  },[focus,data]);
   const byAd=level==='ANUNCIO',store=data?.store_conv_pct;
   // Dois índices separados: "Anúncios" usa o total do anúncio (bate com o Dashboard); "Variações" usa uma linha por variação.
   const rows=useMemo(()=>byAd?(data?.listings||[]):(data?.rows||[]).filter(r=>r.variation_name!=null),[data,byAd]);

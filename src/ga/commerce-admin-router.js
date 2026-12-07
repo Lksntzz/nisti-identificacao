@@ -1,4 +1,4 @@
-import { snapshotPayload, buildChanges } from './commerce-ads-changes-logic.js';
+import { snapshotPayload, buildChanges, cardBlocks } from './commerce-ads-changes-logic.js';
 import { cachedRead, isCacheableReadPath, isCacheableViewPath, isHealthyViewBody } from './commerce-read-cache.js';
 import { SupabaseReadError } from '../core/supabase-read-store.js';
 import { hashOrderRefs, orderKeySecret, OrderKeySecretError, ORDER_REF_MAX_BATCH } from './commerce-order-keys.js';
@@ -606,6 +606,8 @@ async function handleCommerceAdminRequestUncached(request, env) {
           changes=buildChanges(current,await commerceChangeSnapshot(env,{days,payload:current}));
         }
       }catch{changes=null;}
+      // view=card: só o que o card Atenção do painel precisa (evita levar a lista inteira de anúncios para a tela inicial).
+      if(query(url,'view')==='card')return json({days,window:adsData?.window||null,...cardBlocks(adsData,changes)});
       return json({...adsData,changes});
     }
     if(method==='GET'&&(pathname===BASE_PATH+'/problems/groups'||pathname===BASE_PATH+'/problems/platforms')){

@@ -355,6 +355,7 @@ export default function CommerceAdminAppV2() {
     return () => window.removeEventListener('ga:navigate', go);
   }, []);
   const [problemsFilter, setProblemsFilter] = useState(null);
+  const [adsFocus, setAdsFocus] = useState(null);
   const openPerformance = (tab, filter = null) => { setPerfOpen({ tab, filter, nonce: Date.now() }); setCommercialView('ads'); setActiveView('catalog'); };
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [salesRevision, setSalesRevision] = useState(0);
@@ -452,12 +453,12 @@ export default function CommerceAdminAppV2() {
           <div key={activeView + ':' + salesRevision} className="commerce-admin-view-transition">
             {(activeView === 'catalog' || activeView === 'sales') && <CommerceCommercialPanel perfOpen={perfOpen} view={activeView === 'catalog' ? commercialView : 'ads'} />}
             {activeView === 'planning' && <CommerceProductsView />}
-            {activeView === 'dashboard' && <CommerceDashboard onOpenQuality={() => setActiveView('quality')} onOpenTab={openPerformance} onOpenProblems={(f) => { setProblemsFilter({ ...(f || {}), nonce: Date.now() }); setActiveView('why'); }} onOpenCategories={() => { setCommercialView('categories'); setActiveView('catalog'); }} />}
+            {activeView === 'dashboard' && <CommerceDashboard onOpenAd={(f) => { setAdsFocus({ ...f, nonce: Date.now() }); setActiveView('adsActions'); }} onOpenQuality={() => setActiveView('quality')} onOpenTab={openPerformance} onOpenProblems={(f) => { setProblemsFilter({ ...(f || {}), nonce: Date.now() }); setActiveView('why'); }} onOpenCategories={() => { setCommercialView('categories'); setActiveView('catalog'); }} />}
             {activeView === 'imports' && <CommerceImportStatus />}
             {activeView === 'strategic' && (isNewLayout(window.location.search) ? <CommerceStrategicNew /> : <CommerceStrategicView />)}
             {activeView === 'decisions' && <CommerceDecisionCenter />}
             {activeView === 'abcEvolution' && <CommerceAbcEvolution />}
-            {activeView === 'adsActions' && <CommerceAdsActions />}
+            {activeView === 'adsActions' && <CommerceAdsActions focus={adsFocus} />}
             {activeView === 'quality' && <CommerceDataQuality />}
             {activeView === 'why' && <CommerceProblems key={problemsFilter?.nonce || 'menu'} initialFilter={problemsFilter} />}
           </div>

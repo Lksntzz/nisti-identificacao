@@ -46,3 +46,26 @@ export function PlatformSummary({daily,platform='TODAS',all}){
       {!all&&<div><dt>Média por dia</dt><dd>{money(rev/Math.max(1,d.length))} · {days} de {d.length} dias com venda</dd></div>}
     </dl></section>)}</div>;
 }
+
+const KIND_TXT={stopped:'parou de vender',resumed:'voltou a vender',fell:'entrou em queda',recovered:'saiu da queda',up:'vendeu mais',down:'vendeu menos'};
+const KIND_TONE={stopped:'bad',fell:'bad',down:'warn',resumed:'good',recovered:'good',up:'good'};
+const dmy=d=>{const t=d?new Date(d):null;return t&&!isNaN(t)?t.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',timeZone:'America/Sao_Paulo'}):null;};
+
+// Novidades desde a última importação: até 3 anúncios por plataforma; clicar abre o anúncio.
+export function ChangesByPlatform({data,error,unavailable,platform='TODAS',onOpenAd,onOpenAll}){
+  if(unavailable||error)return null;
+  if(!data)return <p className="ndb-empty">Carregando novidades…</p>;
+  if(data.first||!data.since)return <p className="ndb-empty" data-testid="changes-first">As novidades aparecem a partir da próxima importação de vendas: agora o GA guardou a foto de hoje para comparar.</p>;
+  const blocks=(data.blocks||[]).filter(b=>platform==='TODAS'||b.platform===platform);
+  const when=dmy(data.since.import_at||data.since.taken_at);
+  if(!blocks.length)return <p className="ndb-empty" data-testid="changes-none">Nenhum anúncio mudou de forma relevante desde a importação de {when||'antes'}.</p>;
+  return <div className="ndb-changes" data-testid="changes-card">
+    <p className="ndb-changes-head">Novidades desde a importação de {when||'antes'}</p>
+    {blocks.map(b=><section key={b.platform}>
+      <h4>{PLATFORM_LABEL[b.platform]||b.platform}<small>{b.total} {b.total===1?'mudança':'mudanças'}</small></h4>
+      <ul className="ndb-alert-list">{b.items.map(i=><li key={b.platform+'|'+i.listing_id}><button type="button" className={'tone-'+(KIND_TONE[i.kind]||'muted')} onClick={()=>onOpenAd(i)} title="Abrir este anúncio">
+        <span className="ndb-alert-txt"><strong>{i.title}</strong><small>{KIND_TXT[i.kind]} · {num(i.units_prev)} → {num(i.units_cur)} un</small></span><span className="ndb-alert-go" aria-hidden="true">›</span></button></li>)}</ul>
+      {b.total>b.items.length&&<button type="button" className="ndb-link" onClick={()=>onOpenAll(b.platform)}>Ver na lista de anúncios</button>}
+    </section>)}
+  </div>;
+}
