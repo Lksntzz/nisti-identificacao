@@ -1324,3 +1324,13 @@ html.ga-dark body{background:#14171c;color:#e6e8ec}
 html.ga-dark .commerce-theme-btn.is-on{background:#e6e8ec;color:#14213d}
 html.ga-dark .ndb-changes-head,html.ga-dark .ndb-changes h4 small{color:#9fb0cc}
 html.ga-dark .ndb-changes h4{color:#e5ecf7}
+/* Inteligência de Mercado (GA-036) */
+html.ga-dark .ga-market-filters select,html.ga-dark .ga-market-actions input{background-color:#161c27;color:#e5ecf7;border-color:#33415f}
+html.ga-dark .gm-channel{background:#1b2333;color:#9fb0cc}html.ga-dark .gm-channel strong{color:#e5ecf7}
+html.ga-dark .gm-tabs{border-bottom-color:#26324f}html.ga-dark .gm-tabs button{color:#cdd8ec}html.ga-dark .gm-tabs button.is-on{color:#8db4ff;border-bottom-color:#8db4ff}
+html.ga-dark .gm-seal.is-warn{background:#392d13;color:#f5c26b}html.ga-dark .gm-seal.is-ok{background:#12301f;color:#7fe0ad}
+html.ga-dark .gm-eyebrow{color:#8db4ff}html.ga-dark .gm-hero-side{border-left-color:#26324f;border-top-color:#26324f}
+html.ga-dark .gm-diagnostics article{border-bottom-color:#26324f}
+html.ga-dark .gm-chart text{fill:#9fb0cc}html.ga-dark .gm-chart .gm-val{fill:#e5ecf7}html.ga-dark .gm-chart .ndb-grid-line{stroke:#26324f}html.ga-dark .gm-bar-fill{fill:#5b8def}
+html.ga-dark .gm-bar{background:#26324f}html.ga-dark .gm-bar i{background:#5b8def}
+html.ga-dark .gm-product-link small{color:#9fb0cc}html.ga-dark .gm-selected{outline-color:#5b8def}

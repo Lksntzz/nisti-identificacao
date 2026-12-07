@@ -48,29 +48,30 @@ try {
  await page.getByRole('button',{name:'Salvar Brasil e UFs no GA'}).click();
  await page.getByText('Base salva com sucesso.',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Abrir Inteligência de Mercado'}).click();
- await page.getByText('Base do GA',{exact:true}).waitFor();
+ await page.locator('.gm-seal').waitFor();
  assert.equal(await page.locator('input[type=file]').count(),0);
  const kpis=page.locator('.ndb-kpis');
  await kpis.getByText('120',{exact:true}).waitFor();
  assert.match(await kpis.innerText(),/32[.\s]?400/);
- assert.match(await kpis.innerText(),/Referência histórica não verificada/);
+ assert.match(await page.locator('.gm-seal').innerText(),/Histórico não verificado/);
  await page.getByLabel('Produto',{exact:true}).selectOption('VACMNATEST0');
  await kpis.getByText('72',{exact:true}).waitFor();
- assert.match(await kpis.innerText(),/60,00%/);
+ assert.match(await kpis.innerText(),/60,0%/);
  await page.getByRole('button',{name:'Ver categoria inteira'}).click();
  await kpis.getByText('120',{exact:true}).waitFor();
+ if(process.env.NISTI_SHOTS_DIR){await page.setViewportSize({width:1365,height:1500});await page.screenshot({path:process.env.NISTI_SHOTS_DIR+'/mercado-claro.png',fullPage:true});await page.evaluate(()=>document.documentElement.classList.add('ga-dark'));await page.screenshot({path:process.env.NISTI_SHOTS_DIR+'/mercado-escuro.png',fullPage:true});await page.evaluate(()=>document.documentElement.classList.remove('ga-dark'));await page.setViewportSize({width:1280,height:800});}
  await page.getByLabel('Categoria',{exact:true}).selectOption('M');
  await kpis.getByText('240',{exact:true}).waitFor();
  await page.getByLabel('Período',{exact:true}).selectOption('1');
  await kpis.getByText('20',{exact:true}).waitFor();
  await page.getByLabel('Região',{exact:true}).selectOption('35');
- assert.match(await kpis.innerText(),/10,00%/);
+ assert.match(await page.locator('.gm-hero').innerText(),/100,0/);
  await page.getByLabel('Região',{exact:true}).selectOption('33');
- assert.match(await kpis.innerText(),/Sem recorte comparável/);
+ assert.match(await page.locator('.gm-hero').innerText(),/Sem recorte comparável/);
 
  assert.equal(posts,1);
  await page.reload();
- await page.getByText('Base do GA',{exact:true}).waitFor();
+ await page.locator('.gm-seal').waitFor();
  await page.setViewportSize({width:390,height:844});
  assert.equal(await page.locator('.ga-market').count(),1);
  assert.equal(await page.locator('#market-regions tbody tr').count(),27);

@@ -226,3 +226,4 @@ Por solicitação do operador, `Histórico de importações` ganhou as abas `Rel
 ## Compatibilidade com GA-033 (Importações)
 Integração da versão principal atual na branch: a aba Indicadores de mercado está no quadro `commerce-import-status.jsx`, sem substituir a matriz de plataformas, os modais ou o histórico de vendas. O menu conserva o nome Importações. A tela de inteligência é somente leitura. Os testes usam o quadro atual, não a versão antiga.
 - GA-035: chip 'Atualização' (Anúncios) vem de `changes` (GA-031) + `seen`; 'Marcar como visto' = POST /ads-actions/changes-seen → `commerce_change_seen_v1`. Migração 20261207180000 (aplicar antes de mesclar).
+- GA-036: Inteligência de Mercado redesenhada (selo único, 'por mil nascimentos', gráfico de 1 escala, manchete só com 3+ modelos, modo noturno). Teste de navegador `market-intelligence.mjs` ajustado.
