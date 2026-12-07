@@ -17,17 +17,22 @@ export function actionFor(r,storeConv){
   }
 }
 
-export function chipCounts(rows){
-  const c={ACAO:0,PAROU:0,QUEDA:0,PIOR:0,NUNCA:0,SOBE:0,TODOS:0};
-  for(const r of rows||[]){c.TODOS++;if(ACAO.includes(r.group))c.ACAO++;if(r.group in c)c[r.group]++;}
+// Chip temporário "Atualização": só entra quando há novidade da última importação de vendas ainda não vista.
+export const changedSet=ch=>new Set(Object.keys(ch?.by_listing||{}));
+export const showUpdateChip=(ch,byAd)=>Boolean(byAd&&ch&&!ch.first&&!ch.seen&&Object.keys(ch.by_listing||{}).length>0);
+const rk=r=>String(r.platform)+'|'+String(r.listing_id);
+export function chipCounts(rows,changed=null){
+  const c={ATUALIZ:0,ACAO:0,PAROU:0,QUEDA:0,PIOR:0,NUNCA:0,SOBE:0,TODOS:0};
+  for(const r of rows||[]){c.TODOS++;if(changed&&changed.has(rk(r)))c.ATUALIZ++;if(ACAO.includes(r.group))c.ACAO++;if(r.group in c)c[r.group]++;}
   return c;
 }
 
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-export function filterRows(rows,{chip='ACAO',search='',platform='TODAS'}={}){
+export function filterRows(rows,{chip='ACAO',search='',platform='TODAS',changed=null}={}){
   const q=norm(search).trim();
   return (rows||[]).filter(r=>{
     if(platform&&platform!=='TODAS'&&r.platform!==platform)return false;
+    if(chip==='ATUALIZ')return (changed?changed.has(rk(r)):false)&&(!q||norm([r.title,r.sku,r.external_listing_id,r.variation_name].join(' ')).includes(q));
     if(chip==='ACAO'&&!ACAO.includes(r.group))return false;
     if(chip!=='ACAO'&&chip!=='TODOS'&&r.group!==chip)return false;
     if(!q)return true;

@@ -255,6 +255,11 @@ export async function commerceChangeSnapshot(env,{days,payload}) {
   const data=await supabaseRpc(env,'commerce_change_snapshot_v1',{p_scope:'ads_actions',p_days:d,p_payload:payload},{timeoutMs:8000});
   return data&&typeof data==='object'&&!Array.isArray(data)?data:null;
 }
+// GA-035 — marca como vista a importação de vendas atual (some o chip "Atualização"). Só escreve seen_at.
+export async function commerceChangeSeen(env) {
+  const data=await supabaseRpc(env,'commerce_change_seen_v1',{},{timeoutMs:8000});
+  return data&&typeof data==='object'?data:{marked:0};
+}
 // Quadro "Importações" (GA-033): última importação por plataforma × tipo. Somente leitura.
 export async function commerceImportStatus(env) {
   const data=await supabaseRpc(env,'commerce_import_status_v1',{},{timeoutMs:8000});

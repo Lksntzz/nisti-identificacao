@@ -67,6 +67,7 @@ import {
   commerceProblemGroups,
   commerceAdsActions,
   commerceChangeSnapshot,
+  commerceChangeSeen,
   commerceMlListingFunnel,
   commerceShopeeVariationMonths,
   commerceProblemPlatforms,
@@ -617,6 +618,7 @@ async function handleCommerceAdminRequestUncached(request, env) {
       if(!/^\d{6,20}$/.test(id))return json({error:'Anúncio inválido.'},400);
       return json(await commerceShopeeVariationMonths(env,{id}));
     }
+    if(method==='POST'&&pathname===BASE_PATH+'/ads-actions/changes-seen')return json(await commerceChangeSeen(env));
     if(method==='GET'&&pathname===BASE_PATH+'/ads-actions'){
       const days=Number(query(url,'days')||30);
       if(![30,60,90].includes(days))return json({error:'Filtro inválido. Escolha 30, 60 ou 90 dias.'},400);
