@@ -29,7 +29,11 @@ try {
   if(u.pathname.endsWith('/sales')&&req.method()==='GET'){
    const sex=u.searchParams.get('sex'),month=u.searchParams.get('month');
    const units=sex==='F'?(month?10:120):(month?20:240);
-   return json({platform:'SHOPEE',sex,regions:{national:units,identified:units,unidentified:0,states:{35:units},complete:true,coverage:100},coverage_complete:false});
+   const details=(month?[Number(month)]:Array.from({length:12},(_,i)=>i+1)).flatMap(m=>[0.6,0.4].map((share,i)=>{
+    const n=(sex==='F'?10:20)*share,sku=(sex==='F'?'VACMNA':'VACMNO')+'TEST'+i;
+    return {month:m,sku,name:'Caderneta teste '+i,national:n,identified:n,unidentified:0,states:{35:n},complete:true,coverage:100};
+   }));
+   return json({details,platform:'SHOPEE',sex,regions:{national:units,identified:units,unidentified:0,states:{35:units},complete:true,coverage:100},coverage_complete:false});
   }
   return json({error:'unexpected request'},400);
  });
@@ -42,6 +46,11 @@ try {
  await kpis.getByText('120',{exact:true}).waitFor();
  assert.match(await kpis.innerText(),/32[.\s]?400/);
  assert.match(await kpis.innerText(),/Referência histórica não verificada/);
+ await page.getByLabel('Produto',{exact:true}).selectOption('VACMNATEST0');
+ await kpis.getByText('72',{exact:true}).waitFor();
+ assert.match(await kpis.innerText(),/60,00%/);
+ await page.getByRole('button',{name:'Ver categoria inteira'}).click();
+ await kpis.getByText('120',{exact:true}).waitFor();
  await page.getByLabel('Categoria',{exact:true}).selectOption('M');
  await kpis.getByText('240',{exact:true}).waitFor();
  await page.getByLabel('Período',{exact:true}).selectOption('1');
@@ -57,6 +66,10 @@ try {
  await page.getByText('Base do GA',{exact:true}).waitFor();
  await page.setViewportSize({width:390,height:844});
  assert.equal(await page.locator('.ga-market').count(),1);
+ assert.equal(await page.locator('#market-regions tbody tr').count(),27);
+ assert.equal(await page.locator('#market-sources').isVisible(),false);
+ await page.getByRole('button',{name:'Fontes e qualidade'}).click();
+ await page.locator('#market-sources').waitFor();
  assert.deepEqual(errors,[]);
  console.log('Market intelligence browser: import, save, reload, sex, period, state and unverified coverage OK');
  await context.close();
