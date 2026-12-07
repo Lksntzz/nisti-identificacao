@@ -1,17 +1,20 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {parseSinascCsv,prepareSinascYear,validateSinascYear,summarizeMarket} from './commerce-market-intelligence-logic.js';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
+import ScreenBar from './commerce-screen-bar.jsx';
+import {Dropdown} from './commerce-dropdown.jsx';
+import {Icon,Panel} from './commerce-dashboard.jsx';
 import './commerce-dashboard.css';
 import './commerce-market-intelligence.css';
 const API='/api/admin/commerce/market-intelligence/births';
 const fmt=n=>n==null?'—':n.toLocaleString('pt-BR');
 export default function CommerceMarketImport({onOpenMarket}){
  const [local,setLocal]=useState(null),[year,setYear]=useState(''),[active,setActive]=useState(null);
- const [lookup,setLookup]=useState(''),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
+ const [lookup,setLookup]=useState(''),[busy,setBusy]=useState(false),[busyLabel,setBusyLabel]=useState(''),[saving,setSaving]=useState(false),[error,setError]=useState(''),[note,setNote]=useState('');
  const revision=useRef(0);
  async function readActive(y='',signal){
   const id=++revision.current;
-  setBusy(true);setError('');
+  setBusy(true);setBusyLabel('Consultando a base salva…');setError('');
   try{
    const result=await fetchCommercialManager(API+(y?'?year='+encodeURIComponent(y):''),{signal});
    if(id!==revision.current||signal?.aborted)return false;
@@ -24,7 +27,7 @@ export default function CommerceMarketImport({onOpenMarket}){
  useEffect(()=>{const controller=new AbortController();readActive('',controller.signal);return()=>{revision.current++;controller.abort();};},[]);
  async function load(e){
   const file=e.target.files?.[0];e.target.value='';if(!file)return;
-  const id=++revision.current;setBusy(true);setError('');setNote('');setLocal(null);
+  const id=++revision.current;setBusy(true);setBusyLabel('Conferindo o arquivo…');setError('');setNote('');setLocal(null);
   try{
    if(file.size>20*1024*1024)throw Error('Arquivo acima de 20 MB. Use o CSV agregado, não os microdados.');
    const rows=parseSinascCsv(await file.text());
@@ -48,20 +51,25 @@ export default function CommerceMarketImport({onOpenMarket}){
   }catch(e){setError('Não foi possível confirmar a gravação. Você pode repetir sem duplicar a base.');}
   finally{setSaving(false);}
  }
- return <section className="ndb-root ga-market" aria-label="Importação de indicadores de mercado">
-  <div className="ndb-panel"><header><h3>Indicadores de mercado · SINASC</h3>{onOpenMarket&&<button type="button" className="ndb-link" onClick={onOpenMarket}>Abrir Inteligência de Mercado</button>}</header>
-   <p className="ndb-note">Importe o CSV agregado de nascidos vivos. O GA confere os totais por município, UF e Brasil localmente. Apenas os totais de Brasil e UFs são enviados ao banco. Não envie microdados.</p>
-   <label className="ga-market-upload">Arquivo agregado <input type="file" accept=".csv,text/csv" onChange={load} disabled={busy||saving}/></label>
-   {local&&<><p><strong>{local.name}</strong> · {fmt(local.rows.length)} registros validados localmente</p>
-    <label className="ndb-select"><span>Ano a importar</span><select aria-label="Ano a importar" value={year} disabled={busy||saving} onChange={e=>setYear(e.target.value)}>{local.years.map(y=><option key={y}>{y}</option>)}</select></label>
-    <div className="ndb-kpis"><div className="ndb-kpi">Meninas <strong>{fmt(totals[0])}</strong></div><div className="ndb-kpi">Meninos <strong>{fmt(totals[1])}</strong></div></div>
-    {!prepared&&<p role="alert" className="ndb-warn">A gravação exige 12 meses, ambos os sexos e 27 UFs conciliadas.</p>}
-    <div className="ga-market-actions"><button type="button" className="ndb-btn" disabled={!prepared||busy||saving} onClick={save}>{saving?'Salvando…':'Salvar Brasil e UFs no GA'}</button></div></>}
-   {busy&&<p role="status">Validando dados…</p>}{error&&<p className="ndb-error" role="alert">{error}</p>}{note&&<p role="status" className="ndb-note">{note}</p>}
-  </div>
-  <div className="ndb-panel"><h3>Base ativa de indicadores</h3><div className="ga-market-actions"><label>Ano salvo <input type="number" min="2000" max="2099" value={lookup} onChange={e=>setLookup(e.target.value)} placeholder="Mais recente"/></label><button type="button" className="ndb-btn" disabled={busy||saving||(lookup!==''&&!/^20\d{2}$/.test(lookup))} onClick={()=>readActive(lookup)}>Consultar base salva</button></div>
-   {active?<><p><strong>{active.filename}</strong> · {active.year}</p><p className="ndb-note">Base do GA · {fmt(active.rows.length)} registros · {String(active.imported_at||'').slice(0,10)}</p></>:<p className="ndb-note">Nenhuma base ativa exibida.</p>}
-   <p className="ndb-note">A troca de versão preserva o histórico. O mesmo conteúdo não cria nova importação.</p>
+ const info='Importe o CSV agregado de nascidos vivos do SINASC. O GA confere os totais por município, UF e Brasil no seu computador; só os totais de Brasil e UFs vão ao banco. Não envie microdados.';
+ return <section className="ndb-root nis-page ga-market gmi" aria-label="Importação de indicadores de mercado">
+  <ScreenBar periodText="Nascidos vivos por mês, sexo e UF (SINASC)" info={info} extra={onOpenMarket?<button type="button" className="ndb-link" onClick={onOpenMarket}>Abrir Inteligência de Mercado</button>:null}/>
+  <div className="gmi-grid">
+   <Panel title="Importar arquivo" icon="list" source="CSV agregado. Os totais são conferidos aqui, antes de qualquer envio." infoLink={false}>
+    <div className="gmi-pick"><label className="gmi-btn"><input type="file" accept=".csv,text/csv" onChange={load} disabled={busy||saving} aria-label="Arquivo agregado"/><span>Escolher arquivo CSV</span></label><span className="gmi-fname">{local?local.name:'Nenhum arquivo escolhido'}</span></div>
+    {local&&<>
+     <p className="gmi-line"><strong>{fmt(local.rows.length)}</strong> registros conferidos no seu computador</p>
+     <div className="gmi-year"><Dropdown label="Ano a importar" value={year} options={local.years.map(y=>[y,y])} onChange={setYear}/></div>
+     <div className="ndb-kpis gmi-kpis"><article className="ndb-kpi"><span className="ndb-kpi-ico"><Icon name="pie"/></span><div className="ndb-kpi-body"><span className="ndb-kpi-label">Meninas</span><div className="ndb-kpi-row"><strong>{fmt(totals[0])}</strong></div><small>nascidas em {year}</small></div></article>
+      <article className="ndb-kpi"><span className="ndb-kpi-ico"><Icon name="pie"/></span><div className="ndb-kpi-body"><span className="ndb-kpi-label">Meninos</span><div className="ndb-kpi-row"><strong>{fmt(totals[1])}</strong></div><small>nascidos em {year}</small></div></article></div>
+     {!prepared&&<p role="alert" className="ndb-warn">A gravação exige 12 meses, ambos os sexos e 27 UFs conciliadas.</p>}
+     <button type="button" className="ndb-cta gmi-save" disabled={!prepared||busy||saving} onClick={save}>{saving?'Salvando…':'Salvar Brasil e UFs no GA'}</button></>}
+    {busy&&<p role="status" className="gmi-status">{busyLabel||'Aguarde…'}</p>}{error&&<p className="ndb-error" role="alert">{error}</p>}{note&&<p role="status" className="gmi-status">{note}</p>}
+   </Panel>
+   <Panel title="Base ativa de indicadores" icon="box" source="A troca de versão preserva o histórico. O mesmo conteúdo não cria nova importação." infoLink={false}>
+    <div className="gmi-lookup"><label className="gmi-year-input"><span>Ano salvo</span><input type="number" min="2000" max="2099" value={lookup} onChange={e=>setLookup(e.target.value)} placeholder="Mais recente"/></label><button type="button" className="gmi-btn is-ghost" disabled={busy||saving||(lookup!==''&&!/^20\d{2}$/.test(lookup))} onClick={()=>readActive(lookup)}><span>Consultar base salva</span></button></div>
+    {active?<dl className="gmi-dl"><div><dt>Arquivo</dt><dd>{active.filename}</dd></div><div><dt>Ano</dt><dd>{active.year}</dd></div><div><dt>Registros</dt><dd>{fmt(active.rows.length)} · Base do GA</dd></div><div><dt>Importado em</dt><dd>{String(active.imported_at||'').slice(0,10)||'—'}</dd></div></dl>:<p className="ndb-empty">Nenhuma base ativa exibida.</p>}
+   </Panel>
   </div>
  </section>;
 }

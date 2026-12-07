@@ -30,3 +30,7 @@
 .ga-dark .nis-when{color:#94a3c4}.ga-dark .nis-pending{color:#f5c26b}
 .ga-dark .nis-import,.ga-dark .nis-refresh{border-color:#33415f}.ga-dark .nis-import:hover{background:#1c2845}
 .ga-dark .nis-error{background:#3b1517;color:#fecaca}
+/* GA-037 — a moldura de altura fixa do painel de vendas (.ndb-root) não serve para esta tela: deixa a página crescer e as abas não esticarem. */
+.ndb-root.nis-page{height:auto;min-height:0;overflow:visible}
+.nis-page>.ndb-tabs{flex:0 0 auto;align-self:flex-start;display:inline-flex;overflow:visible}
+

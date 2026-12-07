@@ -177,7 +177,7 @@ const axisMoneyRaw=v=>v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDi
 const axisMoney=(...a)=>isPrivate()?'•••':axisMoneyRaw(...a);
 const when=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'});};
 
-function Icon({name}){
+export function Icon({name}){
   const p={viewBox:'0 0 24 24',width:22,height:22,fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true};
   if(name==='money')return <svg {...p}><path d="M12 2v20M17 6.5C16 5 14.2 4 12 4c-2.8 0-5 1.4-5 3.5S9.2 10.5 12 11s5 1.4 5 3.5S14.8 18 12 18c-2.3 0-4.2-1-5.2-2.6"/></svg>;
   if(name==='box')return <svg {...p}><path d="m21 8-9-5-9 5v8l9 5 9-5zM3.3 7.5 12 12.5l8.7-5M12 22V12.5"/></svg>;
@@ -193,10 +193,10 @@ function Icon({name}){
   return <svg {...p}><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>;
 }
 
-function Panel({title,icon,source,children,className='',aside,collapsible}){
+export function Panel({title,icon,source,children,className='',aside,collapsible,infoLink=true,id}){
   const [open,setOpen]=useState(true);
-  return <section className={'ndb-panel '+className}>
-    <header><h3>{icon&&<span className="ndb-ico"><Icon name={icon}/></span>}{title}</h3>{aside}{source&&<InfoIcon text={SOURCES[source]||source} label={title}/>}
+  return <section id={id} className={'ndb-panel '+className}>
+    <header><h3>{icon&&<span className="ndb-ico"><Icon name={icon}/></span>}{title}</h3>{aside}{source&&<InfoIcon text={SOURCES[source]||source} label={title} link={infoLink}/>}
       {collapsible&&<button type="button" className="ndb-collapse" onClick={()=>setOpen(o=>!o)} aria-expanded={open} aria-label={(open?'Recolher ':'Abrir ')+title}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{transform:open?'none':'rotate(-90deg)'}}><path d="M6 9l6 6 6-6"/></svg></button>}</header>
     {(!collapsible||open)&&children}
   </section>;
