@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseCsv,parseAmazonOrders,chunkLines,lastClosedMonth,buildAmazonView,classify,filterSkus,ymAdd,pct} from '../src/ga/commerce-amazon-logic.js';
+import {amazonUfCode,parseCsv,parseAmazonOrders,chunkLines,lastClosedMonth,buildAmazonView,classify,filterSkus,ymAdd,pct} from '../src/ga/commerce-amazon-logic.js';
 
 // Dados fictícios (o repositório é público: nada de pedido real).
 
@@ -107,4 +107,24 @@ test('filterSkus filtra por situação e busca, ordenando pela maior perda',()=>
   assert.deepEqual(filterSkus(v.skus,'subiu','').map(s=>s.sku),['C']);
   assert.deepEqual(filterSkus(v.skus,'todos','produto a').map(s=>s.sku),['A']);
   assert.equal(filterSkus(v.skus,'todos','')[0].sku,'A');
+});
+
+test('amazonUfCode: sigla, nome com ou sem acento, texto estragado e CEP como reserva',()=>{
+  assert.equal(amazonUfCode('SP',''),'35');assert.equal(amazonUfCode('Sp',''),'35');
+  assert.equal(amazonUfCode('São Paulo',''),'35');assert.equal(amazonUfCode('SAO  PAULO',''),'35');assert.equal(amazonUfCode('SÃ£o PAULO',''),'35');
+  assert.equal(amazonUfCode('Distrito Federal',''),'53');assert.equal(amazonUfCode('pernambuco',''),'26');assert.equal(amazonUfCode('Rio de janeiro',''),'33');
+  assert.equal(amazonUfCode('Mato Grosso do Sul',''),'50');assert.equal(amazonUfCode('Mato Grosso',''),'51');
+  assert.equal(amazonUfCode('RIO','21230-354'),'33');            // nome incompleto: vale o CEP
+  assert.equal(amazonUfCode('','69053020'),'13');assert.equal(amazonUfCode('','69301-000'),'14');assert.equal(amazonUfCode('','73700000'),'52');
+  assert.equal(amazonUfCode('XX','123'),null);assert.equal(amazonUfCode('',''),null);
+});
+
+test('parseAmazonOrders: leva só o código do estado (nunca CEP ou endereço) e não perde o estado ao somar itens repetidos',()=>{
+  const head=HEAD+'\tship-state\tship-postal-code';
+  const row=(o,sku,q,st,cep)=>ar(o,'2026-11-02T13:00:00+00:00','Shipped',sku,q,'10.00')+'\t'+st+'\t'+cep;
+  const r=parseAmazonOrders([head,row('B1','AAA','1','SP','01310100'),row('B1','AAA','1','','01310100'),row('B2','BBB','1','Pernambuco','50000000'),row('B3','CCC','1','','')].join('\r\n'));
+  assert.deepEqual(r.errors,[]);
+  assert.equal(r.lines.find(l=>l.o==='B1').f,'35');assert.equal(r.lines.find(l=>l.o==='B2').f,'26');assert.equal('f' in r.lines.find(l=>l.o==='B3'),false);
+  assert.equal(r.summary.withUf,3);assert.equal(r.summary.units,4);
+  assert.equal(JSON.stringify(r).includes('01310100'),false);assert.equal(JSON.stringify(r).includes('50000000'),false);
 });
