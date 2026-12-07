@@ -805,3 +805,7 @@ Por solicitação do operador, `Histórico de importações` ganhou as abas `Rel
 
 ## Compatibilidade com GA-033 (Importações)
 Integração da versão principal atual na branch: a aba Indicadores de mercado está no quadro `commerce-import-status.jsx`, sem substituir a matriz de plataformas, os modais ou o histórico de vendas. O menu conserva o nome Importações. A tela de inteligência é somente leitura. Os testes usam o quadro atual, não a versão antiga.
+
+
+### Correção visual — Importações / Indicadores de mercado (07/12/2026)
+A navegação de tipos de importação usa classes próprias `nis-workspace` e `nis-type-tabs`, sem herdar o flex expansível de `ndb-tabs` nem altura de dashboard. O conteúdo de mercado usa altura natural. Regressão Chromium mede altura das abas e posição do arquivo em desktop/celular. Sem alteração de API, banco ou dados.

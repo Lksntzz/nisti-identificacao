@@ -44,6 +44,15 @@ try {
  await page.getByRole('button',{name:'Ir para importações'}).click();
  await page.getByRole('button',{name:'Indicadores de mercado'}).waitFor();
  await page.getByText('Ainda não há base salva para o ano consultado.').waitFor();
+ // Regressão visual: abas não podem absorver o espaço vertical do painel.
+ for(const viewport of [{width:1365,height:1000},{width:390,height:844}]){
+  await page.setViewportSize(viewport);
+  const tabs=await page.getByRole('navigation',{name:'Tipos de importação'}).boundingBox();
+  const upload=await page.locator('input[type=file]').boundingBox();
+  assert.ok(tabs&&tabs.height<=64,'abas devem ter altura compacta: '+JSON.stringify(tabs));
+  assert.ok(upload&&upload.y-tabs.y<320,'seletor de arquivo deve ficar logo abaixo das abas');
+ }
+ await page.setViewportSize({width:1365,height:1000});
  await page.locator('input[type=file]').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
  await page.getByRole('button',{name:'Salvar Brasil e UFs no GA'}).click();
  await page.getByText('Base salva com sucesso.',{exact:true}).waitFor();
