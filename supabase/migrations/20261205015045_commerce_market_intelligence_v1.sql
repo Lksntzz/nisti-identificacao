@@ -155,12 +155,19 @@ native_days as (
 ), detail as (
  select m.month,m.sku,m.national,coalesce(sum(r.units),0)::bigint identified,coalesce(jsonb_object_agg(r.code,r.units) filter(where r.code is not null),'{}'::jsonb) states
  from monthly_sku m left join regional r on r.month=m.month and r.sku=m.sku group by m.month,m.sku,m.national
+), catalog_names as (
+ select regexp_replace(upper(s.sku),'[^A-Z0-9]','','g') sku,min(p.name) name
+ from public.commerce_product_skus s join public.commerce_products p on p.id=s.product_id
+ where regexp_replace(upper(s.sku),'[^A-Z0-9]','','g') in (select sku from monthly_sku)
+ and (s.valid_from_year is null or s.valid_from_year<=extract(year from p_start))
+ and (s.valid_to_year is null or s.valid_to_year>=extract(year from p_end))
+ group by 1 having count(distinct p.id)=1
 ), state_totals as (
  select code,sum(units)::bigint units from regional group by code
 ), totals as (
  select (select sum(units) from canonical) national,(select coalesce(sum(units),0) from regional) identified
 )
-select jsonb_build_object('national',national,'identified',identified,'unidentified',case when national is not null then national-identified end,'states',coalesce((select jsonb_object_agg(code,units) from state_totals),'{}'::jsonb),'details',coalesce((select jsonb_agg(jsonb_build_object('month',extract(month from d.month)::int,'sku',d.sku,'national',d.national,'identified',d.identified,'unidentified',d.national-d.identified,'states',d.states) order by d.month,d.sku) from detail d),'[]'::jsonb)) from totals
+select jsonb_build_object('national',national,'identified',identified,'unidentified',case when national is not null then national-identified end,'states',coalesce((select jsonb_object_agg(code,units) from state_totals),'{}'::jsonb),'details',coalesce((select jsonb_agg(jsonb_build_object('month',extract(month from d.month)::int,'sku',d.sku,'name',n.name,'national',d.national,'identified',d.identified,'unidentified',d.national-d.identified,'states',d.states) order by d.month,d.sku) from detail d left join catalog_names n on n.sku=d.sku),'[]'::jsonb)) from totals
 $$;
 revoke all on function public.commerce_market_shopee_regions_v1(date,date,text) from public,anon,authenticated;
 grant execute on function public.commerce_market_shopee_regions_v1(date,date,text) to service_role;
