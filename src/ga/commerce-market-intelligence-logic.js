@@ -171,3 +171,26 @@ export function rankRegions(rows,minUnits=30){
   const rank=r=>r.rel===null?2:r.low?1:0;
   return out.sort((a,b)=>rank(a)-rank(b)||(b.rel??0)-(a.rel??0)||String(a.name).localeCompare(String(b.name),'pt-BR'));
 }
+
+// Série suavizada: acumulado do ano (jan até o mês) e média móvel de 3 meses. Valores em % (vendas ÷ nascimentos),
+// como marketRatio. Mês sem venda registrada (units null) não entra na soma; a média móvel exige os 3 meses com dado.
+export function smoothMonthly(rows){
+  const list=rows||[];
+  const has=r=>r&&Number.isFinite(r.units)&&Number.isFinite(r.value)&&r.value>0;
+  const pct=(u,b)=>b>0?100*u/b:null;
+  return list.map((r,i)=>{
+    const upto=list.slice(0,i+1).filter(has);
+    const acc=upto.length?pct(upto.reduce((s,x)=>s+x.units,0),upto.reduce((s,x)=>s+x.value,0)):null;
+    const w=list.slice(Math.max(0,i-2),i+1);
+    const mov=i>=2&&w.every(has)?pct(w.reduce((s,x)=>s+x.units,0),w.reduce((s,x)=>s+x.value,0)):null;
+    return {...r,acc,mov};
+  });
+}
+
+// Aviso de cobertura sempre visível: o índice é piso quando faltam dias importados ou estados sem identificação.
+export function coverageWarning(complete,regions,minCoverage=0.9){
+  const out=[];
+  if(complete!==true)out.push('Histórico de vendas não comprovado: dias sem relatório contam como sem venda, então o índice é um piso.');
+  if(regions&&Number.isFinite(regions.coverage)&&regions.coverage<minCoverage)out.push('Só '+Math.round(regions.coverage*100)+'% das unidades têm estado identificado: os índices por estado são parciais.');
+  return out.length?out.join(' '):null;
+}

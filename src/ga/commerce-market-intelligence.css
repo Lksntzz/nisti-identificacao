@@ -62,3 +62,6 @@
 .gmi-dl dt{color:#5b6b86}.gmi-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere;text-align:right}
 
 .gm-lowbase td{opacity:.6}
+.gm-mov-line{stroke:#c2410c;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+html.ga-dark .gm-mov-line{stroke:#fb923c}
+.gm-covwarn{margin:0 0 .75rem}

@@ -851,3 +851,7 @@ Integração da versão principal atual na branch: a aba Indicadores de mercado 
 ### GA-042 — Regiões: comparação com a média e base pequena (07/12/2026)
 - Tabela "Inteligência geográfica" (`commerce-market-intelligence.jsx`) ganhou a coluna "Vs. média dos estados" (vendas ÷ nascimentos do estado, dividido pela mesma razão somada dos estados com venda identificada; 1,0× = média).
 - Estado com menos de 30 vendas identificadas aparece apagado, como "base pequena", no fim da lista e sem comparação. Ordem: maior para menor. Lógica em `rankRegions` (`commerce-market-intelligence-logic.js`). Sem mudança de banco, rota ou importação.
+
+### GA-043 — Série suavizada e aviso de cobertura (07/12/2026)
+- Tabela mensal de "Vendas por mil nascimentos" (`commerce-market-intelligence.jsx`) ganhou "Média 3 meses" e "Acumulado no ano"; o gráfico ganhou a linha da média móvel. Lógica em `smoothMonthly` (`commerce-market-intelligence-logic.js`): mês sem dado não entra na soma e a média móvel só existe com os 3 meses com dado.
+- Aviso visível acima da manchete (`coverageWarning`, `data-testid="gm-covwarn"`): aparece quando o histórico não é comprovado ou, com estado escolhido, quando menos de 90% das unidades têm UF. Sem mudança de banco, rota ou importação.

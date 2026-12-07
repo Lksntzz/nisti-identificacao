@@ -231,3 +231,4 @@ Integração da versão principal atual na branch: a aba Indicadores de mercado 
 - GA-039: Inteligência de Mercado aceita ano SINASC parcial e filtra por plataforma (vendas do Brasil por plataforma; estado e caderneta só Shopee). Importe só meses fechados do SINASC: o último mês costuma vir incompleto.
 - GA-040: vendas do Mercado Livre guardam o estado do comprador (`commerce_ml_uf_daily_v1`, só somas por dia/SKU); relatórios antigos precisam ser reimportados. Amazon passou a guardar o estado na GA-041 (`commerce_amazon_sales_lines_v1.uf`, vem do relatório "Todos os pedidos"); relatório antigo precisa ser reimportado.
 - GA-042: tabela de regiões mostra 'Vs. média dos estados' (×) e marca 'base pequena' (<30 vendas); `rankRegions` na lógica de mercado. Sem SQL.
+- GA-043: mercado mostra média móvel de 3 meses, acumulado do ano e aviso de cobertura baixa (`smoothMonthly`, `coverageWarning`). Sem SQL.
