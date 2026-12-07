@@ -61,3 +61,4 @@
 .gmi-dl{margin:0;display:grid;gap:8px}.gmi-dl div{display:flex;justify-content:space-between;gap:12px;font-size:13px;border-bottom:1px solid #e3e9f3;padding-bottom:6px}
 .gmi-dl dt{color:#5b6b86}.gmi-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere;text-align:right}
 
+.gm-lowbase td{opacity:.6}

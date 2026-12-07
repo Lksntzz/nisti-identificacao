@@ -156,3 +156,18 @@ export function marketProducts(details,uf,coverageComplete){
 export function marketBirthMonths(rows,year){
   return [...new Set((rows||[]).filter(r=>r.level==='brasil'&&r.period.slice(0,4)===String(year)).map(r=>Number(r.period.slice(5,7))))].sort((a,b)=>a-b);
 }
+
+// Ranking de estados: compara cada estado com a média dos próprios estados identificados (vendas ÷ nascimentos).
+// Estado com menos de `minUnits` vendas é "base pequena": mostra o valor, mas não entra na ordem principal.
+export function rankRegions(rows,minUnits=30){
+  const ok=(rows||[]).filter(r=>Number.isFinite(r.units)&&Number.isFinite(r.value)&&r.value>0);
+  const u=ok.reduce((s,r)=>s+r.units,0),b=ok.reduce((s,r)=>s+r.value,0);
+  const base=b>0&&u>0?u/b:null;
+  const out=(rows||[]).map(r=>{
+    const has=Number.isFinite(r.units)&&Number.isFinite(r.value)&&r.value>0;
+    const rel=has&&base!==null?(r.units/r.value)/base:null;
+    return {...r,rel,low:has&&r.units<minUnits};
+  });
+  const rank=r=>r.rel===null?2:r.low?1:0;
+  return out.sort((a,b)=>rank(a)-rank(b)||(b.rel??0)-(a.rel??0)||String(a.name).localeCompare(String(b.name),'pt-BR'));
+}
