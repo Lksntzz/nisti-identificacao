@@ -829,6 +829,14 @@ Integração da versão principal atual na branch: a aba Indicadores de mercado 
 - O painel lê um ano por vez (`commerce_market_read_sinasc_v1`); antes o filtro Ano só mostrava o ano carregado (2025) e o 2024 salvo ficava invisível. Agora o dropdown lista todos os anos salvos e trocar o ano carrega aquela base.
 - Vendas continuam só Shopee (única plataforma com UF). ML/Amazon só têm total Brasil e ainda não entram no painel.
 
+### GA-040 — Estado do comprador nas vendas do Mercado Livre (07/12/2026)
+- Migração 20261207220000 (aplicada e testada com `TESTE_OK`): tabela `commerce_ml_uf_daily_v1` (lote, dia, `sku_norm`, `units`, `uf_units` jsonb com código IBGE → unidades), função de gravação `commerce_append_ml_uf_v1` (só lote ML_NOVO/ML_ANTIGO em UPLOADED/STAGED, 1 a 100 linhas, UF válida, soma dos estados ≤ unidades) e de leitura `commerce_market_ml_states_v1(p_start,p_end,p_sex)`.
+- Leitura usa a mesma escolha de lote da view canônica (snapshot mais novo por dia). Só conta o estado de um dia/SKU quando `units` do estado bate com as unidades do lote; senão fica "sem UF". Nunca estima.
+- Leitor `commerce-ml-native-sales-reader.js`: pega a segunda coluna "Estado" (a depois de "Cidade"; a primeira é o status do pedido), traduz o nome para o código IBGE e devolve `uf_rows`. Itens de "Pacote de N produtos" herdam o estado da linha do pacote. Nada pessoal sai do navegador (sem pedido, nome, cidade ou endereço).
+- Rota `POST /api/admin/commerce/sales/imports/{id}/ml-uf` (blocos de até 100), chamada pelo cliente de importação antes do commit.
+- Painel: Região funciona em Todas, Shopee, ML Novo e ML Antigo; Amazon segue sem estado (o relatório BusinessReport só tem tráfego). Em Todas, soma Shopee + Mercado Livre; o que não tem estado fica em "sem UF" e a cobertura aparece no painel. Estados que somam mais que o total nacional são descartados.
+- Relatórios do Mercado Livre importados ANTES do GA-040 não têm estado: reimportar o mesmo relatório (Vendas BR) para preencher.
+
 ### GA-039 — Inteligência de Mercado: ano parcial e filtro Plataforma (07/12/2026)
 - Migração 20261207210000 (aplicada): `commerce_market_import_sinasc_v1` aceita 1 a 12 meses (múltiplos de 56 linhas: 28 por mês e sexo), exige os dois sexos em cada mês e recusa trocar uma base com mais meses por outra com menos (`market_partial_downgrade`). Nova `commerce_market_platform_sales_v1(p_start,p_end,p_sex)`: vendas do Brasil por plataforma e mês (SKU `VACMNA%` meninas, `VACMNO%` meninos) da view `commerce_current_sales_listing_daily_v1`.
 - Painel: filtro Plataforma (Todas, Shopee, ML Novo, ML Antigo, Amazon). Só a Shopee tem estado (`commerce_shopee_order_extras_daily_v1`) e detalhe por caderneta; as demais mostram total do Brasil. Ano parcial do SINASC corta o recorte anual em janeiro até o último mês com nascimentos (`through` na rota `/sales` e em `marketPeriod`/`summarizeMarket`).

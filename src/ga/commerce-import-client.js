@@ -370,6 +370,15 @@ export async function stageCommerceSalesWorkbook(parsedWorkbook, onProgress = ()
     }
   }
 
+  // Estado do comprador por dia/SKU (Mercado Livre). Só somas por estado, sem pedidos nem compradores.
+  if(['ML_NOVO','ML_ANTIGO'].includes(parsedWorkbook.platform_code)&&Array.isArray(parsedWorkbook.uf_rows)&&parsedWorkbook.uf_rows.length){
+    for(const chunk of chunks(parsedWorkbook.uf_rows)){
+      await requestJson(`${API_BASE}/sales/imports/${batchId}/ml-uf`,{
+        method:'POST',body:JSON.stringify({rows:chunk}),retryRateLimit:true
+      });
+    }
+  }
+
   onProgress({ phase: 'commit', completed, total: rows.length, batchId });
   let result;
   try {
