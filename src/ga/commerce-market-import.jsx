@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {parseSinascCsv,prepareSinascYear,validateSinascYear,summarizeMarket} from './commerce-market-intelligence-logic.js';
+import {parseSinascCsv,prepareSinascYear,validateSinascYear,summarizeMarket,marketBirthMonths} from './commerce-market-intelligence-logic.js';
 import {fetchCommercialManager} from './commerce-manager-fetch.js';
 import ScreenBar from './commerce-screen-bar.jsx';
 import {Dropdown} from './commerce-dropdown.jsx';
@@ -38,7 +38,11 @@ export default function CommerceMarketImport({onOpenMarket}){
   finally{if(id===revision.current)setBusy(false);}
  }
  const prepared=useMemo(()=>{if(!local)return null;try{const p=prepareSinascYear(local.rows,year);return validateSinascYear(p)?p:null;}catch{return null;}},[local,year]);
- const totals=useMemo(()=>local?['F','M'].map(sex=>summarizeMarket(local.rows,{year,sex}).value):[],[local,year]);
+ const totals=useMemo(()=>{
+  if(!local)return [];
+  const months=marketBirthMonths(local.rows,year),through=months.length&&months.length<12?months.at(-1):null; // ano parcial: soma só janeiro até o último mês
+  return ['F','M'].map(sex=>summarizeMarket(local.rows,{year,sex,through}).value);
+ },[local,year]);
  async function save(){
   if(!prepared||!local||saving||busy)return;
   setSaving(true);setError('');setNote('');

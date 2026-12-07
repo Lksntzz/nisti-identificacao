@@ -1,5 +1,13 @@
 // Native "Vendas BR" Mercado Livre sales export. Header: row 7; package summary lines must not double-count revenue.
 // Deliberately excludes buyer PII, shipping addresses and other sensitive columns.
+// Estado do comprador (nome por extenso no relatório) -> código IBGE de 2 dígitos. Só o código sai do navegador.
+const UF_CODES=new Map(Object.entries({
+  rondonia:'11',acre:'12',amazonas:'13',roraima:'14',para:'15',amapa:'16',tocantins:'17',maranhao:'21',piaui:'22',ceara:'23',
+  'rio grande do norte':'24',paraiba:'25',pernambuco:'26',alagoas:'27',sergipe:'28',bahia:'29','minas gerais':'31','espirito santo':'32',
+  'rio de janeiro':'33','sao paulo':'35',parana:'41','santa catarina':'42','rio grande do sul':'43','mato grosso do sul':'50',
+  'mato grosso':'51',goias:'52','distrito federal':'53'
+}));
+export const mlUfCode=name=>UF_CODES.get(fold(name))||null;
 const MONTHS=Object.freeze({
   janeiro:1,fevereiro:2,marco:3,março:3,abril:4,maio:5,junho:6,julho:7,
   agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12
@@ -53,6 +61,9 @@ export function detectMercadoLivreVendasBrHeader(sheetRows) {
       variation:indexOf('variacao'),
       unitPrice:indexOf('preco unitario de venda do anuncio brl')
     };
+    // O relatório tem duas colunas "Estado": a primeira é o status do pedido; a do comprador vem depois de "Cidade".
+    const city=keys.findIndex(k=>k==='cidade');
+    columns.uf=city>=0?keys.findIndex((k,idx)=>idx>city&&k==='estado'):-1;
     if(['order','date','status','units','revenue','sku','listing','unitPrice'].every(k=>columns[k]>=0))
       return {rowIndex:i,columns};
   }
@@ -89,8 +100,9 @@ export function parseMercadoLivreVendasBr(workbook,platformCode,filename,sha256,
       continue;
     }
     const key='PACKAGE:'+str(get(row,'order'));
+    const parentUf=columns.uf>=0?mlUfCode(get(row,'uf')):null;
     child.forEach((c,idx)=>packChildren.set(i+1+idx,{
-      order:key,revenueCents:cents(get(c,'unitPrice'))*decimal(get(c,'units'))
+      order:key,revenueCents:cents(get(c,'unitPrice'))*decimal(get(c,'units')),uf:parentUf
     }));
   }
   if(errors.length)throw Error('Importação bloqueada: '+errors.slice(0,3).join(' '));
@@ -125,7 +137,8 @@ export function parseMercadoLivreVendasBr(workbook,platformCode,filename,sha256,
       day,order,sku,sku_norm:skuNorm(sku),listing,
       product_name:str(get(row,'title'))||null,
       variation:str(get(row,'variation'))||null,
-      units:q,revenueCents:income
+      units:q,revenueCents:income,
+      uf:(columns.uf>=0?mlUfCode(get(row,'uf')):null)||pack?.uf||null
     });
   }
   if(!entries.length)throw Error('Nenhuma venda válida foi encontrada no Excel do Mercado Livre.');
@@ -165,6 +178,16 @@ export function parseMercadoLivreVendasBr(workbook,platformCode,filename,sha256,
       sku_norm:row.sku_norm,units:row.units,
       orders_with_item:row.orders.size,product_revenue:money(row.revenueCents)
     }));
+  // Estado por dia e SKU. Pedido sem estado reconhecível fica fora de uf_units (vira "sem UF"); units é o total do dia/SKU.
+  const ufGroups=new Map();
+  for(const e of entries){
+    const key=e.day+'|'+e.sku_norm;
+    if(!ufGroups.has(key))ufGroups.set(key,{sale_date:e.day,sku_norm:e.sku_norm,units:0,uf_units:{}});
+    const g=ufGroups.get(key);
+    g.units+=e.units;
+    if(e.uf)g.uf_units[e.uf]=(g.uf_units[e.uf]||0)+e.units;
+  }
+  const uf_rows=[...ufGroups.values()].sort((a,b)=>a.sale_date.localeCompare(b.sale_date)||a.sku_norm.localeCompare(b.sku_norm));
   const rows=[...groups.values()].sort((a,b)=>a.day.localeCompare(b.day)||a.sku_norm.localeCompare(b.sku_norm))
     .map((g,i)=>({
       source_row_number:i+1,period_key:g.day,period_start:g.day,period_end:g.day,
@@ -194,7 +217,7 @@ export function parseMercadoLivreVendasBr(workbook,platformCode,filename,sha256,
   };
   return {
     filename,sha256,size_bytes:sizeBytes,platform_code:platformCode,
-    rows,summaries,listing_rows,order_refs,
+    rows,summaries,listing_rows,order_refs,uf_rows,
     data_through:summaries[summaries.length-1].period_end,
     sheets:[{name:str(sheet.sheet)||'Vendas BR',physical_rows:data.length,
       accepted_rows:entries.length,ignored_rows:ignored}],

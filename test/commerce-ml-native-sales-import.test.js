@@ -104,3 +104,36 @@ test('sensitive shopper and shipping fields are not persisted in staged sales',(
   assert.match(reader,/detectMercadoLivreVendasBrHeader/);
   assert.match(reader,/parseMercadoLivreVendasBr\(workbook,platformCode/);
 });
+
+// GA-040: estado do comprador (segunda coluna "Estado", depois de "Cidade") somado por dia e SKU.
+const headerUf=[...header,'Cidade','Estado'];
+function rowUf(base,city,state){const r=row(base);r.push(city,state);return r;}
+const workbookUf=[{sheet:'Vendas BR',data:[
+  ['Vendas BR'],[],[],[],[],['Vendas'],headerUf,
+  rowUf({id:'P1',day:date,status:'Pacote de 2 produtos',price:69.8},'Curitiba','Paraná'),
+  rowUf({id:'C1',day:date,status:'Entregue',sku:'VACMNA01',ad:'MLB1',qty:1,unit:34.9},'','' ),
+  rowUf({id:'C2',day:date,status:'Entregue',sku:'VACMNA02',ad:'MLB2',qty:1,unit:34.9},'',''),
+  rowUf({id:'U1',day:date,status:'Entregue',sku:'VACMNA01',ad:'MLB1',qty:2,price:69.8,unit:34.9},'São Paulo','São Paulo'),
+  rowUf({id:'U2',day:date,status:'Entregue',sku:'VACMNA01',ad:'MLB1',qty:1,price:34.9,unit:34.9},'Rio','Rio de Janeiro'),
+  rowUf({id:'U3',day:date,status:'Entregue',sku:'VACMNA01',ad:'MLB1',qty:1,price:34.9,unit:34.9},'Lugar','Estado Inventado'),
+  rowUf({id:'U4',day:date,status:'Cancelada pelo comprador',sku:'VACMNA01',ad:'MLB1',qty:5,price:1,unit:1},'Recife','Pernambuco')
+]}];
+
+test('Vendas BR captura o estado do comprador por dia e SKU, filhos de pacote herdam e nada pessoal sai',()=>{
+  const out=parseMercadoLivreVendasBr(workbookUf,'ML_NOVO','v.xlsx','hash',100);
+  const day=out.uf_rows.filter(r=>r.sale_date==='2026-10-15');
+  const a=day.find(r=>r.sku_norm==='VACMNA01'),b=day.find(r=>r.sku_norm==='VACMNA02');
+  // VACMNA01: pacote(PR)=1, SP=2, RJ=1, estado desconhecido=1 (total 5, sem UF)
+  assert.deepEqual(a.uf_units,{'41':1,'35':2,'33':1});
+  assert.equal(a.units,5);
+  assert.deepEqual(b.uf_units,{'41':1});
+  assert.equal(b.units,1);
+  assert.ok(out.uf_rows.every(r=>Object.keys(r).sort().join()==='sale_date,sku_norm,uf_units,units'));
+  assert.ok(!JSON.stringify(out.uf_rows).includes('Curitiba'));
+});
+
+test('Vendas BR sem coluna de estado do comprador segue funcionando e não gera estados',()=>{
+  const out=parseMercadoLivreVendasBr(workbook,'ML_NOVO','v.xlsx','hash',100);
+  assert.ok(out.uf_rows.length>0);
+  assert.ok(out.uf_rows.every(r=>Object.keys(r.uf_units).length===0));
+});

@@ -58,7 +58,7 @@ import {
   commerceStrategicViewV1,
   commerceDecisionCenterV1,
   commerceSalesDashboardV1,
-  commerceDashboardAbcV2,commerceDashboardShippingSplitV1,commerceAppendShopeeFullDailyV1,commerceAppendShopeeOrderExtrasV1,
+  commerceDashboardAbcV2,commerceDashboardShippingSplitV1,commerceAppendShopeeFullDailyV1,commerceAppendShopeeOrderExtrasV1,commerceAppendMlUfV1,
   commerceSalesDashboardSeriesV1,
   commerceSalesDashboardSegmentSeriesV1,
   commerceSalesDashboardOverviewV1,
@@ -1173,6 +1173,14 @@ async function handleCommerceAdminRequestUncached(request, env) {
       if(!id||!Array.isArray(body?.rows)||body.rows.length<1||body.rows.length>100)
         return json({error:'Lote de extras de pedidos Shopee inválido.'},400);
       return json({accepted_rows:await commerceAppendShopeeOrderExtrasV1(env,id,body.rows)});
+    }
+    const mlUfMatch=pathname.match(/^\/api\/admin\/commerce\/sales\/imports\/(\d+)\/ml-uf$/);
+    if(method==='POST'&&mlUfMatch){
+      const id=positiveId(mlUfMatch[1]);
+      const body=await bodyJson(request);
+      if(!id||!Array.isArray(body?.rows)||body.rows.length<1||body.rows.length>100)
+        return json({error:'Lote de estados das vendas Mercado Livre inválido.'},400);
+      return json({accepted_rows:await commerceAppendMlUfV1(env,id,body.rows)});
     }
     const financeMonthMatch=pathname.match(/^\/api\/admin\/commerce\/sales\/imports\/(\d+)\/finance-month$/);
     if(method==='POST'&&financeMonthMatch){

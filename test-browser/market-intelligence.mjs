@@ -55,8 +55,9 @@ try {
  assert.equal(await page.locator('input[type=file]').count(),0);
  const kpis=page.locator('.ndb-kpis');
  const pick=async(label,text)=>{await page.locator('.nsb .ndb-dd-btn',{hasText:label}).click();await page.getByRole('option',{name:text}).first().click();};
- // padrão: todas as plataformas, só total do Brasil (sem estados)
- await page.getByText('O GA ainda não guarda o estado das vendas desta plataforma.').waitFor();
+ // padrão: todas as plataformas; sem estado guardado o painel mostra 0 identificadas, nunca a nota antiga
+ await page.getByText(/unidades com UF identificada/).waitFor();
+ assert.equal(await page.getByText('O GA ainda não guarda o estado das vendas desta plataforma.').count(),0);
  await pick('Plataforma','Shopee');
  await kpis.getByText('120',{exact:true}).waitFor();
  assert.match(await kpis.innerText(),/32[.\s]?400/);

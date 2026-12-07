@@ -25,15 +25,26 @@ export async function marketSales(env,{period,sex,platform='SHOPEE'}){
   requireMarketLive(env);
   if(!MARKET_PLATFORMS.includes(platform))throw new Error('Plataforma inválida.');
   if(platform==='SHOPEE')return marketShopeeSales(env,{period,sex});
-  // Mercado Livre e Amazon: total do Brasil por mês. Sem UF: o GA não guarda a região dessas vendas.
+  // Mercado Livre e Amazon: total do Brasil por mês. Estado só onde o GA o guarda (Shopee e Mercado Livre reimportado).
   const targets=platform==='ALL'?MARKET_PLATFORMS.slice(1):[platform];
-  const [rows,...dqs]=await Promise.all([
+  const wantMl=targets.some(p=>p.startsWith('ML_')),wantShopee=platform==='ALL';
+  const [rows,mlStates,shopee,...dqs]=await Promise.all([
     commerceRpc(env,'commerce_market_platform_sales_v1',{p_start:period.start,p_end:period.end,p_sex:sex},{timeoutMs:15000}),
+    wantMl?commerceRpc(env,'commerce_market_ml_states_v1',{p_start:period.start,p_end:period.end,p_sex:sex},{timeoutMs:15000}):[],
+    wantShopee?commerceRpc(env,'commerce_market_shopee_regions_v1',{p_start:period.start,p_end:period.end,p_sex:sex},{timeoutMs:15000}):null,
     ...targets.map(p=>commerceDataQuality(env,{platform:p,...period,detail:false}))
   ]);
-  return normalizeMarketPlatformSales(rows,{period,sex,platform,targets,dqs});
+  const extra=[];
+  if(shopee){const r=normalizeMarketRegions(shopee);if(r)extra.push(r.states);}
+  extra.push(...mlStateMaps(mlStates,targets));
+  return normalizeMarketPlatformSales(rows,{period,sex,platform,targets,dqs,stateMaps:extra});
 }
-export function normalizeMarketPlatformSales(rows,{period,sex,platform,targets,dqs}){
+// Estados do Mercado Livre por mês: só plataformas pedidas; código IBGE de 2 dígitos, unidades inteiras.
+export function mlStateMaps(rows,targets){
+  if(!Array.isArray(rows))return [];
+  return rows.filter(r=>targets.includes(r?.platform)&&r.states&&typeof r.states==='object').map(r=>r.states);
+}
+export function normalizeMarketPlatformSales(rows,{period,sex,platform,targets,dqs,stateMaps=[]}){
   if(!Array.isArray(rows))throw new Error('Vendas por plataforma inválidas.');
   const monthly=new Map(),by=new Map(targets.map(p=>[p,0]));
   for(const r of rows){
@@ -44,8 +55,20 @@ export function normalizeMarketPlatformSales(rows,{period,sex,platform,targets,d
   const by_platform=targets.map((p,i)=>({platform:p,units:by.get(p),coverage_complete:coverageProven(dqs[i],p,period),coverage_reason:coverageUnprovenCause(dqs[i],p,period)}));
   const national=[...by.values()].reduce((a,b)=>a+b,0);
   return {details:null,period,sex,platform,units:national,monthly:[...monthly].map(([month,units])=>({month,units})).sort((a,b)=>a.month-b.month),by_platform,
-    regions:{national,identified:0,unidentified:national,states:{},complete:false,coverage:0},
+    regions:regionsFromStates(national,stateMaps),
     coverage_complete:by_platform.every(p=>p.coverage_complete),coverage_reason:by_platform.find(p=>!p.coverage_complete)?.coverage_reason||null};
+}
+const UF_CODES=new Set('11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53'.split(' '));
+export function regionsFromStates(national,stateMaps=[]){
+  const states={};
+  for(const m of stateMaps)for(const [code,v] of Object.entries(m||{})){
+    if(!UF_CODES.has(code)||!Number.isSafeInteger(v)||v<0)continue;
+    states[code]=(states[code]||0)+v;
+  }
+  let identified=Object.values(states).reduce((a,b)=>a+b,0);
+  // Estados somando mais que o total nacional não conciliam: descarta tudo e mostra como sem UF (nunca inventar).
+  if(identified>national)return {national,identified:0,unidentified:national,states:{},complete:false,coverage:0};
+  return {national,identified,unidentified:national-identified,states,complete:national>0&&identified===national,coverage:national>0?100*identified/national:0};
 }
 async function marketShopeeSales(env,{period,sex}){
   const [sales,dq]=await Promise.all([
