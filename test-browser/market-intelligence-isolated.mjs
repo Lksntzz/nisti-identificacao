@@ -54,7 +54,16 @@ try{
  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'/test-browser/harness/market-intelligence.html');
  await page.getByText('Ainda não há base salva para o ano consultado.').waitFor();
+ assert.equal(await page.locator('input[type=file]').count(),0);
+ await page.getByRole('button',{name:'Ir para importações'}).click();
+ await page.getByRole('button',{name:'Indicadores de mercado'}).waitFor();
+ await page.getByText('Ainda não há base salva para o ano consultado.').waitFor();
  await page.locator('input[type=file]').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
+ await page.getByRole('button',{name:'Salvar Brasil e UFs no GA'}).click();
+ await page.getByText('Base salva com sucesso.',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Abrir Inteligência de Mercado'}).click();
+ await page.getByText('Base do GA',{exact:true}).waitFor();
+ assert.equal(await page.locator('input[type=file]').count(),0);
  const k=page.locator('.ndb-kpis');
  await k.getByText('20',{exact:true}).waitFor();
  assert.match(await k.innerText(),/32[.\s]?400/);
@@ -70,19 +79,23 @@ try{
  await page.getByLabel('Região',{exact:true}).selectOption('');
  await page.getByLabel('Categoria',{exact:true}).selectOption('M');
  await k.getByText('2',{exact:true}).waitFor();
- await page.getByRole('button',{name:'Salvar Brasil e UFs no GA'}).click();
- await page.getByText('Base do GA',{exact:true}).waitFor();
+
  assert.equal(query('select count(*) from public.commerce_market_imports_v1'),1);
  assert.equal(query('select count(*) from public.commerce_market_observations_v1'),672);
  await page.reload();
  await page.getByText('Base do GA',{exact:true}).waitFor();
  await k.getByText('20',{exact:true}).waitFor();
- // Reimportação real: o banco deve conservar a única versão.
- if(!await page.locator('#market-sources').isVisible())await page.getByRole('button',{name:'Fontes e qualidade'}).click();
+ // Reimportação real: só na área de indicadores, mantendo a única versão.
+ await page.getByRole('button',{name:'Fontes e qualidade'}).click();
+ await page.getByRole('button',{name:'Gerenciar importações'}).click();
+ await page.getByText('Base ativa consultada.',{exact:true}).waitFor();
  await page.locator('input[type=file]').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
  await page.getByRole('button',{name:'Salvar Brasil e UFs no GA'}).click();
- await page.getByText('Base do GA',{exact:true}).waitFor();
+ await page.getByText('Esta base já estava salva.',{exact:true}).waitFor();
  assert.equal(query('select count(*) from public.commerce_market_imports_v1'),1);
+ await page.getByRole('button',{name:'Abrir Inteligência de Mercado'}).click();
+ await page.getByText('Base do GA',{exact:true}).waitFor();
+ await k.getByText('20',{exact:true}).waitFor();
  mkdirSync('ga-preview-shots',{recursive:true});
  await page.screenshot({path:'ga-preview-shots/desktop-dados-ficticios.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});
