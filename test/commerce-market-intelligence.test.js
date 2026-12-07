@@ -96,4 +96,5 @@ test('GA-040: estados somam entre plataformas, ignoram código inválido e desca
   assert.deepEqual(over,{national:4,identified:0,unidentified:4,states:{},complete:false,coverage:0});
   assert.equal(regionsFromStates(6,[{'35':6}]).complete,true);
   assert.deepEqual(mlStateMaps([{platform:'ML_NOVO',states:{'35':1}},{platform:'AMAZON',states:{'35':9}},{platform:'ML_ANTIGO'}],['ML_NOVO','ML_ANTIGO']),[{'35':1}]);
+  assert.deepEqual(mlStateMaps([{platform:'ML_NOVO',states:{'35':1}},{platform:'AMAZON',states:{'35':9}}],['AMAZON']),[{'35':9}]);
 });

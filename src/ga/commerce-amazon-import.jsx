@@ -48,7 +48,7 @@ export default function AmazonSalesImport({onDone}){
     <ul className="amz-up-rules">
       <li>Relatório <b>"Todos os pedidos"</b> da Amazon (Seller Central), em texto <b>.txt</b>; até ~30 dias por arquivo, pode escolher vários.</li>
       <li><b>Cancelados não entram.</b> Pedidos ainda não enviados entram; se forem cancelados depois, reenvie o período.</li>
-      <li>O dia vale no horário de Brasília e o valor é o dos itens, sem frete. CPF, endereço e CEP não saem do seu computador.</li>
+      <li>O dia vale no horário de Brasília e o valor é o dos itens, sem frete. Do endereço só o <b>estado</b> sobe (para as vendas por região); CPF, endereço e CEP não saem do seu computador.</li>
     </ul>
     <label className={'import-center-file amz-up-drop'+(busy?' disabled':'')}>
       <input ref={input} type="file" accept=".txt,.tsv,.csv,text/plain,text/tab-separated-values" multiple onChange={pick} disabled={busy} aria-label="Selecionar relatórios da Amazon"/>

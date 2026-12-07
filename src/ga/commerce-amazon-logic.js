@@ -27,9 +27,25 @@ export function parseCsv(text,sep=';'){
   return rows;
 }
 
+// Estado (UF) do comprador: código IBGE de 2 dígitos. Vem do campo "ship-state" (sigla ou nome, com ou sem acento);
+// se o campo vier vazio ou irreconhecível, usa a faixa do CEP. Só o código sobe: o CEP e o endereço ficam no computador.
+const UF_BY_ABBR={ro:'11',ac:'12',am:'13',rr:'14',pa:'15',ap:'16',to:'17',ma:'21',pi:'22',ce:'23',rn:'24',pb:'25',pe:'26',al:'27',se:'28',ba:'29',mg:'31',es:'32',rj:'33',sp:'35',pr:'41',sc:'42',rs:'43',ms:'50',mt:'51',go:'52',df:'53'};
+const UF_BY_NAME={rondonia:'11',acre:'12',amazonas:'13',roraima:'14',para:'15',amapa:'16',tocantins:'17',maranhao:'21',piaui:'22',ceara:'23','rio grande do norte':'24',paraiba:'25',pernambuco:'26',alagoas:'27',sergipe:'28',bahia:'29','minas gerais':'31','espirito santo':'32','rio de janeiro':'33','sao paulo':'35',parana:'41','santa catarina':'42','rio grande do sul':'43','mato grosso do sul':'50','mato grosso':'51',goias:'52','distrito federal':'53'};
+// Faixas dos 5 primeiros dígitos do CEP (Correios) -> UF.
+const CEP_RANGES=[[1000,19999,'35'],[20000,28999,'33'],[29000,29999,'32'],[30000,39999,'31'],[40000,48999,'29'],[49000,49999,'28'],[50000,56999,'26'],[57000,57999,'27'],[58000,58999,'25'],[59000,59999,'24'],[60000,63999,'23'],[64000,64999,'22'],[65000,65999,'21'],[66000,68899,'15'],[68900,68999,'16'],[69000,69299,'13'],[69300,69399,'14'],[69400,69899,'13'],[69900,69999,'12'],[70000,72799,'53'],[72800,72999,'52'],[73000,73699,'53'],[73700,76799,'52'],[76800,76999,'11'],[77000,77999,'17'],[78000,78899,'51'],[78900,78999,'11'],[79000,79999,'50'],[80000,87999,'41'],[88000,89999,'42'],[90000,99999,'43']];
+export function amazonUfCode(state,cep){
+  const f=String(state??'').replace(/Ã£|Ã¡|Ã¢/g,'a').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]+/g,' ').replace(/\s+/g,' ').trim();
+  const byState=UF_BY_ABBR[f]||UF_BY_NAME[f];
+  if(byState)return byState;
+  const d=String(cep??'').replace(/\D/g,'');
+  if(d.length!==8)return null;
+  const n=Number(d.slice(0,5));
+  return CEP_RANGES.find(([a,b])=>n>=a&&n<=b)?.[2]||null;
+}
+
 // Relatório "Todos os pedidos" da Amazon (Seller Central): texto separado por TAB, uma linha por item, SEM aspas.
-// Só estes campos sobem: pedido, data (convertida para o dia de São Paulo), SKU, unidades e valor do produto. CPF, endereço e CEP ficam no computador.
-const HEAD={order:'amazon-order-id',date:'purchase-date',status:'item-status',sku:'sku',qty:'quantity',price:'item-price',discount:'item-promotion-discount',currency:'currency'};
+// Só estes campos sobem: pedido, data (convertida para o dia de São Paulo), SKU, unidades, valor do produto e o código do estado (UF). CPF, endereço e CEP ficam no computador.
+const HEAD={order:'amazon-order-id',date:'purchase-date',status:'item-status',sku:'sku',qty:'quantity',price:'item-price',discount:'item-promotion-discount',currency:'currency',state:'ship-state',cep:'ship-postal-code'};
 const REQUIRED=['order','date','status','sku','qty','price'];
 const COL_LABEL={order:'amazon-order-id',date:'purchase-date',status:'item-status',sku:'sku',qty:'quantity',price:'item-price'};
 const money=s=>{const t=clean(s);if(t==='')return 0;const v=Number(t.replace(',','.'));return Number.isFinite(v)?v:NaN;};
@@ -62,11 +78,12 @@ export function parseAmazonOrders(text){
     const cancelled=status==='cancelled'||q===0;
     if(cancelled)cancelledLines++;
     const sku=clean(r[cols.sku]);
+    const uf=cols.state==null&&cols.cep==null?null:amazonUfCode(cols.state==null?'':r[cols.state],cols.cep==null?'':r[cols.cep]);
     const key=order+'\u0000'+sku;
     const add=cancelled?0:q,addV=cancelled?0:v;
     const c=map.get(key);
-    if(c){c.u+=add;c.r=Math.round((c.r+addV)*100)/100;if(d<c.d)c.d=d;}
-    else map.set(key,{o:order,s:sku,d,u:add,r:Math.round(addV*100)/100});
+    if(c){c.u+=add;c.r=Math.round((c.r+addV)*100)/100;if(d<c.d)c.d=d;if(uf&&!c.f)c.f=uf;}
+    else map.set(key,uf?{o:order,s:sku,d,u:add,r:Math.round(addV*100)/100,f:uf}:{o:order,s:sku,d,u:add,r:Math.round(addV*100)/100});
   }
   if(errors.length)return {lines:[],summary:null,errors};
   const all=[...map.values()];
@@ -76,6 +93,7 @@ export function parseAmazonOrders(text){
   return {lines,errors:[],summary:{
     lines:kept.length,units:kept.reduce((s,l)=>s+l.u,0),orders:new Set(kept.map(l=>l.o)).size,
     first:dates[0]||null,last:dates[dates.length-1]||null,
+    withUf:kept.filter(l=>l.f).reduce((s,l)=>s+l.u,0),
     withoutSku:kept.filter(l=>!l.s).reduce((s,l)=>s+l.u,0),cancelled:all.filter(l=>l.u===0).length,cancelledLines
   }};
 }

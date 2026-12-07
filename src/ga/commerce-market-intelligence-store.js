@@ -27,19 +27,20 @@ export async function marketSales(env,{period,sex,platform='SHOPEE'}){
   if(platform==='SHOPEE')return marketShopeeSales(env,{period,sex});
   // Mercado Livre e Amazon: total do Brasil por mês. Estado só onde o GA o guarda (Shopee e Mercado Livre reimportado).
   const targets=platform==='ALL'?MARKET_PLATFORMS.slice(1):[platform];
-  const wantMl=targets.some(p=>p.startsWith('ML_')),wantShopee=platform==='ALL';
-  const [rows,mlStates,shopee,...dqs]=await Promise.all([
+  const wantMl=targets.some(p=>p.startsWith('ML_')),wantAmazon=targets.includes('AMAZON'),wantShopee=platform==='ALL';
+  const [rows,mlStates,amazonStates,shopee,...dqs]=await Promise.all([
     commerceRpc(env,'commerce_market_platform_sales_v1',{p_start:period.start,p_end:period.end,p_sex:sex},{timeoutMs:15000}),
     wantMl?commerceRpc(env,'commerce_market_ml_states_v1',{p_start:period.start,p_end:period.end,p_sex:sex},{timeoutMs:15000}):[],
+    wantAmazon?commerceRpc(env,'commerce_market_amazon_states_v1',{p_start:period.start,p_end:period.end,p_sex:sex},{timeoutMs:15000}):[],
     wantShopee?commerceRpc(env,'commerce_market_shopee_regions_v1',{p_start:period.start,p_end:period.end,p_sex:sex},{timeoutMs:15000}):null,
     ...targets.map(p=>commerceDataQuality(env,{platform:p,...period,detail:false}))
   ]);
   const extra=[];
   if(shopee){const r=normalizeMarketRegions(shopee);if(r)extra.push(r.states);}
-  extra.push(...mlStateMaps(mlStates,targets));
+  extra.push(...mlStateMaps(mlStates,targets),...mlStateMaps(amazonStates,targets));
   return normalizeMarketPlatformSales(rows,{period,sex,platform,targets,dqs,stateMaps:extra});
 }
-// Estados do Mercado Livre por mês: só plataformas pedidas; código IBGE de 2 dígitos, unidades inteiras.
+// Estados do Mercado Livre e da Amazon por mês: só plataformas pedidas; código IBGE de 2 dígitos, unidades inteiras.
 export function mlStateMaps(rows,targets){
   if(!Array.isArray(rows))return [];
   return rows.filter(r=>targets.includes(r?.platform)&&r.states&&typeof r.states==='object').map(r=>r.states);
