@@ -25,12 +25,13 @@ export default function CommerceMarketIntelligence({onOpenImports}){
     els.forEach(e=>io.observe(e));
     return ()=>io.disconnect();
   },[dataset]);
-  const [serverNote,setServerNote]=useState(''),[savedYear,setSavedYear]=useState('');
+  const [serverNote,setServerNote]=useState(''),[savedYear,setSavedYear]=useState(''),[savedYears,setSavedYears]=useState([]);
   const [salesResult,setSalesResult]=useState(null),[salesError,setSalesError]=useState('');
   const salesKey=[year,month,sex].join('|');
   function acceptSaved(result){
     if(!Array.isArray(result?.rows)||!result.rows.length)return false;
     setDataset({name:result.filename,rows:result.rows,persisted:true});
+    if(Array.isArray(result.years))setSavedYears(result.years);
     setYear(String(result.year));setMonth('');setUf('');setSku('');
     setServerNote('Base ativa do banco · '+String(result.imported_at||'').slice(0,10));
     return true;
@@ -63,7 +64,7 @@ export default function CommerceMarketIntelligence({onOpenImports}){
     }).catch(err=>{if(!controller.signal.aborted)setSalesError('Consulta de vendas indisponível.');});
     return ()=>controller.abort();
   },[year,month,sex]);
-  const years=useMemo(()=>[...new Set((dataset?.rows||[]).map(r=>r.period.slice(0,4)))].sort(),[dataset]);
+  const years=useMemo(()=>[...new Set([...savedYears,...(dataset?.rows||[]).map(r=>r.period.slice(0,4))])].sort(),[dataset,savedYears]);
   const summary=useMemo(()=>{
     if(!dataset)return null;
     const filter={year,month:month||null,sex};
@@ -116,7 +117,7 @@ export default function CommerceMarketIntelligence({onOpenImports}){
     {summary?<><ScreenBar periodText={'Shopee · '+(month?MONTHS[Number(month)-1]+' de ':'')+year+' · '+(uf?UF_NAMES[uf]:'Brasil')} dataInfo={qualityNote} dataWarn={!complete}
       controls={[
         {label:'Categoria',value:sex,options:[['F','Vacinação menina'],['M','Vacinação menino']],onChange:v=>{setSex(v);setSku('');}},
-        {label:'Ano',value:year,options:years.map(y=>[y,y]),onChange:v=>{setYear(v);setSku('');}},
+        {label:'Ano',value:year,options:years.map(y=>[y,y]),onChange:v=>{setSku('');if(v!==year)loadSaved(v);}},
         {label:'Período',value:month,options:[['','Ano inteiro'],...MONTHS.map((m,i)=>[String(i+1),m])],onChange:v=>{setMonth(v);setSku('');}},
         {label:'Produto',value:sku,options:[['','Todas as cadernetas'],...(details?products.map(p=>[p.sku,p.name+' · '+p.sku]):[])],onChange:setSku},
         {label:'Região',value:uf,options:[['','Brasil'],...Object.entries(UF_NAMES)],onChange:setUf}]}/>

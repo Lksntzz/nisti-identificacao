@@ -10,7 +10,11 @@ function requireMarketLive(env){
 
 export async function marketRead(env,year){
   requireMarketLive(env);
-  return commerceRpc(env,'commerce_market_read_sinasc_v1',{p_year:year},{timeoutMs:15000});
+  const [data,years]=await Promise.all([
+    commerceRpc(env,'commerce_market_read_sinasc_v1',{p_year:year},{timeoutMs:15000}),
+    commerceRpc(env,'commerce_market_years_v1',{},{timeoutMs:15000})
+  ]);
+  return {...data,years:Array.isArray(years)?years.map(String):[]};
 }
 export async function marketImport(env,{year,rows,filename,actor}){
   requireMarketLive(env);
