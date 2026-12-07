@@ -119,10 +119,10 @@ export default function CommerceMarketIntelligence(){
       {serverNote&&<p role="status" className="ndb-note">{serverNote}</p>}
     </div>
     {summary?<><div className="ndb-panel ga-market-filters">
-      <label>Categoria<select value={sex} onChange={e=>setSex(e.target.value)}><option value="F">Vacinação menina</option><option value="M">Vacinação menino</option></select></label>
-      <label>Ano<select value={year} onChange={e=>setYear(e.target.value)}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
-      <label>Período<select value={month} onChange={e=>setMonth(e.target.value)}><option value="">Ano inteiro</option>{MONTHS.map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
-      <label>Região<select value={uf} onChange={e=>setUf(e.target.value)}><option value="">Brasil</option>{Object.entries(UF_NAMES).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+      <label>Categoria<select aria-label="Categoria" value={sex} onChange={e=>setSex(e.target.value)}><option value="F">Vacinação menina</option><option value="M">Vacinação menino</option></select></label>
+      <label>Ano<select aria-label="Ano" value={year} onChange={e=>setYear(e.target.value)}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
+      <label>Período<select aria-label="Período" value={month} onChange={e=>setMonth(e.target.value)}><option value="">Ano inteiro</option>{MONTHS.map((m,i)=><option key={m} value={i+1}>{m}</option>)}</select></label>
+      <label>Região<select aria-label="Região" value={uf} onChange={e=>setUf(e.target.value)}><option value="">Brasil</option>{Object.entries(UF_NAMES).map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
     </div>
     <div className="ndb-kpis">
       <div className="ndb-kpi"><div className="ndb-kpi-body"><span className="ndb-kpi-label">Público potencial</span><div className="ndb-kpi-row"><strong>{show(summary.selected.value)}</strong></div><small>{sex==='F'?'Meninas':'Meninos'} nascidos · {summary.selected.months}/{summary.selected.expected} meses presentes</small></div></div>
