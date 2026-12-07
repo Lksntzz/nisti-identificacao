@@ -63,13 +63,23 @@ jobs:
           set -euo pipefail
           export GA_MARKET_DB_CONTAINER="ga-market-preview-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           trap 'docker rm -f "$GA_MARKET_DB_CONTAINER" >/dev/null 2>&1 || true' EXIT
-          docker run -d --name "$GA_MARKET_DB_CONTAINER" --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
+          docker run -d --name "$GA_MARKET_DB_CONTAINER" --network none -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+          # TCP is unavailable during the image's temporary initialization server.
+          # Wait for the final server, using loopback inside the isolated container.
+          ready=0
           for attempt in $(seq 1 45); do
-            if docker exec "$GA_MARKET_DB_CONTAINER" pg_isready -U postgres; then break; fi
+            if docker exec "$GA_MARKET_DB_CONTAINER" psql -h 127.0.0.1 -U postgres -d postgres -X -qAt -v ON_ERROR_STOP=1 -c 'select 1' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
             sleep 1
           done
+          if [ "$ready" != 1 ]; then
+            docker logs "$GA_MARKET_DB_CONTAINER"
+            exit 1
+          fi
           for file in test/db/market-intelligence-fixture.sql supabase/migrations/20261205015045_commerce_market_intelligence_v1.sql; do
-            docker exec -i "$GA_MARKET_DB_CONTAINER" psql -U postgres -d postgres -X -v ON_ERROR_STOP=1 < "$file"
+            docker exec -i "$GA_MARKET_DB_CONTAINER" psql -h 127.0.0.1 -U postgres -d postgres -X -v ON_ERROR_STOP=1 < "$file"
           done
           npm run dev -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/ga-preview.log 2>&1 &
           for attempt in $(seq 1 45); do
