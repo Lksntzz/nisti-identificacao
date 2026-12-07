@@ -823,3 +823,8 @@ Integração da versão principal atual na branch: a aba Indicadores de mercado 
 - Inteligência de Mercado: `ScreenBar` com filtros em `Dropdown` (Categoria, Ano, Período, Produto, Região) e ⓘ de qualidade (âmbar se histórico não verificado); abas no estilo segmentado `.ndb-tabs`; cards `ndb-kpi` com ícone e ⓘ; painéis via `Panel` (agora exportado de `commerce-dashboard.jsx`, junto com `Icon`; novas props `id` e `infoLink`); gráfico compacto (viewBox 900×175, rolagem horizontal no celular).
 - Importações → Indicadores de mercado: botão "Escolher arquivo CSV" (input escondido, com rótulo acessível "Arquivo agregado"), cards Meninas/Meninos, Ano a importar em `Dropdown`, mensagem de espera própria (conferindo × consultando), base ativa em lista. Textos longos foram para ⓘ.
 
+
+### GA-038 — Anos salvos no filtro Ano da Inteligência de Mercado (07/12/2026)
+- Nova função SQL `commerce_market_years_v1()` (migração 20261207200000, aplicada): lista anos com base SINASC ativa. `GET /market-intelligence/births` agora devolve também `years`.
+- O painel lê um ano por vez (`commerce_market_read_sinasc_v1`); antes o filtro Ano só mostrava o ano carregado (2025) e o 2024 salvo ficava invisível. Agora o dropdown lista todos os anos salvos e trocar o ano carrega aquela base.
+- Vendas continuam só Shopee (única plataforma com UF). ML/Amazon só têm total Brasil e ainda não entram no painel.

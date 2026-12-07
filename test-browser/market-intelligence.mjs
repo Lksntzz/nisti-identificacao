@@ -19,7 +19,7 @@ try {
   if(!u.pathname.startsWith('/api/'))return route.continue();
   const json=(data,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(data)});
   if(u.pathname.endsWith('/births')){
-   if(req.method()==='GET')return json(saved||{rows:[]});
+   if(req.method()==='GET'){const y=u.searchParams.get('year');if(saved&&y&&y!==String(saved.year))return json({rows:[],years:['2024','2025']});return json(saved?{...saved,years:['2024','2025']}:{rows:[]});}
    if(req.method()==='POST'){
     const p=req.postDataJSON();assert.deepEqual(p.rows,prepareSinascYear(records,2025).rows);posts++;
     saved={filename:p.filename,year:p.year,imported_at:'2026-12-01',rows:records.filter(r=>r.level!=='municipio')};
@@ -64,6 +64,10 @@ try {
  if(process.env.NISTI_SHOTS_DIR){await page.setViewportSize({width:1365,height:1500});await page.screenshot({path:process.env.NISTI_SHOTS_DIR+'/mercado-claro.png',fullPage:true});await page.evaluate(()=>document.documentElement.classList.add('ga-dark'));await page.screenshot({path:process.env.NISTI_SHOTS_DIR+'/mercado-escuro.png',fullPage:true});await page.evaluate(()=>document.documentElement.classList.remove('ga-dark'));await page.setViewportSize({width:1280,height:800});}
  await pick('Categoria','Vacinação menino');
  await kpis.getByText('240',{exact:true}).waitFor();
+ // anos salvos no banco aparecem no filtro Ano, mesmo sem base carregada para eles
+ await page.getByRole('button',{name:'Ano 2025'}).click();
+ assert.equal(await page.getByRole('option',{name:'2024'}).count(),1);
+ await page.keyboard.press('Escape');
  await pick('Período','Janeiro');
  await kpis.getByText('20',{exact:true}).waitFor();
  await pick('Região','São Paulo');
