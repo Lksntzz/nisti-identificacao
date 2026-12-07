@@ -9,7 +9,7 @@ const app = read('src/ga/commerce-admin-app-v2.jsx');
 test('tela: busca /ads-actions com 30/60/90, chips, colunas e aviso de campanha', () => {
   assert.match(ui, /\/api\/admin\/commerce\/ads-actions\?days=/);
   assert.match(ui, /const DAYS=\[30,60,90\]/);
-  assert.match(ui, /CHIPS\.map\(/);
+  assert.match(ui, /\.\.\.CHIPS\]\.map\(/);
   for (const col of ['Anúncio · variação', 'Vendas (', 'vs base', 'Faturamento', 'Visitas · conversão', 'O que fazer']) assert.ok(ui.includes(col), col);
   assert.match(ui, /windowWarning\(data\?\.window\)/);
 });

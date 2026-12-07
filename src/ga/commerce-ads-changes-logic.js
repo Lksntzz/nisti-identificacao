@@ -47,7 +47,7 @@ export function diffSnapshots(prev,cur){
 // Monta o bloco "changes" que a resposta do Diagnóstico leva. Sem foto anterior: since=null (a comparação começa na próxima importação).
 export function buildChanges(current,saved){
   const prev=saved?.previous;
-  const base={import_at:saved?.import_at||null,first:!prev};
+  const base={import_at:saved?.import_at||null,first:!prev,seen:Boolean(saved?.seen)};
   if(!prev)return {...base,since:null,summary:null,by_listing:{}};
   const d=diffSnapshots(prev.payload,current);
   if(!d)return {...base,since:{import_at:prev.import_at||null,taken_at:prev.taken_at||null},summary:null,by_listing:{}};

@@ -8,7 +8,7 @@ import {bestMonth,monthLabel} from './commerce-sales-breakdown-helpers.js';
 import {maskMoney} from './commerce-privacy.js';
 import {PLATFORM_LABEL,windowWarning} from './commerce-problems-logic.js';
 import {VariationsPanel,VariationOwnMonths,useVariationMonths} from './commerce-ads-variations.jsx';
-import {CHIPS,actionFor,chipCounts,filterRows,sortRows,groupByListing,summarize,toCsv} from './commerce-ads-actions-logic.js';
+import {CHIPS,changedSet,showUpdateChip,actionFor,chipCounts,filterRows,sortRows,groupByListing,summarize,toCsv} from './commerce-ads-actions-logic.js';
 import './commerce-ads-actions.css';
 
 const DAYS=[30,60,90],PAGE=50;
@@ -136,8 +136,14 @@ export default function CommerceAdsActions({focus=null}={}){
   // Dois índices separados: "Anúncios" usa o total do anúncio (bate com o Dashboard); "Variações" usa uma linha por variação.
   const rows=useMemo(()=>byAd?(data?.listings||[]):(data?.rows||[]).filter(r=>r.variation_name!=null),[data,byAd]);
   const scoped=useMemo(()=>filterRows(rows,{chip:'TODOS',platform,search}),[rows,platform,search]);
-  const counts=useMemo(()=>chipCounts(scoped),[scoped]);
-  const list=useMemo(()=>sortRows(filterRows(scoped,{chip}),sort),[scoped,chip,sort]);
+  const changed=useMemo(()=>changedSet(data?.changes),[data]);
+  const updChip=showUpdateChip(data?.changes,byAd);
+  const counts=useMemo(()=>chipCounts(scoped,changed),[scoped,changed]);
+  const list=useMemo(()=>sortRows(filterRows(scoped,{chip,changed}),sort),[scoped,chip,sort,changed]);
+  // Se o chip some (marcado como visto, ou trocou para Variações), a lista volta para "Precisa de ação".
+  useEffect(()=>{if(chip==='ATUALIZ'&&!updChip)setChip('ACAO');},[updChip,chip]);
+  const [seenBusy,setSeenBusy]=useState(false);
+  const markSeen=()=>{setSeenBusy(true);fetchCommercialManager('/api/admin/commerce/ads-actions/changes-seen',{method:'POST',body:'{}'}).then(()=>setRetry(n=>n+1)).catch(()=>{}).finally(()=>setSeenBusy(false));};
   const view=useMemo(()=>grouped&&!byAd?sortRows(groupByListing(list),sort):list,[grouped,byAd,list,sort]);
   const sum=useMemo(()=>summarize(scoped),[scoped]);
   const lostBy=useMemo(()=>{const o={};for(const r of scoped)if(r.group==='PAROU'||r.group==='QUEDA')o[r.group]=(o[r.group]||0)+(Number(r.lost_revenue)||0);return o;},[scoped]);
@@ -186,7 +192,8 @@ export default function CommerceAdsActions({focus=null}={}){
             <span>a menos que a base, em {byAd?num(sum.acao)+' anúncios':num(sum.acao)+' variações ('+num(sum.listings)+' anúncios)'} que pedem ação</span></div>
           <dl className="naa-strip-split">{[['PAROU','Parou'],['QUEDA','Em queda']].map(([k,l])=><div key={k} data-chip={k}><dt>{l}</dt><dd>{money(lostBy[k]||0)}</dd><small>{num(counts[k])} {byAd?'anúncios':'variações'}</small></div>)}</dl>
         </div>
-        <div className="naa-chips" role="group" aria-label="Situação">{CHIPS.map(([k,l])=><button key={k} type="button" data-chip={k} className={k===chip?'is-on':''} onClick={()=>setChip(k)}>{l} <b>{num(counts[k])}</b></button>)}</div>
+        <div className="naa-chips" role="group" aria-label="Situação">{[...(updChip?[['ATUALIZ','Atualização']]:[]),...CHIPS].map(([k,l])=><button key={k} type="button" data-chip={k} className={k===chip?'is-on':''} onClick={()=>setChip(k)}>{l} <b>{num(counts[k])}</b></button>)}</div>
+        {chip==='ATUALIZ'&&<p className="naa-update" data-testid="update-bar">Anúncios que mudaram na última importação de vendas. <button type="button" onClick={markSeen} disabled={seenBusy}>Marcar como visto</button></p>}
         <ul className="naa-table">
           <li className="naa-head"><span>Anúncio · variação</span><span>Vendas ({days} dias)</span><span>vs base</span><span>Faturamento</span><span>Visitas · conversão</span><span>O que fazer</span></li>
           {view.slice(0,limit).map(r=>grouped?<React.Fragment key={r.platform+r.external_listing_id}>
