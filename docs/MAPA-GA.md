@@ -818,3 +818,8 @@ Integração da versão principal atual na branch: a aba Indicadores de mercado 
 - Manchete "Vendas concentradas em …" só aparece com 3 ou mais modelos com venda; com menos, a manchete é neutra (alcance).
 - Abas seguem a seção visível (IntersectionObserver); modo noturno com regras `html.ga-dark .gm-*` em `commerce-dark.css`.
 
+### GA-037 — Inteligência de Mercado e Importações → Indicadores no padrão do GA (07/12/2026)
+- Só interface. A moldura de altura fixa `.ndb-root` (feita para o painel de vendas) esticava as abas e clipava o conteúdo nas duas telas; agora usam `.ndb-root.nis-page` (altura automática).
+- Inteligência de Mercado: `ScreenBar` com filtros em `Dropdown` (Categoria, Ano, Período, Produto, Região) e ⓘ de qualidade (âmbar se histórico não verificado); abas no estilo segmentado `.ndb-tabs`; cards `ndb-kpi` com ícone e ⓘ; painéis via `Panel` (agora exportado de `commerce-dashboard.jsx`, junto com `Icon`; novas props `id` e `infoLink`); gráfico compacto (viewBox 900×175, rolagem horizontal no celular).
+- Importações → Indicadores de mercado: botão "Escolher arquivo CSV" (input escondido, com rótulo acessível "Arquivo agregado"), cards Meninas/Meninos, Ano a importar em `Dropdown`, mensagem de espera própria (conferindo × consultando), base ativa em lista. Textos longos foram para ⓘ.
+
