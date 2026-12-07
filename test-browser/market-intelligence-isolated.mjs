@@ -58,6 +58,9 @@ try{
  const k=page.locator('.ndb-kpis');
  await k.getByText('20',{exact:true}).waitFor();
  assert.match(await k.innerText(),/32[.\s]?400/);
+ await page.getByLabel('Produto',{exact:true}).selectOption('VACMNATEST');
+ assert.match(await k.innerText(),/100,00%/);
+ await page.getByRole('button',{name:'Ver categoria inteira'}).click();
  await page.getByLabel('Período',{exact:true}).selectOption('1');
  await page.getByLabel('Região',{exact:true}).selectOption('35');
  await k.getByText('7',{exact:true}).waitFor();
@@ -75,6 +78,7 @@ try{
  await page.getByText('Base do GA',{exact:true}).waitFor();
  await k.getByText('20',{exact:true}).waitFor();
  // Reimportação real: o banco deve conservar a única versão.
+ if(!await page.locator('#market-sources').isVisible())await page.getByRole('button',{name:'Fontes e qualidade'}).click();
  await page.locator('input[type=file]').setInputFiles({name:'synthetic.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});
  await page.getByRole('button',{name:'Salvar Brasil e UFs no GA'}).click();
  await page.getByText('Base do GA',{exact:true}).waitFor();
