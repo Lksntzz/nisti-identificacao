@@ -149,11 +149,18 @@ native_days as (
 ), matched as (
  select g.sale_date,g.sku from good g join canonical c on c.sale_date=g.sale_date and c.sku_norm=g.sku group by 1,2 having sum(g.units)<=max(c.units)
 ), regional as (
- select u.code,sum(j.value::bigint) units from good g join matched m on m.sale_date=g.sale_date and m.sku=g.sku cross join lateral jsonb_each_text(g.uf_units) j join uf_codes u on u.name=j.key group by 1
+ select date_trunc('month',g.sale_date)::date month,g.sku,u.code,sum(j.value::bigint) units from good g join matched m on m.sale_date=g.sale_date and m.sku=g.sku cross join lateral jsonb_each_text(g.uf_units) j join uf_codes u on u.name=j.key group by 1,2,3
+), monthly_sku as (
+ select date_trunc('month',sale_date)::date month,sku_norm sku,sum(units)::bigint national from canonical group by 1,2
+), detail as (
+ select m.month,m.sku,m.national,coalesce(sum(r.units),0)::bigint identified,coalesce(jsonb_object_agg(r.code,r.units) filter(where r.code is not null),'{}'::jsonb) states
+ from monthly_sku m left join regional r on r.month=m.month and r.sku=m.sku group by m.month,m.sku,m.national
+), state_totals as (
+ select code,sum(units)::bigint units from regional group by code
 ), totals as (
  select (select sum(units) from canonical) national,(select coalesce(sum(units),0) from regional) identified
 )
-select jsonb_build_object('national',national,'identified',identified,'unidentified',case when national is not null then national-identified end,'states',coalesce((select jsonb_object_agg(code,units) from regional),'{}'::jsonb)) from totals
+select jsonb_build_object('national',national,'identified',identified,'unidentified',case when national is not null then national-identified end,'states',coalesce((select jsonb_object_agg(code,units) from state_totals),'{}'::jsonb),'details',coalesce((select jsonb_agg(jsonb_build_object('month',extract(month from d.month)::int,'sku',d.sku,'national',d.national,'identified',d.identified,'unidentified',d.national-d.identified,'states',d.states) order by d.month,d.sku) from detail d),'[]'::jsonb)) from totals
 $$;
 revoke all on function public.commerce_market_shopee_regions_v1(date,date,text) from public,anon,authenticated;
 grant execute on function public.commerce_market_shopee_regions_v1(date,date,text) to service_role;
