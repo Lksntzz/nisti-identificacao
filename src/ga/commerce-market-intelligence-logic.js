@@ -194,3 +194,28 @@ export function coverageWarning(complete,regions,minCoverage=0.9){
   if(regions&&Number.isFinite(regions.coverage)&&regions.coverage<minCoverage)out.push('Só '+Math.round(regions.coverage*100)+'% das unidades têm estado identificado: os índices por estado são parciais.');
   return out.length?out.join(' '):null;
 }
+
+// Estados: sigla (mapa), código IBGE (chaves do GA) e região do Brasil.
+export const BR_UFS=[['ac','12','N'],['al','27','NE'],['ap','16','N'],['am','13','N'],['ba','29','NE'],['ce','23','NE'],['df','53','CO'],['es','32','SE'],['go','52','CO'],['ma','21','NE'],['mt','51','CO'],['ms','50','CO'],['mg','31','SE'],['pa','15','N'],['pb','25','NE'],['pr','41','S'],['pe','26','NE'],['pi','22','NE'],['rj','33','SE'],['rn','24','NE'],['rs','43','S'],['ro','11','N'],['rr','14','N'],['sc','42','S'],['sp','35','SE'],['se','28','NE'],['to','17','N']].map(([sigla,code,region])=>({sigla,code,region}));
+export const BR_REGIONS=[['N','Norte'],['NE','Nordeste'],['CO','Centro-Oeste'],['SE','Sudeste'],['S','Sul']].map(([id,name])=>({id,name}));
+
+// Soma estados por região. Vendas só valem quando TODOS os estados da região têm venda identificada;
+// senão o índice compararia vendas parciais com nascimentos completos.
+export function regionSummary(rows){
+  const byCode=new Map((rows||[]).map(r=>[String(r.code),r]));
+  return BR_REGIONS.map(g=>{
+    const ufs=BR_UFS.filter(u=>u.region===g.id).map(u=>byCode.get(u.code)).filter(Boolean);
+    const births=ufs.reduce((s,r)=>s+(Number.isFinite(r.value)?r.value:0),0);
+    const full=ufs.length>0&&ufs.every(r=>Number.isFinite(r.units));
+    const units=full?ufs.reduce((s,r)=>s+r.units,0):null;
+    return {...g,births,units,index:units!==null&&births>0?100*units/births:null};
+  });
+}
+
+// Faixa de cor (0 a bins-1) de cada valor, em escala linear entre o menor e o maior; null fica sem faixa.
+export function shadeBins(values,bins=5){
+  const v=(values||[]).filter(x=>Number.isFinite(x));
+  if(!v.length)return (values||[]).map(()=>null);
+  const lo=Math.min(...v),hi=Math.max(...v);
+  return (values||[]).map(x=>!Number.isFinite(x)?null:hi===lo?bins-1:Math.min(bins-1,Math.floor((x-lo)/(hi-lo)*bins)));
+}
