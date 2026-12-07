@@ -23,3 +23,9 @@ insert into public.commerce_shopee_order_extras_daily_v1 values
 (1,'2098-01-01','VACMNATEST',12,'{"São Paulo":12}'),(2,'2098-01-01','VACMNATEST',10,'{"São Paulo":7,"Bahia":3}'),
 (3,'2098-01-01','VACMNATEST',20,'{"São Paulo":20}'),(4,'2098-01-02','OLD_TEST',6,'{"Minas Gerais":4,"Desconhecido":2}'),
 (5,'2098-01-03','VACMNATEST',4,'{"São Paulo":5}');
+
+create table public.commerce_products(id bigint primary key,name text);
+create table public.commerce_product_skus(product_id bigint,sku text,valid_from_year int,valid_to_year int);
+insert into public.commerce_products values (1,'Caderneta teste feminino'),(2,'Caderneta teste masculino');
+insert into public.commerce_product_skus values (1,'VACMNA-TEST',null,null),(2,'VACMNO-TEST',null,null);
+grant select on public.commerce_products,public.commerce_product_skus to service_role;
