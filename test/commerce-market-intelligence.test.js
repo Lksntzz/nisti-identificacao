@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parseSinascCsv,summarizeMarket,marketRatio,prepareSinascYear,marketPeriod,observedMarketRatio,validateSinascYear,normalizeMarketRegions,marketRegionUnits} from '../src/ga/commerce-market-intelligence-logic.js';
+import {parseSinascCsv,summarizeMarket,marketRatio,prepareSinascYear,marketPeriod,observedMarketRatio,validateSinascYear,normalizeMarketRegions,marketRegionUnits,marketBirthMonths} from '../src/ga/commerce-market-intelligence-logic.js';
+import {normalizeMarketPlatformSales} from '../src/ga/commerce-market-intelligence-store.js';
 const fixture="nivel;ano;mes;sexo;nascimentos;indicador;fonte;situacao;codigo_uf;codigo_municipio_sinasc\nbrasil;2025;1;F;27;nascidos_vivos;SINASC;preliminar;;\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;11;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;11;110001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;12;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;12;120001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;13;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;13;130001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;14;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;14;140001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;15;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;15;150001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;16;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;16;160001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;17;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;17;170001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;21;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;21;210001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;22;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;22;220001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;23;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;23;230001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;24;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;24;240001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;25;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;25;250001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;26;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;26;260001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;27;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;27;270001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;28;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;28;280001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;29;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;29;290001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;31;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;31;310001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;32;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;32;320001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;33;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;33;330001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;35;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;35;350001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;41;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;41;410001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;42;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;42;420001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;43;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;43;430001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;50;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;50;500001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;51;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;51;510001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;52;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;52;520001\nuf;2025;1;F;1;nascidos_vivos;SINASC;preliminar;53;\nmunicipio;2025;1;F;1;nascidos_vivos;SINASC;preliminar;53;530001";
 test('SINASC valida níveis sem somá-los juntos e distingue período incompleto',()=>{const rows=parseSinascCsv(fixture);assert.equal(summarizeMarket(rows,{year:2025,month:1,sex:'F'}).value,27);assert.equal(summarizeMarket(rows,{year:2025,sex:'F'}).value,null);assert.equal(summarizeMarket(rows,{year:2025,month:1,sex:'M'}).value,null);});
 test('rejeita duplicidade, divergência e código inválido',()=>{assert.throws(()=>parseSinascCsv(fixture+'\n'+fixture.split('\n').at(-1)),/duplicado/);assert.throws(()=>parseSinascCsv(fixture.replace('F;27;','F;28;')),/divergente/);assert.throws(()=>parseSinascCsv(fixture.replace(';110001',';990001')),/inválido/);});
@@ -26,7 +27,7 @@ test('gravação anual rejeita ano incompleto, valores inválidos e totais diver
   const payload=prepareSinascYear(full,'2025');
   assert.equal(payload.rows.length,672);
   assert.equal(validateSinascYear(payload),true);
-  assert.throws(()=>prepareSinascYear(parseSinascCsv(fixture),2025),/12 meses/);
+  assert.throws(()=>prepareSinascYear(parseSinascCsv(fixture),2025),/meses completos/);
   for(const rows of [payload.rows.slice(1),[payload.rows[1],...payload.rows.slice(1)],[{...payload.rows[0],value:28},...payload.rows.slice(1)],[{...payload.rows[0],value:27.5},...payload.rows.slice(1)]]){
     assert.equal(validateSinascYear({...payload,rows}),false);
   }
@@ -47,4 +48,37 @@ test('destinos parciais não viram vendas zero e precisam conciliar com o total 
  assert.equal(normalizeMarketRegions({national:100,identified:100,unidentified:0,states:{99:100}}),null);
  const missing=normalizeMarketRegions({national:null,identified:0,unidentified:null,states:{}});
  assert.equal(marketRegionUnits(missing,'35'),null);
+});
+
+test('ano parcial: meses completos com os dois sexos são aceitos; mês sem um dos sexos ou ano com mês faltando no meio de um sexo não',()=>{
+  const header=fixture.split('\n')[0],rest=fixture.split('\n').slice(1);
+  const build=months=>parseSinascCsv([header,...months.flatMap(m=>['F','M'].flatMap(sex=>rest.map(line=>line.replace(';2025;1;F;',';2025;'+m+';'+sex+';'))))].join('\n'));
+  const eight=prepareSinascYear(build([1,2,3,4,5,6,7,8]),2025);
+  assert.equal(eight.rows.length,448);
+  assert.equal(validateSinascYear(eight),true);
+  assert.deepEqual(marketBirthMonths(eight.rows,2025),[1,2,3,4,5,6,7,8]);
+  const noMale=eight.rows.filter(r=>!(r.period==='2025-08-01'&&r.sex==='M'));
+  assert.equal(validateSinascYear({...eight,rows:noMale}),false);
+  assert.throws(()=>prepareSinascYear(build([1]).filter(r=>r.sex==='F'),2025),/meses completos/);
+  const records=build([1,2,3]);
+  assert.equal(summarizeMarket(records,{year:2025,sex:'F',through:3}).value>0,true);
+  assert.equal(summarizeMarket(records,{year:2025,sex:'F'}).value,null);
+});
+test('período anual parcial termina no último mês com nascimentos',()=>{
+  assert.deepEqual(marketPeriod('2026','','8'),{start:'2026-01-01',end:'2026-08-31'});
+  assert.deepEqual(marketPeriod('2026','3','8'),{start:'2026-03-01',end:'2026-03-31'});
+  assert.equal(marketPeriod('2026','','13'),null);
+});
+test('vendas por plataforma: soma Brasil por mês, sem inventar UF, cobertura exige todas as plataformas',()=>{
+  const period={start:'2026-01-01',end:'2026-08-31'};
+  const rows=[{platform:'SHOPEE',month:'2026-01-01',units:10},{platform:'ML_NOVO',month:'2026-01-01',units:5},{platform:'ML_NOVO',month:'2026-02-01',units:2}];
+  const r=normalizeMarketPlatformSales(rows,{period,sex:'F',platform:'ALL',targets:['SHOPEE','ML_NOVO','ML_ANTIGO','AMAZON'],dqs:[null,null,null,null]});
+  assert.equal(r.units,17);
+  assert.deepEqual(r.monthly,[{month:1,units:15},{month:2,units:2}]);
+  assert.deepEqual(r.regions.states,{});
+  assert.equal(r.regions.complete,false);
+  assert.equal(r.coverage_complete,false);
+  assert.equal(marketRegionUnits(r.regions,'',false),17);
+  assert.equal(marketRegionUnits(r.regions,'35',false),null);
+  assert.throws(()=>normalizeMarketPlatformSales([{platform:'OUTRA',month:'2026-01-01',units:1}],{period,sex:'F',platform:'ALL',targets:['SHOPEE'],dqs:[null]}),/inválidas/);
 });

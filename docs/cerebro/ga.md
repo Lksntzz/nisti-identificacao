@@ -228,3 +228,4 @@ Integração da versão principal atual na branch: a aba Indicadores de mercado 
 - GA-035: chip 'Atualização' (Anúncios) vem de `changes` (GA-031) + `seen`; 'Marcar como visto' = POST /ads-actions/changes-seen → `commerce_change_seen_v1`. Migração 20261207180000 (aplicar antes de mesclar).
 - GA-036: Inteligência de Mercado redesenhada (selo único, 'por mil nascimentos', gráfico de 1 escala, manchete só com 3+ modelos, modo noturno). Teste de navegador `market-intelligence.mjs` ajustado.
 - GA-037: Inteligência de Mercado e Importações → Indicadores no padrão GA (ScreenBar, Dropdown, Panel/Icon exportados do dashboard, moldura `.ndb-root.nis-page`). Não usar `.ndb-root` puro em tela de rolagem normal: ela tem altura fixa e overflow oculto.
+- GA-039: Inteligência de Mercado aceita ano SINASC parcial e filtra por plataforma (vendas do Brasil por plataforma; estado e caderneta só Shopee). Importe só meses fechados do SINASC: o último mês costuma vir incompleto.

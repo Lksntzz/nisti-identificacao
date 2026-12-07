@@ -62,7 +62,7 @@ export default function CommerceMarketImport({onOpenMarket}){
      <div className="gmi-year"><Dropdown label="Ano a importar" value={year} options={local.years.map(y=>[y,y])} onChange={setYear}/></div>
      <div className="ndb-kpis gmi-kpis"><article className="ndb-kpi"><span className="ndb-kpi-ico"><Icon name="pie"/></span><div className="ndb-kpi-body"><span className="ndb-kpi-label">Meninas</span><div className="ndb-kpi-row"><strong>{fmt(totals[0])}</strong></div><small>nascidas em {year}</small></div></article>
       <article className="ndb-kpi"><span className="ndb-kpi-ico"><Icon name="pie"/></span><div className="ndb-kpi-body"><span className="ndb-kpi-label">Meninos</span><div className="ndb-kpi-row"><strong>{fmt(totals[1])}</strong></div><small>nascidos em {year}</small></div></article></div>
-     {!prepared&&<p role="alert" className="ndb-warn">A gravação exige 12 meses, ambos os sexos e 27 UFs conciliadas.</p>}
+     {!prepared&&<p role="alert" className="ndb-warn">A gravação exige meses completos, ambos os sexos e 27 UFs conciliadas (ano parcial é aceito).</p>}
      <button type="button" className="ndb-cta gmi-save" disabled={!prepared||busy||saving} onClick={save}>{saving?'Salvando…':'Salvar Brasil e UFs no GA'}</button></>}
     {busy&&<p role="status" className="gmi-status">{busyLabel||'Aguarde…'}</p>}{error&&<p className="ndb-error" role="alert">{error}</p>}{note&&<p role="status" className="gmi-status">{note}</p>}
    </Panel>

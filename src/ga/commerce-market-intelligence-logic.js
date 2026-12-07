@@ -42,9 +42,11 @@ export function parseSinascCsv(text) {
   return records;
 }
 
-export function summarizeMarket(records,{year,month=null,sex,level='brasil',uf='',municipality=''}) {
-  const rows=records.filter(r=>r.level===level&&r.period.slice(0,4)===String(year)&&(!month||Number(r.period.slice(5,7))===Number(month))&&r.sex===sex&&r.uf===uf&&r.municipality===municipality);
-  const total=rows.reduce((sum,r)=>sum+r.value,0), expected=month?1:12;
+export function summarizeMarket(records,{year,month=null,sex,level='brasil',uf='',municipality='',through=null}) {
+  // through: último mês com nascimentos de um ano parcial (1-11). Sem month, o ano inteiro passa a ser janeiro até esse mês.
+  const last=!month&&Number.isInteger(through)&&through>=1&&through<=12?through:12;
+  const rows=records.filter(r=>r.level===level&&r.period.slice(0,4)===String(year)&&(!month||Number(r.period.slice(5,7))===Number(month))&&Number(r.period.slice(5,7))<=last&&r.sex===sex&&r.uf===uf&&r.municipality===municipality);
+  const total=rows.reduce((sum,r)=>sum+r.value,0), expected=month?1:last;
   return {value:rows.length===expected?total:null,observed:total,months:rows.length,expected,status:rows.some(r=>r.status==='preliminar')?'preliminar':rows.length?'definitivo':null};
 }
 
@@ -57,14 +59,14 @@ export function prepareSinascYear(records,year){
   const y=Number(year);
   if(!Number.isInteger(y)||y<2000||y>2099)throw Error('Ano inválido.');
   const rows=records.filter(r=>r.period.slice(0,4)===String(y)&&['brasil','uf'].includes(r.level)).map(({period,sex,level,uf,status,value})=>({period,sex,level,uf,status,value}));
-  if(rows.length!==672)throw Error('A gravação desta etapa exige 12 meses, ambos os sexos e todas as UFs.');
+  if(rows.length<56||rows.length>672||rows.length%56!==0)throw Error('A gravação exige meses completos, ambos os sexos e todas as UFs. Pode ser um ano parcial.');
   return {year:y,rows};
 }
 
-export function marketPeriod(year,month=''){
-  if(!/^20\d{2}$/.test(String(year))||(month!==''&&!/^(?:[1-9]|1[0-2])$/.test(String(month))))return null;
-  const y=Number(year),m=month===''?0:Number(month);
-  return {start:`${y}-${String(m||1).padStart(2,'0')}-01`,end:new Date(Date.UTC(y,m||12,0)).toISOString().slice(0,10)};
+export function marketPeriod(year,month='',through=''){
+  if(!/^20\d{2}$/.test(String(year))||(month!==''&&!/^(?:[1-9]|1[0-2])$/.test(String(month)))||(through!==''&&through!==null&&!/^(?:[1-9]|1[0-2])$/.test(String(through))))return null;
+  const y=Number(year),m=month===''?0:Number(month),t=month===''&&through!==''&&through!==null?Number(through):0;
+  return {start:`${y}-${String(m||1).padStart(2,'0')}-01`,end:new Date(Date.UTC(y,m||t||12,0)).toISOString().slice(0,10)};
 }
 
 export function observedMarketRatio(units,population,records){
@@ -73,7 +75,7 @@ export function observedMarketRatio(units,population,records){
 
 export function validateSinascYear(payload){
   const {year,rows}=payload||{};
-  if(!Number.isInteger(year)||year<2000||year>2099||!Array.isArray(rows)||rows.length!==672)return false;
+  if(!Number.isInteger(year)||year<2000||year>2099||!Array.isArray(rows)||rows.length<56||rows.length>672||rows.length%56!==0)return false;
   const validUfs=new Set('11 12 13 14 15 16 17 21 22 23 24 25 26 27 28 29 31 32 33 35 41 42 43 50 51 52 53'.split(' '));
   const keys=new Set(), groups=new Map();
   for(const row of rows){
@@ -90,7 +92,9 @@ export function validateSinascYear(payload){
     else {g.sum+=row.value;g.count++;}
     groups.set(group,g);
   }
-  return groups.size===24&&[...groups.values()].every(g=>g.count===27&&g.national!==null&&g.sum===g.national);
+  const months=new Map();
+  for(const k of groups.keys()){const [m,sx]=k.split('|');months.set(m,(months.get(m)||new Set()).add(sx));}
+  return groups.size===rows.length/28&&[...months.values()].every(v=>v.size===2)&&[...groups.values()].every(g=>g.count===27&&g.national!==null&&g.sum===g.national);
 }
 
 export function normalizeMarketRegions(payload){
@@ -146,4 +150,9 @@ export function marketProducts(details,uf,coverageComplete){
   const bySku=new Map();
   for(const row of details){const group=bySku.get(row.sku)||{sku:row.sku,name:row.name,rows:[]};group.rows.push(row);bySku.set(row.sku,group);}
   return [...bySku.values()].map(p=>({...p,regions:aggregateMarketDetails(p.rows),units:marketRegionUnits(aggregateMarketDetails(p.rows),uf,coverageComplete)})).sort((a,b)=>(b.units??-1)-(a.units??-1)||a.sku.localeCompare(b.sku));
+}
+
+/** Meses (1-12) com nascimentos no ano, nos dados já salvos. Ano parcial = menos de 12. */
+export function marketBirthMonths(rows,year){
+  return [...new Set((rows||[]).filter(r=>r.level==='brasil'&&r.period.slice(0,4)===String(year)).map(r=>Number(r.period.slice(5,7))))].sort((a,b)=>a-b);
 }
